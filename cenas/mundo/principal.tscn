@@ -1,0 +1,18 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/mundo/principal.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://cenas/mundo/chao.tscn" id="2_chao"]
+[ext_resource type="PackedScene" path="res://cenas/jogador/jogador.tscn" id="3_jogador"]
+[ext_resource type="PackedScene" path="res://cenas/ui/joystick_virtual.tscn" id="4_joystick"]
+
+[node name="Principal" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="Chao" parent="." instance=ExtResource("2_chao")]
+
+[node name="Jogador" parent="." instance=ExtResource("3_jogador")]
+
+[node name="CamadaControles" type="CanvasLayer" parent="."]
+layer = 9
+
+[node name="JoystickVirtual" parent="CamadaControles" instance=ExtResource("4_joystick")]

@@ -5,6 +5,7 @@ config_version=5
 
 [application]
 
+run/main_scene="res://cenas/mundo/principal.tscn"
 config/name="Sobrevivente da Lógica"
 config/description="Survivor-like 2D em pixel art sobre lógica de programação."
 config/features=PackedStringArray("4.3", "GL Compatibility")

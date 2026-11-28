@@ -18,3 +18,10 @@ offset = Vector2(0, -16)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -6)
 shape = SubResource("CircleShape2D_corpo")
+
+; A câmera é filha do jogador, então ela acompanha a personagem.
+; O "smoothing" deixa o movimento da câmera suave.
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(0, -10)
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0
