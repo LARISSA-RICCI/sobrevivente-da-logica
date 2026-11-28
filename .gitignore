@@ -1,0 +1,26 @@
+# Godot 4+
+.godot/
+.nostrip
+
+# Exportações
+export/
+build/
+*.translation
+
+# Importação do Godot (mantém o .import, ignora o cache)
+*.tmp
+
+# Mono / C# (caso um dia use)
+.mono/
+data_*/
+mono_crash.*.json
+
+# Editores
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+
+# Sistema
+.DS_Store
+Thumbs.db
