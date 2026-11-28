@@ -1,7 +1,8 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/inimigos/bug.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/sprites/bug.png" id="2_sprite"]
+[ext_resource type="PackedScene" path="res://cenas/mundo/gema_xp.tscn" id="3_gema"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_corpo"]
 radius = 6.0
@@ -11,6 +12,7 @@ collision_layer = 2
 collision_mask = 0
 motion_mode = 1
 script = ExtResource("1_script")
+cena_gema = ExtResource("3_gema")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 texture = ExtResource("2_sprite")

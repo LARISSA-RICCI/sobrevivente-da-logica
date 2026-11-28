@@ -34,6 +34,7 @@ var _tempo: float = 0.0       # relógio usado na animaçãozinha de andar
 
 # "@onready" pega o nó filho só depois que a cena está pronta.
 @onready var sprite: Sprite2D = $Sprite2D
+@onready var ataque: Node = $AtaqueAutomatico
 
 
 # _ready roda UMA vez, quando o nó entra no jogo.
@@ -106,6 +107,7 @@ func _subir_de_nivel() -> void:
 	xp_necessario = int(xp_necessario * 1.4) + 2   # cada nível pede mais XP
 	vida_maxima += 10
 	vida = vida_maxima                             # recupera toda a vida
+	ataque.acelerar(0.92)                          # ataca ~8% mais rápido
 	vida_mudou.emit(vida, vida_maxima)
 
 
