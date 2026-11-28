@@ -1,15 +1,33 @@
 extends Node2D
 # ---------------------------------------------------------------------------
 # PRINCIPAL: a cena que reúne tudo (chão, jogador, inimigos, interface).
-# Ela também controla o tempo de partida.
+# Ela liga a jogadora à HUD e controla o tempo de partida.
 # ---------------------------------------------------------------------------
 
 var tempo_decorrido: float = 0.0   # segundos que a partida já durou
 
 @onready var jogador: CharacterBody2D = $Jogador
+@onready var hud: CanvasLayer = $Hud
+
+
+func _ready() -> void:
+	# Liga os "avisos" (signals) da jogadora às funções da HUD.
+	# Sempre que a vida mudar, a HUD atualiza a barra, e assim por diante.
+	jogador.vida_mudou.connect(hud.atualizar_vida)
+	jogador.xp_mudou.connect(hud.atualizar_xp)
+	jogador.morreu.connect(_ao_morrer)
+	# Mostra o estado inicial (vida cheia, 0 de XP).
+	jogador.emitir_estado()
 
 
 func _process(delta: float) -> void:
 	# Só conta o tempo enquanto o jogador está vivo.
 	if not jogador.esta_morto():
 		tempo_decorrido += delta
+		hud.atualizar_tempo(tempo_decorrido)
+
+
+# Quando a jogadora morre: pausa o jogo e mostra a tela de fim.
+func _ao_morrer() -> void:
+	get_tree().paused = true
+	hud.mostrar_fim_de_jogo(tempo_decorrido, jogador.nivel)

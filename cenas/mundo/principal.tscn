@@ -1,9 +1,10 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/mundo/principal.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://cenas/mundo/chao.tscn" id="2_chao"]
 [ext_resource type="PackedScene" path="res://cenas/jogador/jogador.tscn" id="3_jogador"]
 [ext_resource type="PackedScene" path="res://cenas/ui/joystick_virtual.tscn" id="4_joystick"]
+[ext_resource type="PackedScene" path="res://cenas/ui/hud.tscn" id="7_hud"]
 [ext_resource type="Script" path="res://scripts/mundo/spawner.gd" id="5_spawner"]
 [ext_resource type="PackedScene" path="res://cenas/inimigos/bug.tscn" id="6_bug"]
 
@@ -22,3 +23,5 @@ cena_inimigo = ExtResource("6_bug")
 layer = 9
 
 [node name="JoystickVirtual" parent="CamadaControles" instance=ExtResource("4_joystick")]
+
+[node name="Hud" parent="." instance=ExtResource("7_hud")]
