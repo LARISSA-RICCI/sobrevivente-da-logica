@@ -20,7 +20,12 @@ O mundo é dividido em áreas inspiradas em conceitos de lógica de programaçã
 - **Portão de Entrada / Saída**
 - **Castelo do Objetivo Final**
 
-Os chefes serão o **FOR** (guerreiro) e o **WHILE** (mago). Veja os planos em `docs/ROADMAP.md` e `docs/GDD.md` (disponíveis a partir da branch `feature/estrutura-base`).
+Os chefes serão o **FOR** (guerreiro) e o **WHILE** (mago). Veja os planos em [`docs/ROADMAP.md`](docs/ROADMAP.md) e o design do jogo em [`docs/GDD.md`](docs/GDD.md).
+
+## 🕹️ Controles
+
+- **Teclado:** WASD ou setas para andar. O ataque é automático!
+- **Celular / tablet:** encoste o dedo na metade esquerda da tela e arraste (joystick virtual).
 
 ## 🚀 Como abrir no Godot 4
 
