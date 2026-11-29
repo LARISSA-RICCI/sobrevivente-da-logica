@@ -18,6 +18,18 @@ Você controla a protagonista (uma programadora de cabelo cacheado volumoso, óc
 
 Quanto mais tempo você sobrevive, mais difícil fica. 🐛
 
+## 🖼️ Telas de fase
+
+O jogo abre com uma **tela de título** (o avatar da Larissa) e cada fase começa com uma **tela de abertura** feita com as artes dela, explicando o conceito de lógica da fase. O jogo pausa; toque na tela ou aperte uma tecla para continuar.
+
+| Título | Fase 1: Vila das Variáveis | Fase 2: Lago das Operações |
+| --- | --- | --- |
+| ![título](docs/imagens/telas/0_titulo.png) | ![fase 1](docs/imagens/telas/1_vila_das_variaveis.png) | ![fase 2](docs/imagens/telas/2_lago_das_operacoes.png) |
+| **Fase 3: Laços FOR vs WHILE** | **Final: Castelo** | |
+| ![fase 3](docs/imagens/telas/3_lacos_for_while.png) | ![final](docs/imagens/telas/4_castelo_final.png) | |
+
+Para mudar textos, imagens ou quando cada fase começa, edite só `scripts/mundo/dados_fases.gd`.
+
 ## 🗺️ Tema
 
 O mundo é dividido em áreas inspiradas em conceitos de lógica de programação:
@@ -60,9 +72,13 @@ Os chefes serão o **FOR** (guerreiro) e o **WHILE** (mago). Veja os planos em [
 | `assets/sprites/personagem/` | Os PNGs da personagem e as animações (`personagem_quadros.tres`) |
 | `assets/referencias/` | A arte original aprovada (o Godot ignora esta pasta) |
 | `cenas/inimigos/` + `scripts/inimigos/bug.gd` | O inimigo Bug |
+| `scripts/mundo/dados_fases.gd` | **Os dados de cada fase** (nome, conceito, texto, arte, dicas e quando começa) |
+| `scripts/mundo/gerenciador_fases.gd` | Mostra o título e a tela de cada fase na hora certa |
+| `cenas/ui/tela_de_fase.tscn` + `scripts/ui/tela_de_fase.gd` | A tela de fase (arte, textos, fade, "toque para continuar") |
+| `assets/telas_de_fase/` | As artes da Larissa já recortadas (telas, pergaminhos, miniaturas) |
 | `cenas/ui/` + `scripts/ui/` | HUD (vida, XP, tempo, fim de jogo) e joystick virtual |
 | `assets/shaders/chao_grade.gdshader` | O "papel quadriculado" do chão |
-| `scripts/ferramentas/` | Ferramentas: recortar os sprites da personagem (`recortar_personagem.py`), gerar o modelo do Bug e tirar screenshot |
+| `scripts/ferramentas/` | Ferramentas: recortar os sprites da personagem (`recortar_personagem.py`) e as artes das telas (`recortar_telas_de_fase.py`), gerar o modelo do Bug e tirar screenshots |
 
 ### 🎨 Como trocar ou ajustar a arte da personagem
 
@@ -83,12 +99,13 @@ Os chefes serão o **FOR** (guerreiro) e o **WHILE** (mago). Veja os planos em [
 
 ## 🧪 Como testar
 
-1. Abra o projeto no Godot e aperte **F5**.
+1. Abra o projeto no Godot e aperte **F5**. Aparece a tela de título e depois a da Fase 1: aperte uma tecla (ou clique) para continuar.
 2. Ande com **WASD**: com **W** você vê as costas dela; com **A**/**D** aparece o lado; com **S** ela vem para a câmera e aparece a frente.
 3. Clique na tela e mexa o mouse: a câmera gira em volta dela. **Esc** solta o mouse.
 4. Espere os bugs chegarem: os tiros (diamantes azuis) saem sozinhos; pegue as gemas de XP.
-5. Deixe a vida acabar para ver a tela de **Fim de jogo** e clique em **Jogar de novo**.
-6. Para testar o toque no PC: exporte para Web e use o "modo celular" das ferramentas de desenvolvedor do navegador (F12).
+5. Sobreviva 1 minuto (ou chegue ao nível 4) para ver a tela da Fase 2. Para testar rápido, diminua o `comeca_no_tempo` em `scripts/mundo/dados_fases.gd`.
+6. Deixe a vida acabar para ver a tela de **Fim de jogo** e clique em **Jogar de novo**.
+7. Para testar o toque no PC: exporte para Web e use o "modo celular" das ferramentas de desenvolvedor do navegador (F12).
 
 ## ▶️ Como rodar
 

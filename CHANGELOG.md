@@ -18,6 +18,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - HUD e joystick virtual ajustados para a nova resolução; dica de controles na parte de baixo da tela.
 
 ### Adicionado
+- **Telas de fase com as artes da Larissa** (abertura e transição): cena reutilizável `cenas/ui/tela_de_fase.tscn` (arte inteira sem distorcer, título, conceito de lógica, texto curto, fade in/out e "toque ou aperte uma tecla para continuar"; o jogo pausa enquanto ela está aberta).
+- **Tela de título** com o avatar (livro e notebook), mostrada uma vez ao abrir o jogo.
+- **Gerenciador de fases** (`scripts/mundo/gerenciador_fases.gd`) com os dados num dicionário fácil de editar (`scripts/mundo/dados_fases.gd`): Fase 1 Vila das Variáveis (com os pergaminhos INT/FLOAT/STRING/BOOLEAN como dica) → Fase 2 Lago das Operações (60 s ou nível 4) → Fase 3 Laços FOR vs WHILE (120 s ou nível 7) → Final Castelo (180 s ou nível 10).
+- Nome da fase atual na HUD, embaixo do relógio.
+- Artes recortadas em `assets/telas_de_fase/` (sem barra de status, botões e ícones dos apps) e o script `scripts/ferramentas/recortar_telas_de_fase.py`; prints originais em `assets/referencias/telas_de_fase/`.
+- Ferramenta `scripts/ferramentas/capturar_telas_de_fase.gd` e os prints em `docs/imagens/telas/`.
 - Sprites pixel art da protagonista em `assets/sprites/personagem/` (paradas e andando, para costas, frente, lado esquerdo e lado direito) e o `personagem_quadros.tres` com as animações.
 - Script `scripts/ferramentas/recortar_personagem.py` (Python + Pillow) que gera esses sprites a partir da arte original em `assets/referencias/`.
 - Objetos de tecnologia na arena, inspirados num vídeo da Larissa: chaves `{ }` flutuando, monitores retrô com teclado e blocos de servidor/chip com luzinhas que piscam.

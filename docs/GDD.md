@@ -12,6 +12,7 @@ Survivor-like **3D em terceira pessoa**, com a câmera atrás da protagonista (a
 | --- | --- | --- |
 | 28/11/2026 | Survivor-like 2D visto de cima, pixel art | Primeira ideia: simples de fazer e popular |
 | 29/11/2026 | **Mudança para 3D em terceira pessoa** (câmera atrás da personagem) | Pedido da Larissa: no 2D a personagem ficava pequena e não dava para ver as características dela; ela quer controlar "vendo as costas", como em jogos tipo Doom/terceira pessoa |
+| 29/11/2026 | **Telas de fase com as artes da Larissa** e gerenciador de fases | Pedido da Larissa: usar as artes dela (barco, baús, FOR vs WHILE, castelo, pergaminhos) como abertura e transição entre fases |
 | 29/11/2026 | **Personagem em pixel art billboard, estilo Doom (2.5D)** | Pedido da Larissa: o boneco de formas 3D ficou feio; ela aprovou a arte pixel art (frente, lado, costas) e quis usar exatamente essa arte. Mundo 3D continua, a personagem é um sprite 2D que troca de vista conforme o ângulo da câmera |
 
 ## Pilares
@@ -65,6 +66,18 @@ O ataque é **automático**: o projétil sai sozinho em direção ao inimigo mai
 | Lago / Templo dos Laços | for / while | Ataques e inimigos que se repetem em ciclos |
 | Portão de Entrada / Saída | Entrada e saída de dados | Portais, menu e transição entre fases |
 | Castelo do Objetivo Final | Algoritmo completo | Fase final com todos os conceitos juntos |
+
+### Fases (implementado como telas + marcos)
+
+| Ordem | Fase | Conceito | Arte | Começa |
+| --- | --- | --- | --- | --- |
+| 0 | Título | Apresentação | avatar com livro e notebook | ao abrir o jogo (só 1 vez) |
+| 1 | Vila das Variáveis | Variáveis e tipos (pergaminhos INT, FLOAT, STRING, BOOLEAN como dica) | miniatura da Vila | logo depois do título |
+| 2 | Lago das Operações | + − × ÷ (baús 4+2, 6−1, 3×2) | barco e baús no pôr do sol | 60 s ou nível 4 |
+| 3 | Laços de Repetição | FOR (guerreiro) vs WHILE (mago) | cartão FOR vs WHILE | 120 s ou nível 7 |
+| Final | Castelo do Objetivo Final | Algoritmo | barco indo ao castelo à noite | 180 s ou nível 10 |
+
+Os dados ficam em `scripts/mundo/dados_fases.gd`. Hoje a fase muda a tela de abertura e o nome na HUD; a arena e os inimigos ainda são os mesmos.
 
 ## Inimigos
 

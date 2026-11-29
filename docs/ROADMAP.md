@@ -40,6 +40,11 @@ Legenda: ✅ feito · 🔜 próximo · 💡 ideia
 
 ## Etapa 3: Fases temáticas 💡
 
+- ✅ Telas de fase com as artes da Larissa (título, Vila, Lago das Operações, FOR vs WHILE, Castelo), gerenciador de fases por tempo/nível e nome da fase na HUD (29/11/2026).
+- 🔜 Cada fase mudar de verdade o cenário (cores, decoração) e os inimigos.
+- 🔜 Pergaminhos de tipos (INT/FLOAT/STRING/BOOLEAN) como itens coletáveis na Vila das Variáveis.
+- 🔜 Artes em resolução maior para a Vila e o Portão (hoje são miniaturas do Instagram).
+
 - 💡 Vila das Variáveis (fase tutorial).
 - 💡 Mercado dos Tipos de Dados.
 - 💡 Arena das Operações.
