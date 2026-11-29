@@ -1,61 +1,80 @@
 extends Node3D
 # ---------------------------------------------------------------------------
-# MODELO DA PERSONAGEM: só a "aparência" da protagonista.
+# MODELO DA PERSONAGEM: só a "aparência" da protagonista, em PIXEL ART.
 #
-# Ela é montada com formas simples (esferas, cápsulas, caixas) dentro da cena
-# cenas/jogador/modelo_personagem.tscn. Abra essa cena no Godot para ver e
-# mexer em cada pedaço: cabelo, óculos, headphone, blusa, calça e tênis.
+# Funciona como nos jogos antigos tipo Doom (o chamado "2.5D"): o mundo é 3D,
+# mas a personagem é uma IMAGEM 2D que fica sempre virada para a câmera
+# (isso se chama "billboard"). Para parecer que ela gira, a gente troca a
+# imagem conforme o ângulo:
 #
-# Este script só cuida da ANIMAÇÃO feita por código:
-#   - andando: pernas e braços balançam e o corpo dá uma "quicadinha";
-#   - parada: uma respiração bem de leve.
+#     câmera atrás dela            -> mostra as COSTAS  (o normal do jogo)
+#     ela andando para o lado      -> mostra o LADO (esquerdo ou direito)
+#     ela andando para a câmera    -> mostra a FRENTE
 #
-# Por que separar o modelo do jogador? Porque no futuro dá para trocar esta
-# cena por um modelo 3D de verdade (feito no Blender, por exemplo) sem mexer
-# no script de movimento (jogador.gd).
+# As imagens e as animações ficam em:
+#     assets/sprites/personagem/personagem_quadros.tres
+# (abra esse arquivo no Godot para ver cada animação e os quadros dela).
+# Os PNGs são gerados pelo script scripts/ferramentas/recortar_personagem.py
+# a partir da arte aprovada (assets/referencias/personagem-turnaround.jpg).
+#
+# Como o jogador.gd usa este nó:
+#   - Gira ESTE nó (rotation.y) para a direção em que ela anda. A imagem não
+#     gira junto (billboard), mas o script lê esse giro para escolher a vista.
+#   - Chama animar(rapidez, delta) a cada quadro.
 #
 # Direção: a FRENTE da personagem aponta para -Z (o padrão do Godot).
 # ---------------------------------------------------------------------------
 
-@export var velocidade_passo: float = 11.0   # quão rápido as pernas balançam
-@export var angulo_passo: float = 0.65       # quanto as pernas abrem (radianos)
-@export var altura_quique: float = 0.06      # altura da quicadinha ao andar
+# Ângulo (em graus) entre "para onde ela olha" e "para onde a câmera olha".
+# Até limite_costas: costas. Acima de limite_frente: frente. No meio: lado.
+@export var limite_costas: float = 55.0
+@export var limite_frente: float = 125.0
+# Velocidade da animação de andar (1.0 = a do arquivo de quadros).
+@export var velocidade_animacao: float = 1.2
 
-var _fase: float = 0.0     # "relógio" do passo
-var _tempo: float = 0.0    # relógio geral (usado na respiração)
+var _vista: String = "costas"   # costas, frente, lado_esquerda ou lado_direita
 
-@onready var corpo: Node3D = $Corpo
-@onready var braco_esquerdo: Node3D = $Corpo/BracoEsquerdo
-@onready var braco_direito: Node3D = $Corpo/BracoDireito
-@onready var perna_esquerda: Node3D = $Corpo/PernaEsquerda
-@onready var perna_direita: Node3D = $Corpo/PernaDireita
-@onready var cabeca: Node3D = $Corpo/Cabeca
+@onready var sprite: AnimatedSprite3D = $Sprite
 
 
 # Chamada pelo jogador.gd a cada quadro.
-# 'rapidez' vai de 0 (parada) a 1 (correndo na velocidade máxima).
-func animar(rapidez: float, delta: float) -> void:
-	_tempo += delta
-	if rapidez > 0.05:
-		_fase += delta * velocidade_passo * rapidez
-		var balanco := sin(_fase) * angulo_passo * rapidez
-		# Pernas: uma vai para frente enquanto a outra vai para trás.
-		perna_esquerda.rotation.x = balanco
-		perna_direita.rotation.x = -balanco
-		# Braços: ao contrário das pernas (como a gente anda de verdade).
-		braco_esquerdo.rotation.x = -balanco * 0.8
-		braco_direito.rotation.x = balanco * 0.8
-		# Quicadinha: abs(sin) dá dois "pulinhos" por ciclo (um por passo).
-		corpo.position.y = absf(sin(_fase)) * altura_quique
-		# A cabeça balança um tiquinho para os lados.
-		cabeca.rotation.z = sin(_fase) * 0.05
-	else:
-		# Parada: volta tudo devagar para a posição normal (lerp = "ir chegando").
-		var suave := minf(1.0, delta * 10.0)
-		perna_esquerda.rotation.x = lerpf(perna_esquerda.rotation.x, 0.0, suave)
-		perna_direita.rotation.x = lerpf(perna_direita.rotation.x, 0.0, suave)
-		braco_esquerdo.rotation.x = lerpf(braco_esquerdo.rotation.x, 0.0, suave)
-		braco_direito.rotation.x = lerpf(braco_direito.rotation.x, 0.0, suave)
-		cabeca.rotation.z = lerpf(cabeca.rotation.z, 0.0, suave)
-		# Respiração: sobe e desce bem pouquinho.
-		corpo.position.y = sin(_tempo * 2.5) * 0.008
+# 'rapidez' vai de 0 (parada) a 1 (andando na velocidade máxima).
+func animar(rapidez: float, _delta: float) -> void:
+	var estado := "andar" if rapidez > 0.05 else "parado"
+	_vista = _escolher_vista()
+	var nome := estado + "_" + _vista
+	if sprite.animation != nome:
+		# Troca de animação mas continua no mesmo passo (o pé não "pula").
+		var quadro := sprite.frame
+		var progresso := sprite.frame_progress
+		sprite.play(nome)
+		if estado == "andar":
+			sprite.set_frame_and_progress(quadro, progresso)
+	sprite.speed_scale = velocidade_animacao * maxf(rapidez, 0.3)
+
+
+# Descobre qual vista mostrar comparando a direção dela com a da câmera.
+func _escolher_vista() -> String:
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return "costas"
+	# Direções "no chão" (sem a parte de cima/baixo, o y).
+	var olhar_camera := -camera.global_basis.z
+	var olhar_dela := -global_basis.z
+	olhar_camera.y = 0.0
+	olhar_dela.y = 0.0
+	if olhar_camera.length() < 0.01 or olhar_dela.length() < 0.01:
+		return _vista
+	# signed_angle_to = ângulo com sinal: positivo = ela está virada para a
+	# ESQUERDA da tela; negativo = para a DIREITA.
+	var angulo := rad_to_deg(olhar_camera.signed_angle_to(olhar_dela, Vector3.UP))
+	if absf(angulo) <= limite_costas:
+		return "costas"
+	if absf(angulo) >= limite_frente:
+		return "frente"
+	return "lado_esquerda" if angulo > 0.0 else "lado_direita"
+
+
+# Qual vista está aparecendo agora (útil para testes e para a HUD).
+func vista_atual() -> String:
+	return _vista

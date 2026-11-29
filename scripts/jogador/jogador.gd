@@ -7,7 +7,8 @@ extends CharacterBody3D
 #      O movimento é RELATIVO À CÂMERA: "para frente" é sempre para onde a
 #      câmera está olhando. Assim, segurando W, ela anda "para dentro" da
 #      tela e a gente vê as costas dela (estilo terceira pessoa).
-#   2. Vira o modelo para a direção em que está andando.
+#   2. Vira o modelo para a direção em que está andando (o modelo usa esse
+#      giro para escolher se mostra as costas, o lado ou a frente dela).
 #   3. Guarda a vida (HP) e recebe dano dos inimigos.
 #   4. Guarda o XP e o nível, e fica mais forte quando sobe de nível.
 #
@@ -79,7 +80,7 @@ func _physics_process(delta: float) -> void:
 		# lerp_angle = girar "aos pouquinhos" até o ângulo alvo (fica suave).
 		modelo.rotation.y = lerp_angle(modelo.rotation.y, angulo_alvo, velocidade_giro * delta)
 
-	# 5) Animação de andar (balanço de pernas e braços).
+	# 5) Animação: troca a imagem (costas/lado/frente) e anima o andar.
 	modelo.animar(minf(direcao.length(), 1.0), delta)
 
 	# 6) Pisca enquanto está invulnerável (depois de levar dano).
