@@ -12,6 +12,7 @@ Survivor-like **3D em terceira pessoa**, com a câmera atrás da protagonista (a
 | --- | --- | --- |
 | 28/11/2026 | Survivor-like 2D visto de cima, pixel art | Primeira ideia: simples de fazer e popular |
 | 29/11/2026 | **Mudança para 3D em terceira pessoa** (câmera atrás da personagem) | Pedido da Larissa: no 2D a personagem ficava pequena e não dava para ver as características dela; ela quer controlar "vendo as costas", como em jogos tipo Doom/terceira pessoa |
+| 29/11/2026 | **Personagem em pixel art billboard, estilo Doom (2.5D)** | Pedido da Larissa: o boneco de formas 3D ficou feio; ela aprovou a arte pixel art (frente, lado, costas) e quis usar exatamente essa arte. Mundo 3D continua, a personagem é um sprite 2D que troca de vista conforme o ângulo da câmera |
 
 ## Pilares
 
@@ -24,7 +25,17 @@ Survivor-like **3D em terceira pessoa**, com a câmera atrás da protagonista (a
 
 Programadora com cabelo cacheado castanho volumoso, óculos, headphone azul e blusa roxa com o símbolo `</>`. **Sem itens nas mãos.**
 
-Como a câmera fica atrás dela, o que precisa ser reconhecível **de costas** é: o volume do cabelo cacheado, o arco e as conchas do headphone azul, a blusa roxa, a calça e o tênis. O modelo atual é provisório (formas simples, em `cenas/jogador/modelo_personagem.tscn`) e pode ser trocado por um modelo 3D de verdade (Blender, VRoid etc.) sem mexer no código de movimento.
+Como a câmera fica atrás dela, o que precisa ser reconhecível **de costas** é: o volume do cabelo cacheado, o arco do headphone azul, a blusa roxa, a calça jeans e o tênis roxo.
+
+**Visual (desde 29/11/2026): pixel art em billboard, estilo Doom.** A arte aprovada (`assets/referencias/personagem-turnaround.jpg`) vira sprites de 108x216 px (`assets/sprites/personagem/`). No jogo ela é um `AnimatedSprite3D` com billboard no eixo Y e filtro *nearest*:
+
+| Ângulo entre ela e a câmera | Vista mostrada |
+| --- | --- |
+| até 55° (câmera atrás, o normal) | costas |
+| 55° a 125° | lado esquerdo ou direito |
+| mais de 125° (ela vindo para a câmera) | frente |
+
+Andar = 4 quadros por vista (pernas que sobem/abrem como tesoura e o tronco descendo 1 px no apoio, sem deformar o rosto). Sombra "bolha" no chão. Altura ~2 m no mundo.
 
 ## Controles
 
@@ -67,8 +78,9 @@ Exemplos: **Variável** (+ vida máxima), **Laço for** (dispara N projéteis se
 
 ## Arte e som
 
-- 3D low-poly colorido (estilo cozy), céu pastel, chão com grade de "papel quadriculado".
-- Modelos atuais são provisórios, feitos com formas simples (`scripts/ferramentas/gerar_modelos_3d.gd`).
+- Mundo 3D low-poly colorido (estilo cozy), céu pastel, chão com grade de "papel quadriculado".
+- Personagens em **pixel art billboard** (estilo Doom / 2.5D). A protagonista já está assim; o Bug ainda é um modelo de formas simples (`scripts/ferramentas/gerar_modelos_3d.gd`) e pode virar pixel art também.
+- Objetos de tecnologia como decoração (inspirados num vídeo da Larissa): chaves `{ }` flutuando, monitor retrô com teclado, servidores/chips com luzinhas laranja, azul e verde.
 - Renderizador **Compatibilidade** (OpenGL), para funcionar no navegador e em celulares mais simples.
 - Sons e música: a definir (`assets/sons/`).
 

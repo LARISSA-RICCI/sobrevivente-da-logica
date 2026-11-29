@@ -23,7 +23,10 @@ Legenda: ✅ feito · 🔜 próximo · 💡 ideia
 
 - 🔜 Exportar para Web e publicar uma versão jogável (itch.io ou GitHub Pages).
 - 🔜 Testar o toque de verdade no celular (joystick + girar câmera).
-- 🔜 Modelo 3D de verdade da protagonista (Blender ou VRoid) com animações (andar, parada, dano).
+- ✅ Protagonista em pixel art billboard estilo Doom (costas/lado/frente + andar), a partir da arte aprovada (29/11/2026).
+- ✅ Objetos de tecnologia no cenário (chaves `{ }`, monitor retrô, servidores com luzinhas).
+- 🔜 Bug (e futuros inimigos) em pixel art billboard, combinando com a protagonista.
+- 🔜 Mais quadros de animação da protagonista: diagonais, dano e vitória.
 - 🔜 Seta/indicador de bugs fora da tela (a câmera de trás não mostra tudo em volta).
 - 🔜 Sons: tiro, dano, coleta de XP, música.
 - 🔜 Tela inicial (menu) e botão de pausa.

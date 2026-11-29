@@ -8,12 +8,20 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 ## [Unreleased]
 
 ### Alterado
+- **A protagonista virou pixel art em billboard, estilo Doom / 2.5D** (29/11/2026, a pedido da Larissa): o boneco de formas 3D saiu e entrou a arte aprovada por ela (frente, lado e costas). O mundo continua 3D e a câmera continua atrás dela. A imagem troca sozinha entre costas, lado e frente conforme o ângulo da câmera, com animação de andar em 4 quadros e sombra "bolha" no chão.
+- Câmera de ombro mais perto (braço de 4,2 m para 3,3 m), para a personagem aparecer grande na tela.
+- `scripts/ferramentas/gerar_modelos_3d.gd` agora só gera o modelo do Bug.
+- `scripts/ferramentas/capturar_tela.gd` aceita a ação segurada no fim (ex.: `mover_direita`).
 - **O jogo virou 3D em terceira pessoa** (29/11/2026, a pedido da Larissa): câmera atrás da personagem, que agora é vista de costas. Antes era 2D visto de cima.
 - Projeto configurado para 3D: resolução 1280x720, camadas de física 3D (mundo, jogador, inimigos) e clique do mouse não vira mais toque.
 - Jogadora, Bug, projétil, gema de XP, spawner e ataque automático reescritos em 3D, mantendo a mesma lógica da versão 2D.
 - HUD e joystick virtual ajustados para a nova resolução; dica de controles na parte de baixo da tela.
 
 ### Adicionado
+- Sprites pixel art da protagonista em `assets/sprites/personagem/` (paradas e andando, para costas, frente, lado esquerdo e lado direito) e o `personagem_quadros.tres` com as animações.
+- Script `scripts/ferramentas/recortar_personagem.py` (Python + Pillow) que gera esses sprites a partir da arte original em `assets/referencias/`.
+- Objetos de tecnologia na arena, inspirados num vídeo da Larissa: chaves `{ }` flutuando, monitores retrô com teclado e blocos de servidor/chip com luzinhas que piscam.
+- Screenshots `docs/imagens/prototipo-pixel.png` (de costas) e `docs/imagens/prototipo-pixel-lado.png` (de lado).
 - Câmera de ombro (`SpringArm3D`) que segue a personagem com suavidade; gira com o mouse (clique prende, Esc solta) ou arrastando o dedo na metade direita da tela.
 - Modelo provisório da protagonista feito com formas simples (cabelo cacheado volumoso, óculos, headphone azul, blusa roxa com `</>`, calça e tênis) com animação de andar por código, em `cenas/jogador/modelo_personagem.tscn`.
 - Modelo 3D do Bug (besourinho verde com olhões e antenas).
@@ -22,6 +30,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Screenshot `docs/imagens/prototipo-3d.png`.
 
 ### Removido
+- Modelo da protagonista feito com formas simples (esferas e cápsulas) e as funções que o montavam no gerador.
 - Sprites 2D provisórios (`assets/sprites/`), a cena `chao.tscn` e o gerador `gerar_sprites.py`, que não são mais usados na versão 3D.
 
 ### Adicionado (protótipo 2D, antes da mudança para 3D)
