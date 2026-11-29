@@ -1,0 +1,125 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/tela_de_fase.gd" id="1_script"]
+
+; Fundo do painel de texto: roxo escuro quase opaco, com cantos arredondados
+; em cima e uma borda roxa clara.
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_painel"]
+bg_color = Color(0.11, 0.07, 0.2, 0.92)
+border_width_top = 3
+border_color = Color(0.78, 0.49, 1, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+
+; layer = 20: fica por cima da HUD (10) e do joystick (9).
+; process_mode = 3 (Sempre): funciona mesmo com o jogo pausado.
+[node name="TelaDeFase" type="CanvasLayer"]
+process_mode = 3
+layer = 20
+script = ExtResource("1_script")
+
+[node name="Raiz" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="FundoPreto" type="ColorRect" parent="Raiz"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+; Cópia da arte que COBRE a tela toda (stretch_mode 6 = Keep Aspect
+; Covered), bem escurecida (modulate), só para preencher as laterais.
+[node name="Fundo" type="TextureRect" parent="Raiz"]
+modulate = Color(0.3, 0.27, 0.38, 1)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+expand_mode = 1
+stretch_mode = 6
+
+; A arte de verdade: aparece INTEIRA e sem distorcer
+; (stretch_mode 5 = Keep Aspect Centered), na área acima do painel.
+[node name="Imagem" type="TextureRect" parent="Raiz"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 12.0
+offset_right = -16.0
+offset_bottom = -212.0
+grow_horizontal = 2
+grow_vertical = 2
+expand_mode = 1
+stretch_mode = 5
+
+; Painel de texto preso na parte de baixo da tela.
+[node name="Painel" type="PanelContainer" parent="Raiz"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -204.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_painel")
+
+[node name="Margem" type="MarginContainer" parent="Raiz/Painel"]
+layout_mode = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 12
+
+[node name="Linha" type="HBoxContainer" parent="Raiz/Painel/Margem"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Textos" type="VBoxContainer" parent="Raiz/Painel/Margem/Linha"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="Nome" type="Label" parent="Raiz/Painel/Margem/Linha/Textos"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.82, 0.4, 1)
+theme_override_colors/font_outline_color = Color(0.17, 0.08, 0.25, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 34
+text = "Fase 1: Vila das Variáveis"
+
+[node name="Conceito" type="Label" parent="Raiz/Painel/Margem/Linha/Textos"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.48, 0.85, 0.95, 1)
+theme_override_font_sizes/font_size = 22
+text = "Variáveis e tipos de dados"
+
+[node name="Texto" type="Label" parent="Raiz/Painel/Margem/Linha/Textos"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 18
+text = "Texto curtinho explicando o conceito."
+autowrap_mode = 3
+
+[node name="Continuar" type="Label" parent="Raiz/Painel/Margem/Linha/Textos"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 16
+text = "» Toque na tela ou aperte uma tecla para continuar"
+
+; Onde aparecem as imagens pequenas (pergaminhos). Criadas pelo script.
+[node name="Dicas" type="HBoxContainer" parent="Raiz/Painel/Margem/Linha"]
+layout_mode = 2
+theme_override_constants/separation = 8
