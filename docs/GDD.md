@@ -4,25 +4,34 @@
 
 ## Resumo
 
-Survivor-like 2D, visto de cima, em pixel art. A protagonista ataca sozinha; o jogador só se move, desvia dos *bugs*, coleta XP e escolhe upgrades. O mundo ensina **lógica de programação**: cada área e cada upgrade representa um conceito.
+Survivor-like **3D em terceira pessoa**, com a câmera atrás da protagonista (a gente vê as costas dela e controla como se fosse ela). A protagonista ataca sozinha; o jogador só se move, desvia dos *bugs*, coleta XP e escolhe upgrades. O mundo ensina **lógica de programação**: cada área e cada upgrade representa um conceito.
+
+### Registro de decisões
+
+| Data | Decisão | Por quê |
+| --- | --- | --- |
+| 28/11/2026 | Survivor-like 2D visto de cima, pixel art | Primeira ideia: simples de fazer e popular |
+| 29/11/2026 | **Mudança para 3D em terceira pessoa** (câmera atrás da personagem) | Pedido da Larissa: no 2D a personagem ficava pequena e não dava para ver as características dela; ela quer controlar "vendo as costas", como em jogos tipo Doom/terceira pessoa |
 
 ## Pilares
 
 1. **Fácil de começar:** só movimento (teclado ou toque). Partidas curtas.
 2. **Aprender jogando:** conceitos de programação viram mecânicas, inimigos e upgrades.
-3. **Fofo e colorido:** pixel art alegre, clima acolhedor, sem violência pesada (os "bugs" são o inimigo).
+3. **Fofo e colorido:** 3D low-poly alegre, cores pastel, clima acolhedor (cozy), sem violência pesada (os "bugs" são o inimigo).
 4. **Multiplataforma:** navegador primeiro, depois celular e PC.
 
 ## Protagonista
 
 Programadora com cabelo cacheado castanho volumoso, óculos, headphone azul e blusa roxa com o símbolo `</>`. **Sem itens nas mãos.**
 
+Como a câmera fica atrás dela, o que precisa ser reconhecível **de costas** é: o volume do cabelo cacheado, o arco e as conchas do headphone azul, a blusa roxa, a calça e o tênis. O modelo atual é provisório (formas simples, em `cenas/jogador/modelo_personagem.tscn`) e pode ser trocado por um modelo 3D de verdade (Blender, VRoid etc.) sem mexer no código de movimento.
+
 ## Controles
 
-| Plataforma | Movimento |
-| --- | --- |
-| Teclado | WASD ou setas |
-| Celular / tablet | Joystick virtual (toque na metade esquerda da tela) |
+| Plataforma | Movimento | Câmera |
+| --- | --- | --- |
+| Teclado e mouse | WASD ou setas (relativo à câmera) | Clique prende o mouse; mexer o mouse gira; Esc solta |
+| Celular / tablet | Joystick virtual (metade esquerda da tela) | Arrastar o dedo na metade direita da tela |
 
 O ataque é **automático**: o projétil sai sozinho em direção ao inimigo mais próximo.
 
@@ -58,8 +67,9 @@ Exemplos: **Variável** (+ vida máxima), **Laço for** (dispara N projéteis se
 
 ## Arte e som
 
-- Pixel art colorida, sprites pequenos (jogadora 24x32, inimigos 16x16).
-- Sprites atuais são provisórios (`scripts/ferramentas/gerar_sprites.py`).
+- 3D low-poly colorido (estilo cozy), céu pastel, chão com grade de "papel quadriculado".
+- Modelos atuais são provisórios, feitos com formas simples (`scripts/ferramentas/gerar_modelos_3d.gd`).
+- Renderizador **Compatibilidade** (OpenGL), para funcionar no navegador e em celulares mais simples.
 - Sons e música: a definir (`assets/sons/`).
 
 ## Plataformas

@@ -5,15 +5,26 @@ Legenda: ✅ feito · 🔜 próximo · 💡 ideia
 ## Etapa 0: Fundação ✅
 
 - ✅ Repositório, README, CHANGELOG, licença.
-- ✅ Projeto Godot 4 configurado para pixel art (640x360).
+- ✅ Projeto Godot 4 configurado (começou em pixel art 2D, 640x360).
 - ✅ Jogadora com movimento (teclado + joystick virtual) e vida.
 - ✅ Inimigo Bug + spawner, ataque automático, XP e HUD.
 - ✅ Preset de exportação Web.
 
+## Etapa 0.5: Virada para 3D em terceira pessoa ✅ (29/11/2026)
+
+> Decisão da Larissa: trocar o 2D visto de cima por 3D com a câmera atrás da personagem.
+
+- ✅ Câmera de ombro (mouse + toque) e movimento relativo à câmera.
+- ✅ Personagem provisória de formas simples, reconhecível de costas, com animação de andar.
+- ✅ Bug 3D, projéteis, gemas de XP, spawner em anel e HUD funcionando em 3D.
+- ✅ Arena low-poly com a Vila das Variáveis como decoração.
+
 ## Etapa 1: Polimento do protótipo 🔜
 
 - 🔜 Exportar para Web e publicar uma versão jogável (itch.io ou GitHub Pages).
-- 🔜 Animação de andar da jogadora (spritesheet).
+- 🔜 Testar o toque de verdade no celular (joystick + girar câmera).
+- 🔜 Modelo 3D de verdade da protagonista (Blender ou VRoid) com animações (andar, parada, dano).
+- 🔜 Seta/indicador de bugs fora da tela (a câmera de trás não mostra tudo em volta).
 - 🔜 Sons: tiro, dano, coleta de XP, música.
 - 🔜 Tela inicial (menu) e botão de pausa.
 - 🔜 Texto e botões adaptados para telas pequenas.
@@ -33,7 +44,7 @@ Legenda: ✅ feito · 🔜 próximo · 💡 ideia
 - 💡 Lago / Templo dos Laços.
 - 💡 Portão de Entrada / Saída.
 - 💡 Castelo do Objetivo Final.
-- 💡 Mapas com tiles (TileMap) e câmera limitada ao mapa.
+- 💡 Cada área como uma arena 3D própria (ou um mapa grande com regiões).
 
 ## Etapa 4: Chefes 💡
 
