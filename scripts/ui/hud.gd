@@ -12,6 +12,7 @@ extends CanvasLayer
 @onready var rotulo_nivel: Label = $RotuloNivel
 @onready var barra_xp: ProgressBar = $BarraXP
 @onready var rotulo_tempo: Label = $RotuloTempo
+@onready var rotulo_dica: Label = $RotuloDica
 @onready var fim_de_jogo: Control = $FimDeJogo
 @onready var rotulo_resumo: Label = $FimDeJogo/Centro/Caixa/RotuloResumo
 @onready var botao_reiniciar: Button = $FimDeJogo/Centro/Caixa/BotaoReiniciar
@@ -22,6 +23,13 @@ func _ready() -> void:
 	_pintar_barra(barra_vida, Color("e04a4a"))
 	_pintar_barra(barra_xp, Color("3de0d0"))
 	botao_reiniciar.pressed.connect(_reiniciar)
+	# No celular/tablet, mostra a dica dos controles de toque.
+	if DisplayServer.is_touchscreen_available():
+		rotulo_dica.text = "Esquerda da tela: andar  ·  Direita da tela: arrastar para girar a câmera"
+	# A dica some devagarinho depois de 10 segundos.
+	var tween := create_tween()
+	tween.tween_interval(10.0)
+	tween.tween_property(rotulo_dica, "modulate:a", 0.0, 1.5)
 
 
 # Deixa a barra com a cor desejada e um fundo escuro.

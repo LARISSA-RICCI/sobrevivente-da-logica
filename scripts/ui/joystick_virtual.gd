@@ -7,12 +7,14 @@ extends Control
 # do teclado (mover_esquerda, mover_direita...), então o script do jogador
 # nem precisa saber se você está no teclado ou no toque!
 #
-# No computador, como o projeto converte clique do mouse em toque
-# (Configurações do Projeto > Dispositivos de Entrada), dá para testar
-# clicando e arrastando com o mouse.
+# No computador o clique do mouse NÃO vira toque (o clique serve para
+# prender o mouse e girar a câmera). Para testar o toque no PC, use o modo
+# celular das ferramentas de desenvolvedor do navegador (versão Web) ou
+# ative "Emulate Touch From Mouse" em Configurações do Projeto >
+# Dispositivos de Entrada > Apontamento.
 # ---------------------------------------------------------------------------
 
-@export var raio: float = 36.0          # tamanho do joystick, em pixels
+@export var raio: float = 80.0          # tamanho do joystick, em pixels
 @export var zona_morta: float = 0.2     # ignora movimentos muito pequenos
 @export var cor_base: Color = Color(1, 1, 1, 0.20)
 @export var cor_bolinha: Color = Color(1, 1, 1, 0.55)
