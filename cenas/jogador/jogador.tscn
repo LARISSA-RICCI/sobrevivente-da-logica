@@ -38,7 +38,7 @@ script = ExtResource("3_camera")
 ; collision_mask = 1: o braço só encolhe por causa do mundo (não dos bugs).
 [node name="SpringArm3D" type="SpringArm3D" parent="CameraOmbro/Inclinacao"]
 collision_mask = 1
-spring_length = 4.2
+spring_length = 3.3
 margin = 0.2
 
 [node name="Camera3D" type="Camera3D" parent="CameraOmbro/Inclinacao/SpringArm3D"]
