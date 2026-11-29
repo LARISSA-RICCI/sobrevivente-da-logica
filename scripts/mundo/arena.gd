@@ -14,12 +14,23 @@ extends Node3D
 #
 # As decorações não têm colisão (os bugs passam por elas), exceto as
 # casinhas, que são sólidas.
+#
+# Objetos de tecnologia (inspirados num vídeo da Larissa): chaves { }
+# flutuando, monitores retrô com teclado e blocos de servidor/chip com
+# luzinhas que piscam. As chaves e as luzinhas são animadas em _process.
 # ---------------------------------------------------------------------------
 
 @export var tamanho: float = 50.0            # metade do lado da arena (metros)
 @export var quantidade_arvores: int = 45
 @export var quantidade_pedras: int = 25
 @export var semente: int = 2026              # mude para sortear outro cenário
+@export var quantidade_chaves: int = 14      # chaves { } flutuando
+@export var quantidade_servidores: int = 6
+
+# Listas preenchidas ao criar as decorações, usadas na animação (_process).
+var _flutuantes: Array[Node3D] = []          # chaves { } que sobem e descem
+var _luzinhas: Array[StandardMaterial3D] = []  # materiais das luzes que piscam
+var _relogio: float = 0.0
 
 var _sorteio := RandomNumberGenerator.new()
 var _materiais := {}
@@ -33,6 +44,23 @@ func _ready() -> void:
 	_criar_vila_das_variaveis(decoracao)
 	_criar_borda_de_arvores(decoracao)
 	_espalhar(decoracao)
+	_criar_objetos_de_tecnologia(decoracao)
+
+
+# Anima as chaves flutuando e as luzinhas piscando.
+# (No editor não anima, para não ficar mexendo enquanto você edita.)
+func _process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
+	_relogio += delta
+	for i in _flutuantes.size():
+		var chave := _flutuantes[i]
+		# sin() vai de -1 a 1 e volta: um sobe-e-desce suave.
+		chave.position.y = chave.get_meta("altura") + sin(_relogio * 1.6 + i) * 0.25
+	for i in _luzinhas.size():
+		# Cada luz pisca num ritmo diferente (por causa do "+ i * 1.7").
+		var acesa := sin(_relogio * 3.0 + i * 1.7) > -0.2
+		_luzinhas[i].emission_energy_multiplier = 2.5 if acesa else 0.2
 
 
 # ===================== AJUDANTES =====================
@@ -94,6 +122,17 @@ func _texto(pai: Node3D, texto: String, posicao: Vector3, tamanho_fonte := 64,
 	rotulo.position = posicao
 	pai.add_child(rotulo)
 	return rotulo
+
+
+# Material que BRILHA (tela de monitor, luzinhas). Cada chamada cria um novo,
+# para cada luzinha poder piscar sozinha.
+func _material_brilhante(cor: Color, energia := 1.5) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = cor
+	m.emission_enabled = true
+	m.emission = cor
+	m.emission_energy_multiplier = energia
+	return m
 
 
 # ===================== DECORAÇÕES =====================
@@ -179,6 +218,102 @@ func _criar_vila_das_variaveis(pai: Node3D) -> void:
 	_peca(placa, _cilindro(0.08, 1.6), Color("8a5a3b"), Vector3(0.9, 0.8, 0))
 	_peca(placa, _caixa(Vector3(2.4, 0.8, 0.12)), Color("c8915e"), Vector3(0, 1.45, 0))
 	_texto(placa, "Vila das Variáveis", Vector3(0, 1.45, 0.08), 40)
+
+
+# ---------- Objetos de tecnologia ----------
+
+# Chaves { } gigantes flutuando (um texto 3D que sempre olha para a câmera).
+# Se 'simbolo' ficar vazio, sorteia um.
+func _chaves_flutuantes(pai: Node3D, posicao: Vector3, simbolo := "") -> void:
+	var simbolos := ["{ }", "{ }", "</>", "( )", "[ ]"]
+	var cores := [Color("c77dff"), Color("ffd166"), Color("7ad7f0"), Color("ff7eb6")]
+	if simbolo == "":
+		simbolo = simbolos[_sorteio.randi() % simbolos.size()]
+	var rotulo := _texto(pai, simbolo, posicao,
+		_sorteio.randi_range(150, 230), cores[_sorteio.randi() % cores.size()])
+	rotulo.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y   # gira só no eixo Y
+	rotulo.outline_size = 28
+	rotulo.set_meta("altura", posicao.y)                  # altura "do meio" do sobe-e-desce
+	_flutuantes.append(rotulo)
+
+
+# Monitor retrô cinza com teclado (como os computadores dos anos 90).
+func _monitor_retro(pai: Node3D, posicao: Vector3, angulo: float) -> void:
+	var pc := Node3D.new()
+	pc.position = posicao
+	pc.rotation.y = angulo
+	pc.scale = Vector3.ONE * 1.4
+	pai.add_child(pc)
+	var cinza := Color("d8d3c3")
+	_peca(pc, _caixa(Vector3(0.9, 0.12, 0.7)), cinza.darkened(0.1), Vector3(0, 0.06, 0))   # base
+	_peca(pc, _caixa(Vector3(1.1, 0.95, 0.9)), cinza, Vector3(0, 0.6, 0))                   # gabinete
+	# Tela verde que brilha, com um "código" escrito.
+	var tela := MeshInstance3D.new()
+	tela.mesh = _caixa(Vector3(0.85, 0.65, 0.04))
+	tela.material_override = _material_brilhante(Color("1f6f4a"), 0.8)
+	tela.position = Vector3(0, 0.63, 0.46)
+	pc.add_child(tela)
+	var codigo := _texto(pc, "> print(\"Olá\")\n> _", Vector3(0, 0.63, 0.49), 11, Color("b6ffcf"))
+	codigo.outline_size = 0
+	# Teclado: uma placa com 3 fileiras de teclas.
+	_peca(pc, _caixa(Vector3(1.0, 0.06, 0.38)), cinza, Vector3(0, 0.03, 0.75))
+	for fileira in 3:
+		for tecla in 8:
+			_peca(pc, _caixa(Vector3(0.09, 0.04, 0.08)), Color("8d8a80"),
+				Vector3(-0.42 + tecla * 0.12, 0.08, 0.63 + fileira * 0.11))
+
+
+# Bloco de servidor / chip com luzinhas laranja, azul e verde.
+func _servidor(pai: Node3D, posicao: Vector3, angulo: float) -> void:
+	var srv := Node3D.new()
+	srv.position = posicao
+	srv.rotation.y = angulo
+	pai.add_child(srv)
+	var andares := _sorteio.randi_range(2, 4)
+	var cores_luz := [Color("ff9f1c"), Color("3a86ff"), Color("38d36b")]
+	for andar in andares:
+		var y := 0.25 + andar * 0.5
+		_peca(srv, _caixa(Vector3(1.2, 0.46, 0.9)), Color("2b2d42"), Vector3(0, y, 0))
+		_peca(srv, _caixa(Vector3(1.0, 0.04, 0.02)), Color("4a4e69"), Vector3(0, y - 0.1, 0.46))
+		for i in 5:
+			var luz := MeshInstance3D.new()
+			luz.mesh = _caixa(Vector3(0.07, 0.07, 0.03))
+			var material := _material_brilhante(cores_luz[(i + andar) % cores_luz.size()], 2.5)
+			luz.material_override = material
+			luz.position = Vector3(-0.4 + i * 0.13, y + 0.08, 0.46)
+			srv.add_child(luz)
+			_luzinhas.append(material)
+	# Um "chip" em cima, com perninhas prateadas dos lados.
+	var topo := 0.25 + andares * 0.5 - 0.2
+	_peca(srv, _caixa(Vector3(0.6, 0.1, 0.6)), Color("1b1b2f"), Vector3(0, topo + 0.05, 0))
+	for i in 4:
+		for lado in [-1, 1]:
+			_peca(srv, _caixa(Vector3(0.05, 0.04, 0.12)), Color("c0c0c8"),
+				Vector3(-0.21 + i * 0.14, topo + 0.03, 0.34 * lado))
+			_peca(srv, _caixa(Vector3(0.12, 0.04, 0.05)), Color("c0c0c8"),
+				Vector3(0.34 * lado, topo + 0.03, -0.21 + i * 0.14))
+
+
+# Espalha os objetos de tecnologia: alguns perto do começo (para aparecerem
+# logo na tela) e o resto sorteado pela arena.
+func _criar_objetos_de_tecnologia(pai: Node3D) -> void:
+	var tecnologia := Node3D.new()
+	tecnologia.name = "ObjetosDeTecnologia"
+	pai.add_child(tecnologia)
+	# Perto do começo, à vista da câmera.
+	_monitor_retro(tecnologia, Vector3(5.5, 0, -7.5), deg_to_rad(-25))
+	_servidor(tecnologia, Vector3(-6.5, 0, -8.5), deg_to_rad(30))
+	_chaves_flutuantes(tecnologia, Vector3(3.5, 2.6, -12), "{ }")
+	_chaves_flutuantes(tecnologia, Vector3(-2.5, 3.4, -15), "</>")
+	# O resto, sorteado.
+	for i in 3:
+		var p := _ponto_livre(9.0)
+		_monitor_retro(tecnologia, p, atan2(-p.x, -p.z))   # virado para o centro
+	for i in quantidade_servidores:
+		var p := _ponto_livre(9.0)
+		_servidor(tecnologia, p, atan2(-p.x, -p.z))
+	for i in quantidade_chaves:
+		_chaves_flutuantes(tecnologia, _ponto_livre(8.0) + Vector3(0, _sorteio.randf_range(2.0, 3.5), 0))
 
 
 # Uma fileira de árvores em volta da arena (as paredes invisíveis ficam ali).
