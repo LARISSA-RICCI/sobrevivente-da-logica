@@ -47,6 +47,14 @@ func _process(delta: float) -> void:
 
 # _unhandled_input recebe os eventos que a interface (botões) não usou.
 func _unhandled_input(evento: InputEvent) -> void:
+	# No celular, o Godot também cria um "mouse de mentira" para cada toque
+	# (para os botões funcionarem). Esses eventos vêm com device = -1
+	# (DEVICE_ID_EMULATION). Se a câmera usasse eles, mexer o joystick
+	# também giraria a câmera e o toque tentaria "prender o mouse". Então
+	# ignoramos: no celular a câmera só usa o toque de verdade (lá embaixo).
+	if evento is InputEventMouse and evento.device == InputEvent.DEVICE_ID_EMULATION:
+		return
+
 	# --- Mouse ---
 	if evento is InputEventMouseButton and evento.pressed:
 		# Clicou: prende o mouse (ele some e fica no centro da tela).
