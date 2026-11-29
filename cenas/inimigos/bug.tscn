@@ -1,21 +1,23 @@
 [gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/inimigos/bug.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/bug.png" id="2_sprite"]
+[ext_resource type="PackedScene" path="res://cenas/inimigos/modelo_bug.tscn" id="2_modelo"]
 [ext_resource type="PackedScene" path="res://cenas/mundo/gema_xp.tscn" id="3_gema"]
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_corpo"]
-radius = 6.0
+[sub_resource type="SphereShape3D" id="SphereShape3D_corpo"]
+radius = 0.45
 
-[node name="Bug" type="CharacterBody2D"]
-collision_layer = 2
-collision_mask = 0
+; Camada 3 (inimigos, valor 4). Máscara 1 + 4 = 5: bate no mundo e nos
+; outros bugs (assim eles não ficam todos empilhados no mesmo lugar).
+[node name="Bug" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 5
 motion_mode = 1
 script = ExtResource("1_script")
 cena_gema = ExtResource("3_gema")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
-texture = ExtResource("2_sprite")
+[node name="Modelo" parent="." instance=ExtResource("2_modelo")]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-shape = SubResource("CircleShape2D_corpo")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("SphereShape3D_corpo")

@@ -1,18 +1,20 @@
 extends Node
 # ---------------------------------------------------------------------------
-# SPAWNER: cria inimigos aos poucos, em volta da jogadora, fora da tela.
+# SPAWNER: cria inimigos aos poucos, num ANEL em volta da jogadora (longe o
+# bastante para ela ter tempo de reagir).
 # Quanto mais tempo passa, mais rápido e em maior quantidade eles aparecem.
 # ---------------------------------------------------------------------------
 
 @export var cena_inimigo: PackedScene        # qual inimigo criar
-@export var distancia_spawn: float = 380.0   # longe o bastante para ficar fora da tela
+@export var distancia_spawn: float = 18.0    # raio do anel, em metros
+@export var limite_arena: float = 46.0       # não cria bugs fora da arena
 @export var intervalo_inicial: float = 1.2   # segundos entre ondas no começo
 @export var intervalo_minimo: float = 0.25   # o mais rápido que pode ficar
-@export var max_inimigos: int = 150          # limite para o jogo não travar
+@export var max_inimigos: int = 120          # limite para o jogo não travar
 
 var _tempo: float = 0.0       # há quanto tempo o spawner está rodando
 var _contagem: float = 1.0    # segundos até a próxima onda
-var _jogador: Node2D
+var _jogador: Node3D
 
 
 func _ready() -> void:
@@ -43,7 +45,13 @@ func _criar_inimigo() -> void:
 	var inimigo := cena_inimigo.instantiate()
 	# Escolhe um ângulo aleatório (0 a 360 graus, em radianos) em volta da jogadora.
 	var angulo := randf() * TAU
-	var deslocamento := Vector2.RIGHT.rotated(angulo) * distancia_spawn
-	inimigo.position = _jogador.global_position + deslocamento
+	# Vector3.FORWARD girado no eixo Y = um ponto no anel, no chão.
+	var deslocamento := Vector3.FORWARD.rotated(Vector3.UP, angulo) * distancia_spawn
+	var posicao := _jogador.global_position + deslocamento
+	# clampf "prende" o valor entre um mínimo e um máximo (fica dentro da arena).
+	posicao.x = clampf(posicao.x, -limite_arena, limite_arena)
+	posicao.z = clampf(posicao.z, -limite_arena, limite_arena)
+	posicao.y = 0.0
+	inimigo.position = posicao
 	# Adiciona o inimigo na mesma cena onde o spawner está.
 	get_parent().add_child(inimigo)
