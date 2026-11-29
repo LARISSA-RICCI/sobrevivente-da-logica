@@ -4,11 +4,12 @@ extends Node
 # mais próximo. Você só precisa se mexer!
 #
 # Este nó é filho do Jogador, então "get_parent()" é a própria personagem.
+# (Mesma lógica da versão 2D, só que agora com Vector3.)
 # ---------------------------------------------------------------------------
 
 @export var cena_projetil: PackedScene
 @export var intervalo: float = 0.8     # segundos entre um tiro e outro
-@export var alcance: float = 220.0     # só atira em inimigos até essa distância
+@export var alcance: float = 14.0      # só atira em inimigos até essa distância (metros)
 @export var dano: int = 1
 
 var _temporizador: Timer
@@ -31,23 +32,26 @@ func acelerar(fator: float) -> void:
 
 
 func _atirar() -> void:
-	var jogador: Node2D = get_parent()
-	var alvo := _inimigo_mais_proximo(jogador.global_position)
+	var jogador: Node3D = get_parent()
+	var origem: Vector3 = jogador.ponto_central()
+	var alvo := _inimigo_mais_proximo(origem)
 	if alvo == null or cena_projetil == null:
 		return
 
 	var projetil := cena_projetil.instantiate()
-	projetil.global_position = jogador.global_position + Vector2(0, -8)  # sai do meio do corpo
-	projetil.direcao = (alvo.global_position - projetil.global_position).normalized()
+	# Mira no meio do corpo do inimigo (um pouco acima dos pés).
+	var ponto_alvo: Vector3 = alvo.global_position + Vector3(0, 0.5, 0)
+	projetil.direcao = (ponto_alvo - origem).normalized()
 	projetil.dano = dano
 	# Coloca o projétil na mesma cena em que a jogadora está (e não dentro dela),
 	# para ele não andar junto com ela.
 	jogador.get_parent().add_child(projetil)
+	projetil.global_position = origem
 
 
 # Procura o inimigo mais perto: percorre todos e guarda o de menor distância.
-func _inimigo_mais_proximo(origem: Vector2) -> Node2D:
-	var mais_proximo: Node2D = null
+func _inimigo_mais_proximo(origem: Vector3) -> Node3D:
+	var mais_proximo: Node3D = null
 	var menor_distancia := alcance
 	for inimigo in get_tree().get_nodes_in_group("inimigos"):
 		var distancia := origem.distance_to(inimigo.global_position)
