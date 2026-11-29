@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/mundo/principal.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://cenas/mundo/arena.tscn" id="2_arena"]
@@ -7,6 +7,8 @@
 [ext_resource type="Script" path="res://scripts/mundo/spawner.gd" id="5_spawner"]
 [ext_resource type="PackedScene" path="res://cenas/inimigos/bug.tscn" id="6_bug"]
 [ext_resource type="PackedScene" path="res://cenas/ui/hud.tscn" id="7_hud"]
+[ext_resource type="PackedScene" path="res://cenas/ui/tela_de_fase.tscn" id="8_tela_fase"]
+[ext_resource type="Script" path="res://scripts/mundo/gerenciador_fases.gd" id="9_fases"]
 
 ; Céu "procedural" (gerado pelo Godot): cores pastel para o clima cozy.
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_ceu"]
@@ -58,3 +60,10 @@ layer = 9
 [node name="JoystickVirtual" parent="CamadaControles" instance=ExtResource("4_joystick")]
 
 [node name="Hud" parent="." instance=ExtResource("7_hud")]
+
+; Tela de fase (título, abertura de cada fase). Começa escondida.
+[node name="TelaDeFase" parent="." instance=ExtResource("8_tela_fase")]
+
+; Decide quando cada fase começa (dados em scripts/mundo/dados_fases.gd).
+[node name="GerenciadorFases" type="Node" parent="."]
+script = ExtResource("9_fases")

@@ -12,6 +12,7 @@ extends CanvasLayer
 @onready var rotulo_nivel: Label = $RotuloNivel
 @onready var barra_xp: ProgressBar = $BarraXP
 @onready var rotulo_tempo: Label = $RotuloTempo
+@onready var rotulo_fase: Label = $RotuloFase
 @onready var rotulo_dica: Label = $RotuloDica
 @onready var fim_de_jogo: Control = $FimDeJogo
 @onready var rotulo_resumo: Label = $FimDeJogo/Centro/Caixa/RotuloResumo
@@ -58,6 +59,11 @@ func atualizar_tempo(segundos: float) -> void:
 	var minutos := int(segundos) / 60
 	var resto := int(segundos) % 60
 	rotulo_tempo.text = "%02d:%02d" % [minutos, resto]   # %02d = 2 dígitos, com zero à esquerda
+
+
+# Mostra o nome da fase atual embaixo do relógio.
+func atualizar_fase(nome: String) -> void:
+	rotulo_fase.text = nome
 
 
 # Mostra a tela de "Fim de jogo" com o resumo da partida.

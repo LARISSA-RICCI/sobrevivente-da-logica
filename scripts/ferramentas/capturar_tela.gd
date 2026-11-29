@@ -25,6 +25,8 @@ func _initialize() -> void:
 		_espera = float(args[1])
 	if args.size() > 2:
 		_acao = args[2]
+	# Pula a tela de título e as telas de fase (senão a foto sairia delas).
+	root.set_meta("pular_telas_de_fase", true)
 	change_scene_to_file("res://cenas/mundo/principal.tscn")
 	_capturar()
 
