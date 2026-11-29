@@ -4,6 +4,12 @@
 
 ![Protótipo: a protagonista em pixel art vista de costas, com cabelo cacheado, headphone azul e blusa roxa, na Vila das Variáveis com monitor retrô, servidor e chaves { } flutuando](docs/imagens/prototipo-pixel.png)
 
+## ▶️ Jogue agora (no navegador, até no celular)
+
+**👉 https://larissa-ricci.github.io/sobrevivente-da-logica/**
+
+Abra o link no PC ou no celular (de preferência com o celular deitado). No PC: WASD/setas para andar e mouse para girar a câmera. No celular: joystick na esquerda da tela e toque para passar as telas de fase. O primeiro carregamento baixa uns 40 MB, então pode demorar um pouco.
+
 ## 💡 O que é o jogo?
 
 Você controla a protagonista (uma programadora de cabelo cacheado volumoso, óculos, headphone azul e blusa roxa com o símbolo `</>`), vendo ela **de costas**, com a câmera logo atrás (terceira pessoa). Ela **ataca sozinha** e o seu trabalho é **se mover** para desviar dos *bugs* que vêm de todos os lados, coletar XP e ficar mais forte.
@@ -111,6 +117,19 @@ Os chefes serão o **FOR** (guerreiro) e o **WHILE** (mago). Veja os planos em [
 
 - **No editor:** abra o projeto e aperte **F5**.
 - **No navegador (Web):** menu **Projeto → Exportar…**, escolha o preset **Web** e clique em **Exportar Projeto**. Depois sirva a pasta exportada com um servidor local (por exemplo `python3 -m http.server`) e abra `localhost:8000`.
+
+## 🌐 Versão para navegador (Web) e GitHub Pages
+
+| Tela de título no navegador | Jogando no celular (joystick à esquerda) |
+| --- | --- |
+| ![título no navegador](docs/imagens/jogo-no-navegador-titulo.png) | ![jogo no celular](docs/imagens/jogo-no-navegador-celular.png) |
+
+- **O que é o export Web:** o Godot transforma o jogo em arquivos que o navegador entende: `index.html` (a página), `index.js` + `index.wasm` (o motor do Godot compilado para WebAssembly) e `index.pck` (as cenas, scripts e imagens do jogo). Não precisa instalar nada para jogar.
+- **Por que "sem threads":** a versão Web com threads exige que o servidor envie os cabeçalhos especiais COOP/COEP, e o GitHub Pages não deixa configurar isso. O preset `Web` do `export_presets.cfg` usa `thread_support=false`, que roda em qualquer navegador e no GitHub Pages.
+- **Ajuste só para a Web** (`project.godot`, linhas com `.web`): no Godot 4.3 sem threads, cenas com mais de ~1000 objetos 3D ficavam sem desenhar nada (bug conhecido, issue #96968). Por isso `threaded_cull_minimum_instances.web` está bem alto. O MSAA também fica desligado na Web, para ficar mais leve no celular.
+- **Como a publicação funciona:** o workflow `.github/workflows/publicar-web.yml` roda sozinho a cada `git push` na branch `feature/3d-terceira-pessoa`. Ele exporta o jogo numa máquina do GitHub e coloca o resultado na branch `gh-pages`, que o GitHub Pages mostra no link acima. Leva uns 2 minutos; dá para acompanhar na aba **Actions** do repositório. Quando o jogo for para a `main`, é só trocar o nome da branch no workflow.
+- **Para exportar no seu PC:** no Godot, vá em *Projeto → Exportar → Web → Exportar Projeto*. Os arquivos vão para `export/web/`, que o Git ignora. Para testar, rode `python3 -m http.server` dentro dessa pasta e abra `http://localhost:8000`. Abrir o `index.html` direto com dois cliques não funciona.
+- **A branch `gh-pages` não deve ser editada à mão:** ela é apagada e recriada a cada publicação.
 
 ## 🤝 Como contribuir / fluxo de trabalho
 

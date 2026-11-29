@@ -7,6 +7,15 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Unreleased]
 
+### Adicionado
+- **Jogo jogável no navegador, inclusive no celular** (29/11/2026, a pedido da Larissa): https://larissa-ricci.github.io/sobrevivente-da-logica/. O workflow `.github/workflows/publicar-web.yml` exporta o preset Web (sem threads) e publica na branch `gh-pages` a cada push em `feature/3d-terceira-pessoa`.
+- Seção "Jogue agora" e explicação da versão Web no README, com prints do jogo no navegador.
+
+### Corrigido
+- **Web: o 3D não aparecia (só o céu).** Era um bug do Godot 4.3 sem threads com mais de ~1000 objetos 3D. Corrigido com `threaded_cull_minimum_instances.web` alto; o MSAA fica desligado só na Web.
+- **Celular: o joystick girava a câmera junto.** A câmera agora ignora os eventos de mouse emulados que o Godot cria a partir dos toques.
+- Sprites da personagem nunca usam compressão de VRAM, para ficarem nítidos e funcionarem em qualquer navegador de celular.
+
 ### Alterado
 - **Telas de fase e de título com a arte na TELA TODA** (29/11/2026, escolha da Larissa): saiu a arte pequena no meio com a cópia borrada atrás. Agora a arte cobre os 1280x720 mantendo a proporção (modo "cover", o excesso é cortado, nada distorce), com um ponto de **foco** por fase em `dados_fases.gd` para escolher a parte que aparece, e um **filtro** por fase (`"pixel"` para miniaturas de pixel art ampliadas). O texto fica sobre um gradiente escuro só na parte de baixo, com contorno nas letras.
 - **A protagonista virou pixel art em billboard, estilo Doom / 2.5D** (29/11/2026, a pedido da Larissa): o boneco de formas 3D saiu e entrou a arte aprovada por ela (frente, lado e costas). O mundo continua 3D e a câmera continua atrás dela. A imagem troca sozinha entre costas, lado e frente conforme o ângulo da câmera, com animação de andar em 4 quadros e sombra "bolha" no chão.
