@@ -1,14 +1,18 @@
-extends CharacterBody2D
+extends CharacterBody3D
 # ---------------------------------------------------------------------------
-# JOGADOR: a protagonista do jogo.
+# JOGADOR: a protagonista do jogo (agora em 3D!).
 #
 # O que este script faz:
 #   1. Move a personagem com WASD, setas ou o joystick virtual (toque).
-#   2. Guarda a vida (HP) e recebe dano dos inimigos.
-#   3. Guarda o XP e o nível, e fica mais forte quando sobe de nível.
+#      O movimento é RELATIVO À CÂMERA: "para frente" é sempre para onde a
+#      câmera está olhando. Assim, segurando W, ela anda "para dentro" da
+#      tela e a gente vê as costas dela (estilo terceira pessoa).
+#   2. Vira o modelo para a direção em que está andando.
+#   3. Guarda a vida (HP) e recebe dano dos inimigos.
+#   4. Guarda o XP e o nível, e fica mais forte quando sobe de nível.
 #
-# "extends CharacterBody2D" significa que este nó é um corpo 2D controlado
-# por código (ótimo para personagens que andam).
+# "extends CharacterBody3D" = um corpo 3D controlado por código, ótimo
+# para personagens que andam e colidem com paredes e chão.
 # ---------------------------------------------------------------------------
 
 # "signal" é um aviso que este nó manda para quem quiser ouvir.
@@ -19,9 +23,11 @@ signal morreu
 
 # "@export" faz a variável aparecer no painel Inspetor do Godot,
 # assim você pode mudar os valores sem mexer no código.
-@export var velocidade: float = 90.0       # pixels por segundo
+@export var velocidade: float = 5.5          # metros por segundo
+@export var velocidade_giro: float = 12.0    # quão rápido ela vira para onde anda
+@export var gravidade: float = 20.0
 @export var vida_maxima: int = 100
-@export var tempo_invulneravel: float = 0.5 # segundos sem levar dano após um golpe
+@export var tempo_invulneravel: float = 0.5  # segundos sem levar dano após um golpe
 
 var vida: int = 0
 var xp: int = 0
@@ -30,10 +36,10 @@ var xp_necessario: int = 5   # XP para chegar ao nível 2
 
 var _morto: bool = false
 var _invulneravel: float = 0.0
-var _tempo: float = 0.0       # relógio usado na animaçãozinha de andar
 
 # "@onready" pega o nó filho só depois que a cena está pronta.
-@onready var sprite: Sprite2D = $Sprite2D
+@onready var modelo: Node3D = $Modelo
+@onready var camera: Node3D = $CameraOmbro
 @onready var ataque: Node = $AtaqueAutomatico
 
 
@@ -44,36 +50,44 @@ func _ready() -> void:
 	vida = vida_maxima
 
 
-# _physics_process roda várias vezes por segundo (60 por padrão).
+# _physics_process roda 60 vezes por segundo.
 # "delta" é o tempo (em segundos) desde a última vez.
 func _physics_process(delta: float) -> void:
-	# Lê as teclas e devolve uma direção, por exemplo (1, 0) = direita.
-	# Funciona também com o joystick virtual, que "aperta" essas mesmas ações.
-	var direcao := Input.get_vector("mover_esquerda", "mover_direita", "mover_cima", "mover_baixo")
+	# 1) Lê as teclas: devolve um Vector2, por exemplo (0, -1) = W (para cima).
+	#    O joystick virtual "aperta" essas mesmas ações.
+	var entrada := Input.get_vector("mover_esquerda", "mover_direita", "mover_cima", "mover_baixo")
 
-	velocity = direcao * velocidade
-	move_and_slide()   # move o corpo usando a "velocity"
+	# 2) Transforma em direção 3D no chão (X = lados, Z = frente/trás)...
+	var direcao := Vector3(entrada.x, 0.0, entrada.y)
+	# ...e gira essa direção junto com a câmera (rotação em volta do eixo Y).
+	direcao = direcao.rotated(Vector3.UP, camera.rotation.y)
 
-	_animar(direcao, delta)
+	# 3) Velocidade no chão + gravidade (para ela ficar grudada no chão).
+	velocity.x = direcao.x * velocidade
+	velocity.z = direcao.z * velocidade
+	if is_on_floor():
+		velocity.y = 0.0
+	else:
+		velocity.y -= gravidade * delta
+	move_and_slide()   # move o corpo usando a "velocity" e resolve colisões
 
-	# Contagem regressiva da invulnerabilidade (piscar depois de levar dano).
+	# 4) Vira o modelo para onde ela está andando.
+	if direcao.length() > 0.1:
+		# atan2 calcula o ângulo da direção. O sinal de menos é porque a
+		# frente do modelo aponta para -Z.
+		var angulo_alvo := atan2(-direcao.x, -direcao.z)
+		# lerp_angle = girar "aos pouquinhos" até o ângulo alvo (fica suave).
+		modelo.rotation.y = lerp_angle(modelo.rotation.y, angulo_alvo, velocidade_giro * delta)
+
+	# 5) Animação de andar (balanço de pernas e braços).
+	modelo.animar(minf(direcao.length(), 1.0), delta)
+
+	# 6) Pisca enquanto está invulnerável (depois de levar dano).
 	if _invulneravel > 0.0:
 		_invulneravel -= delta
-		sprite.modulate.a = 0.4 if int(_invulneravel * 20.0) % 2 == 0 else 1.0
+		modelo.visible = int(_invulneravel * 20.0) % 2 == 1
 	else:
-		sprite.modulate.a = 1.0
-
-
-# Animação simples: vira o desenho para o lado e dá uma "quicadinha" ao andar.
-func _animar(direcao: Vector2, delta: float) -> void:
-	if direcao.x != 0.0:
-		sprite.flip_h = direcao.x < 0.0
-	if direcao != Vector2.ZERO:
-		_tempo += delta
-		sprite.position.y = -absf(sin(_tempo * 12.0)) * 2.0
-	else:
-		_tempo = 0.0
-		sprite.position.y = 0.0
+		modelo.visible = true
 
 
 # Chamada pelos inimigos quando encostam na personagem.
@@ -117,8 +131,14 @@ func emitir_estado() -> void:
 	xp_mudou.emit(xp, xp_necessario, nivel)
 
 
+# Ponto de onde saem os tiros e para onde as gemas voam (o peito dela).
+func ponto_central() -> Vector3:
+	return global_position + Vector3(0, 1.1, 0)
+
+
 func _morrer() -> void:
 	_morto = true
+	modelo.visible = true
 	set_physics_process(false)   # para de processar movimento
 	morreu.emit()
 
