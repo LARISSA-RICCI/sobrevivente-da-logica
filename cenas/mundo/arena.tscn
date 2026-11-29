@@ -1,0 +1,53 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/mundo/arena.gd" id="1_script"]
+[ext_resource type="Shader" path="res://assets/shaders/chao_grade.gdshader" id="2_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_chao"]
+render_priority = 0
+shader = ExtResource("2_shader")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_chao"]
+material = SubResource("ShaderMaterial_chao")
+size = Vector2(120, 120)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_chao"]
+size = Vector3(120, 1, 120)
+
+; Parede invisível: uma caixa comprida em cada lado da arena.
+[sub_resource type="BoxShape3D" id="BoxShape3D_parede_x"]
+size = Vector3(100, 6, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_parede_z"]
+size = Vector3(1, 6, 100)
+
+[node name="Arena" type="Node3D"]
+script = ExtResource("1_script")
+
+; Chão: StaticBody3D = corpo parado (não se mexe), camada 1 (mundo).
+[node name="Chao" type="StaticBody3D" parent="."]
+
+[node name="Visual" type="MeshInstance3D" parent="Chao"]
+mesh = SubResource("PlaneMesh_chao")
+
+[node name="Colisao" type="CollisionShape3D" parent="Chao"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("BoxShape3D_chao")
+
+[node name="Paredes" type="StaticBody3D" parent="."]
+
+[node name="Norte" type="CollisionShape3D" parent="Paredes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -49)
+shape = SubResource("BoxShape3D_parede_x")
+
+[node name="Sul" type="CollisionShape3D" parent="Paredes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 49)
+shape = SubResource("BoxShape3D_parede_x")
+
+[node name="Leste" type="CollisionShape3D" parent="Paredes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49, 3, 0)
+shape = SubResource("BoxShape3D_parede_z")
+
+[node name="Oeste" type="CollisionShape3D" parent="Paredes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49, 3, 0)
+shape = SubResource("BoxShape3D_parede_z")
