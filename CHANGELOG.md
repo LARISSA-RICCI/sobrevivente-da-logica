@@ -8,6 +8,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 ## [Unreleased]
 
 ### Alterado
+- **Telas de fase e de título com a arte na TELA TODA** (29/11/2026, escolha da Larissa): saiu a arte pequena no meio com a cópia borrada atrás. Agora a arte cobre os 1280x720 mantendo a proporção (modo "cover", o excesso é cortado, nada distorce), com um ponto de **foco** por fase em `dados_fases.gd` para escolher a parte que aparece, e um **filtro** por fase (`"pixel"` para miniaturas de pixel art ampliadas). O texto fica sobre um gradiente escuro só na parte de baixo, com contorno nas letras.
 - **A protagonista virou pixel art em billboard, estilo Doom / 2.5D** (29/11/2026, a pedido da Larissa): o boneco de formas 3D saiu e entrou a arte aprovada por ela (frente, lado e costas). O mundo continua 3D e a câmera continua atrás dela. A imagem troca sozinha entre costas, lado e frente conforme o ângulo da câmera, com animação de andar em 4 quadros e sombra "bolha" no chão.
 - Câmera de ombro mais perto (braço de 4,2 m para 3,3 m), para a personagem aparecer grande na tela.
 - `scripts/ferramentas/gerar_modelos_3d.gd` agora só gera o modelo do Bug.
@@ -18,7 +19,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - HUD e joystick virtual ajustados para a nova resolução; dica de controles na parte de baixo da tela.
 
 ### Adicionado
-- **Telas de fase com as artes da Larissa** (abertura e transição): cena reutilizável `cenas/ui/tela_de_fase.tscn` (arte inteira sem distorcer, título, conceito de lógica, texto curto, fade in/out e "toque ou aperte uma tecla para continuar"; o jogo pausa enquanto ela está aberta).
+- **Telas de fase com as artes da Larissa** (abertura e transição): cena reutilizável `cenas/ui/tela_de_fase.tscn` (arte cobrindo a tela toda sem distorcer, título, conceito de lógica, texto curto, fade in/out e "toque ou aperte uma tecla para continuar"; o jogo pausa enquanto ela está aberta).
 - **Tela de título** com o avatar (livro e notebook), mostrada uma vez ao abrir o jogo.
 - **Gerenciador de fases** (`scripts/mundo/gerenciador_fases.gd`) com os dados num dicionário fácil de editar (`scripts/mundo/dados_fases.gd`): Fase 1 Vila das Variáveis (com os pergaminhos INT/FLOAT/STRING/BOOLEAN como dica) → Fase 2 Lago das Operações (60 s ou nível 4) → Fase 3 Laços FOR vs WHILE (120 s ou nível 7) → Final Castelo (180 s ou nível 10).
 - Nome da fase atual na HUD, embaixo do relógio.

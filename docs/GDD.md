@@ -77,7 +77,7 @@ O ataque é **automático**: o projétil sai sozinho em direção ao inimigo mai
 | 3 | Laços de Repetição | FOR (guerreiro) vs WHILE (mago) | cartão FOR vs WHILE | 120 s ou nível 7 |
 | Final | Castelo do Objetivo Final | Algoritmo | barco indo ao castelo à noite | 180 s ou nível 10 |
 
-Os dados ficam em `scripts/mundo/dados_fases.gd`. Hoje a fase muda a tela de abertura e o nome na HUD; a arena e os inimigos ainda são os mesmos.
+Os dados ficam em `scripts/mundo/dados_fases.gd`. A arte de cada tela cobre a tela inteira (modo "cover"); o campo `foco` escolhe que parte da arte fica no centro e `filtro` escolhe entre `"suave"` e `"pixel"`. Hoje a fase muda a tela de abertura e o nome na HUD; a arena e os inimigos ainda são os mesmos.
 
 ## Inimigos
 
