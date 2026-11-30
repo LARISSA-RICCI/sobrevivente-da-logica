@@ -10,11 +10,15 @@ extends SceneTree
 # e o terceiro (opcional) é a ação segurada no fim (padrão "mover_cima").
 # Exemplo, para tirar foto dela andando para o lado:
 #   ... -- docs/imagens/prototipo-pixel-lado.png 6 mover_direita
+# O quarto valor (opcional) gira a câmera em graus, para fotografar o
+# cenário de outro ângulo. Use "nada" na ação para não segurar tecla:
+#   ... -- docs/imagens/cenario-lado.png 4 nada 120
 # ---------------------------------------------------------------------------
 
 var _arquivo := "docs/imagens/prototipo-3d.png"
 var _espera := 6.0
 var _acao := "mover_cima"
+var _giro := 0.0
 
 
 func _initialize() -> void:
@@ -25,6 +29,8 @@ func _initialize() -> void:
 		_espera = float(args[1])
 	if args.size() > 2:
 		_acao = args[2]
+	if args.size() > 3:
+		_giro = float(args[3])
 	# Pula a tela de título e as telas de fase (senão a foto sairia delas).
 	root.set_meta("pular_telas_de_fase", true)
 	change_scene_to_file("res://cenas/mundo/principal.tscn")
@@ -32,11 +38,17 @@ func _initialize() -> void:
 
 
 func _capturar() -> void:
+	if _giro != 0.0:
+		await process_frame
+		await process_frame
+		var camera: Node3D = current_scene.get_node("Jogador/CameraOmbro")
+		camera.rotation.y += deg_to_rad(_giro)
 	# Espera os bugs chegarem perto...
 	await create_timer(maxf(0.0, _espera - 0.6)).timeout
 	# ...e segura uma tecla no finalzinho (padrão: "W", para a foto mostrar
 	# ela andando de costas).
-	Input.action_press(_acao)
+	if _acao != "nada":
+		Input.action_press(_acao)
 	await create_timer(0.6).timeout
 	await process_frame
 	var imagem := root.get_texture().get_image()
