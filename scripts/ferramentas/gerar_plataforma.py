@@ -351,6 +351,15 @@ def botao(tipo, tam=64):
         d.polygon([(c - 14, c), (c + 8, c - 14), (c + 8, c + 14)], fill=branco)
     elif tipo == "direita":
         d.polygon([(c + 14, c), (c - 8, c - 14), (c - 8, c + 14)], fill=branco)
+    elif tipo == "chutar":
+        # botinha branca chutando + 3 risquinhos de "impacto" e a palavra Chutar
+        d.polygon([(c - 12, c - 16), (c - 4, c - 16), (c - 4, c - 4), (c + 10, c - 4),
+                   (c + 12, c + 2), (c - 12, c + 2)], fill=branco)
+        retangulo(d, c - 12, c + 2, c + 12, c + 4, (200, 190, 255))
+        for dy in (-10, -4, 2):
+            d.line([(c + 15, c + dy - 3), (c + 20, c + dy - 5)], fill=branco, width=2)
+        t = texto_pixel("Chutar", 10, (255, 255, 255))
+        img.alpha_composite(t, (c - t.width // 2, c + 7))
     else:
         d.polygon([(c, c - 16), (c - 14, c + 2), (c + 14, c + 2)], fill=branco)
         retangulo(d, c - 6, c + 2, c + 6, c + 14, (255, 255, 255))
@@ -443,6 +452,8 @@ def main():
     salvar(portal(), *P, "portal.png")
     for t in ("esquerda", "direita", "pular"):
         salvar(botao(t), *P, "botao_%s.png" % t)
+    # botão de chute da arena 3D (mesmo estilo dos botões da plataforma)
+    salvar(botao("chutar"), "assets", "sprites", "ui", "botao_chutar.png")
     # decoração (tamanhos menores, na escala da fase 2D)
     salvar(arbusto(FOLHA, 31), *P, "arbusto.png")
     salvar(arbusto(FOLHA_CLARA, 32, enfeite=(cor("#ff5a8a"), cor("#ffd0e0"))), *P, "arbusto_flores.png")

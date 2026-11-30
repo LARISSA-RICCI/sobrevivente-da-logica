@@ -8,6 +8,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 ## [Unreleased]
 
 ### Adicionado
+- **Chute manual na arena 3D** (29/11/2026, pedido da Larissa): tecla **F** ou **botão direito do mouse**, e no celular o botão de toque **Chutar** (embaixo à direita).
+  - Acerta os bugs a até 1,5 m, tira 2 de vida (o tiro automático tira 1) e empurra o bug para longe (*knockback*). Recarga de 0,5 s.
+  - Feedback: a personagem dá um tranco na direção do bug e sai uma faísca no ponto do chute.
+  - `scripts/jogador/chute.gd` (nó `Chute` na cena da jogadora); `bug.gd` ganhou `empurrar()`, um empurrão que vai perdendo força.
+  - `scripts/ferramentas/testar_chute.gd`: teste automático que confere o dano, o empurrão, a recarga e o alcance.
 - **Fases mistas: arena 3D + plataforma 2D** (29/11/2026, a Larissa gostou das duas opções e quis manter as duas). A ordem agora é Vila (arena) → **Trilha até o Lago (plataforma 2D)** → Lago (arena) → Laços → Castelo.
   - **Fase de plataforma "Trilha até o Lago"** (`cenas/plataforma/`, `scripts/plataforma/`), vista de lado. Ela corre e pula com altura variável, *coyote time* e *buffer* de pulo.
     - Tem blocos de código `{ }` que dão XP quando ela bate por baixo, gemas, 3 chaves de código, joaninhas (pisão amassa, encostão tira vida), buracos, 2 checkpoints e o portal `return;` no fim.

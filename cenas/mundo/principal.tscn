@@ -1,5 +1,7 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=16 format=3]
 
+[ext_resource type="Script" path="res://scripts/ui/botao_chutar.gd" id="20_botao_chutar"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/botao_chutar.png" id="21_tex_chutar"]
 [ext_resource type="Script" path="res://scripts/mundo/principal.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://cenas/mundo/arena.tscn" id="2_arena"]
 [ext_resource type="PackedScene" path="res://cenas/jogador/jogador.tscn" id="3_jogador"]
@@ -51,6 +53,16 @@ cena_inimigo = ExtResource("6_bug")
 layer = 9
 
 [node name="JoystickVirtual" parent="CamadaControles" instance=ExtResource("4_joystick")]
+
+; Botão de chute (só aparece em tela de toque). Aperta a ação "chutar".
+[node name="BotaoChutar" type="TouchScreenButton" parent="CamadaControles"]
+modulate = Color(1, 1, 1, 0.85)
+texture_filter = 1
+scale = Vector2(2, 2)
+texture_normal = ExtResource("21_tex_chutar")
+action = "chutar"
+visibility_mode = 1
+script = ExtResource("20_botao_chutar")
 
 [node name="Hud" parent="." instance=ExtResource("7_hud")]
 

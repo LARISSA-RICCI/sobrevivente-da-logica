@@ -20,6 +20,7 @@ var _jogador: Node3D
 var _recarga: float = 0.0
 var _morrendo: bool = false
 var _tempo: float = 0.0
+var _empurrao: Vector3 = Vector3.ZERO         # velocidade extra de um chute (vai diminuindo)
 
 @onready var modelo: Node3D = $Modelo
 @onready var sprite: Sprite3D = $Modelo/Sprite
@@ -47,8 +48,10 @@ func _physics_process(delta: float) -> void:
 
 	# normalized() deixa o vetor com tamanho 1: só a direção.
 	var direcao := ate_jogador.normalized()
-	velocity = direcao * velocidade
+	velocity = direcao * velocidade + _empurrao
 	move_and_slide()
+	# O empurrão do chute vai "freando" até sumir (move_toward = chegar perto aos poucos).
+	_empurrao = _empurrao.move_toward(Vector3.ZERO, 28.0 * delta)
 
 	# Pulinhos enquanto anda e troca de quadro (perninhas mexendo).
 	_tempo += delta * 10.0
@@ -79,6 +82,13 @@ func _piscar() -> void:
 	create_tween().tween_property(sprite, "modulate", Color.WHITE, 0.12)
 	modelo.scale = Vector3(1.25, 0.75, 1.25)
 	create_tween().tween_property(modelo, "scale", Vector3.ONE, 0.15)
+
+
+# Chamada pelo chute da jogadora: joga o bug para longe dela.
+# 'impulso' é uma velocidade (metros por segundo) que diminui sozinha.
+func empurrar(impulso: Vector3) -> void:
+	impulso.y = 0.0
+	_empurrao = impulso
 
 
 func _morrer() -> void:

@@ -1,10 +1,11 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/jogador/jogador.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://cenas/jogador/modelo_personagem.tscn" id="2_modelo"]
 [ext_resource type="Script" path="res://scripts/jogador/camera_ombro.gd" id="3_camera"]
 [ext_resource type="Script" path="res://scripts/jogador/ataque_automatico.gd" id="4_ataque"]
 [ext_resource type="PackedScene" path="res://cenas/jogador/projetil.tscn" id="5_projetil"]
+[ext_resource type="Script" path="res://scripts/jogador/chute.gd" id="6_chute"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_corpo"]
 radius = 0.35
@@ -48,3 +49,7 @@ far = 200.0
 [node name="AtaqueAutomatico" type="Node" parent="."]
 script = ExtResource("4_ataque")
 cena_projetil = ExtResource("5_projetil")
+
+; Chute manual (tecla F, botão direito do mouse ou botão "Chutar" no celular).
+[node name="Chute" type="Node" parent="."]
+script = ExtResource("6_chute")
