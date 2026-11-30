@@ -7,6 +7,17 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Unreleased]
 
+### Adicionado
+- **Zona segura no laguinho da Vila** (29/11/2026, a pedido da Larissa): no meio do lago que já existia no cenário da Vila das Variáveis tem um **deck de madeira**, com pedrinhas guiando até ele.
+  - A Lex anda na **água rasa** (não se afoga) e se esconde no deck.
+  - Bugs que entram na água **afundam e somem** (descem, encolhem e ficam transparentes, com um respingo), **sem soltar gema de XP** (para não virar farm). Bugs de treino do tutorial (`dano = 0`) não afundam.
+  - O spawner nunca cria bugs na água nem no deck.
+  - Aviso na HUD quando ela se aproxima: *“Zona segura: os bugs não atravessam a água! Eles afundam.”*
+  - O cenário da Vila é reaproveitado nas outras arenas 3D (Lago, Laços, Castelo), então a zona segura vale nessas fases também.
+  - `scripts/mundo/zona_segura.gd`; mudanças em `arena.gd`, `spawner.gd`, `bug.gd` e `hud.gd`. Arte: `assets/sprites/cenario/deck_madeira.png` (gerada em `gerar_pixel_art.py`).
+  - Teste: `scripts/ferramentas/testar_ilha_segura.gd`. Print: `docs/imagens/ilha-segura.png`.
+  - Para ir direto à Vila (e caminhar até o lago): `?fase=vila` no link ou `godot --path . -- --fase=vila`.
+
 ### Alterado
 - **Textos mais legíveis** (29/11/2026, a pedido da Larissa: a tipografia antiga era estranha e difícil de ler). Trocamos a Pixelify Sans por um par de fontes pixel nítidas, sem suavização, em tamanhos inteiros da grade, com contorno escuro e sombra:
   - **Títulos:** Press Start 2P (SIL OFL 1.1), nos tamanhos 16, 24 e 32 — relógio, nome da fase, avisos da Trilha e "Fim de jogo!".

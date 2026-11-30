@@ -29,8 +29,9 @@ extends Node3D
 
 const PIXEL := 0.02                          # 1 pixel da arte = 2 cm no mundo
 const PASTA := "res://assets/sprites/cenario/"
-const LAGO := Vector3(16, 0, 30)             # centro do laguinho
-const RAIO_LAGO := Vector2(7.0, 5.5)
+# Medidas do laguinho: ficam em zona_segura.gd (todo mundo usa as mesmas).
+const LAGO := ZonaSegura.CENTRO
+const RAIO_LAGO := ZonaSegura.RAIO_LAGO
 
 @export var tamanho: float = 50.0            # metade do lado da arena (metros)
 @export var area_livre: float = 9.0          # raio do meio sem obstáculos
@@ -51,6 +52,7 @@ var _piscantes: Array[Sprite3D] = []         # monitores e servidores (2 quadros
 var _nuvens: Node3D
 var _relogio: float = 0.0
 
+var _aviso_zona_mostrado: bool = false       # aviso da HUD do laguinho (uma vez)
 var _sorteio := RandomNumberGenerator.new()
 var _texturas := {}
 var _lotes := {}          # nome da imagem -> lista de posições (para o MultiMesh)
@@ -87,6 +89,23 @@ func _process(delta: float) -> void:
 		_piscantes[i].frame = int(_relogio * 1.5 + i * 0.37) % 2
 	if _nuvens:
 		_nuvens.rotation.y += delta * 0.004     # bem devagar, dando a volta no céu
+	_avisar_zona_segura()
+
+
+
+# Quando ela chega perto do laguinho, a HUD explica a zona segura uma vez.
+func _avisar_zona_segura() -> void:
+	if _aviso_zona_mostrado:
+		return
+	var principal := get_parent()
+	if principal == null or not principal.has_node("Jogador") or not principal.has_node("Hud"):
+		return
+	var jogador: Node3D = principal.get_node("Jogador")
+	if not ZonaSegura.perto_do_lago(jogador.global_position):
+		return
+	_aviso_zona_mostrado = true
+	principal.get_node("Hud").mostrar_aviso(
+		"Zona segura: os bugs não atravessam a água! Eles afundam.")
 
 
 # ===================== AJUDANTES =====================
@@ -207,7 +226,7 @@ func _montar_lotes(pai: Node3D) -> void:
 		_multimesh(lotes, q, _lotes_deitados[nome], nome)
 
 
-# Corpo sólido invisível (ninguém atravessa): casas, barracas, lago.
+# Corpo sólido invisível (ninguém atravessa): casas, barracas.
 func _solido(pai: Node3D, posicao: Vector3, forma_3d: Shape3D, altura := 1.0) -> void:
 	var corpo := StaticBody3D.new()
 	corpo.position = posicao + Vector3(0, altura / 2.0, 0)
@@ -351,29 +370,86 @@ func _criar_lago(pai: Node3D) -> void:
 	agua.position = LAGO + Vector3(0, 0.03, 0)
 	agua.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	lago.add_child(agua)
-	# ninguém entra na água (um cilindro achatado invisível)
-	var cilindro := CylinderShape3D.new()
-	cilindro.radius = RAIO_LAGO.y * 0.92
-	cilindro.height = 2.0
-	_solido(lago, LAGO, cilindro, 2.0)
-	# vitórias-régias deitadas na água
+	# Sem parede invisível na água: a Lex anda na água rasa (e não se afoga).
+	# Os bugs que entram afundam (ver bug.gd e zona_segura.gd).
+	_criar_deck(lago)
+	_criar_pedrinhas_do_deck()
+	# vitórias-régias deitadas na água (fora do deck e da trilha)
 	for i in 7:
 		var ang := _sorteio.randf() * TAU
-		var r := _sorteio.randf_range(0.2, 0.7)
+		var r := _sorteio.randf_range(0.45, 0.78)
 		var p := LAGO + Vector3(cos(ang) * RAIO_LAGO.x * r, 0.05, sin(ang) * RAIO_LAGO.y * r)
+		if ZonaSegura.no_deck(p) or ZonaSegura.distancia_elipse(p) < 0.42:
+			continue
 		_deitar("vitoria_regia", p, Vector2.ONE * 0.6, _sorteio.randf() * TAU)
-	# taboas, pedras e uma cerca na beirada
+	# taboas, pedras e uma cerca na beirada (a entrada sudoeste fica livre)
 	for i in 22:
 		var ang := TAU * i / 22.0 + _sorteio.randf_range(-0.1, 0.1)
 		var p := LAGO + Vector3(cos(ang) * RAIO_LAGO.x * 1.02, 0, sin(ang) * RAIO_LAGO.y * 1.02)
+		# não planta em cima da trilha de pedrinhas (lado da vila / spawn)
+		if ZonaSegura.distancia_elipse(p) < 1.0 and _na_trilha_do_deck(p):
+			continue
 		if i % 3 == 0:
 			_plantar("pedrinhas", p, 1.2, 0.0)
 		elif i % 3 == 1:
 			_plantar("taboa", p, _sorteio.randf_range(1.0, 1.4), 0.0)
 		else:
 			_plantar(_sortear(["flores_1", "flores_2", "arbusto_flores"]), p, 1.0, 0.0)
-	_cerca(LAGO + Vector3(-8.5, 0, -6.8), LAGO + Vector3(-2.0, 0, -6.8))
-	_plantar("placa_lago", LAGO + Vector3(-8.8, 0, -5.0))
+	# cerca na beirada oeste, deixando a entrada sudoeste aberta
+	_cerca(LAGO + Vector3(-7.8, 0, -3.2), LAGO + Vector3(-7.8, 0, 3.5))
+	_plantar("placa_lago", LAGO + Vector3(-5.8, 0, -6.4))
+
+
+# Deck de madeira no meio do lago (a ilha seca onde ela se esconde).
+func _criar_deck(lago: Node3D) -> void:
+	var deck := MeshInstance3D.new()
+	deck.name = "Deck"
+	var plano := PlaneMesh.new()
+	var diametro := ZonaSegura.RAIO_DECK * 2.0
+	plano.size = Vector2(diametro, diametro)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_texture = _textura("deck_madeira")
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	mat.alpha_scissor_threshold = 0.5
+	plano.material = mat
+	deck.mesh = plano
+	deck.position = LAGO + Vector3(0, 0.07, 0)
+	deck.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	lago.add_child(deck)
+	# Tocos e pedras na beira do deck, mais um lampião para marcar de longe.
+	for i in 4:
+		var ang := TAU * i / 4.0 + 0.35
+		var r := ZonaSegura.RAIO_DECK * 0.82
+		_plantar("toco", LAGO + Vector3(cos(ang) * r, 0, sin(ang) * r), 0.75, 0.3)
+	_plantar("pedra_grande", LAGO + Vector3(-1.3, 0, 0.9), 0.95, 0.7)
+	_plantar("pedra", LAGO + Vector3(1.15, 0, -0.8), 0.9, 0.4)
+	_plantar("lampiao", LAGO + Vector3(0.55, 0, 0.35), 1.0, 0.4)
+
+
+# Pedrinhas da beira sudoeste (lado da vila / do começo do jogo) até o deck,
+# para ela ver o caminho. A água rasa também é andável; as pedras só guiam.
+func _criar_pedrinhas_do_deck() -> void:
+	var entrada := Vector3(-LAGO.x, 0, -LAGO.z).normalized()
+	for i in 5:
+		var t := 0.42 + i * 0.12
+		var p := LAGO + Vector3(entrada.x * RAIO_LAGO.x * t, 0, entrada.z * RAIO_LAGO.y * t)
+		if ZonaSegura.no_deck(p):
+			continue
+		_plantar("pedrinhas", p, 1.35 + (i % 2) * 0.15, 0.35)
+		if i % 2 == 1:
+			_plantar("pedra", p + Vector3(entrada.z, 0, -entrada.x) * 0.4, 0.7, 0.25)
+
+
+func _na_trilha_do_deck(pos: Vector3) -> bool:
+	var entrada := Vector3(-LAGO.x, 0, -LAGO.z).normalized()
+	var ate := pos - LAGO
+	ate.y = 0.0
+	# ponto perto da reta que liga o centro à entrada (produto vetorial 2D)
+	var cruz := absf(ate.x * entrada.z - ate.z * entrada.x)
+	var ao_longo := ate.dot(entrada)
+	return cruz < 1.6 and ao_longo > 1.5
 
 
 # ===================== NATUREZA =====================

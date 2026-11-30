@@ -1084,6 +1084,39 @@ def vitoria_regia(w=28, h=28):
     return contornar(img)
 
 
+
+def deck_madeira(w=160, h=160):
+    """Deck de madeira visto de cima (ilha segura no meio do laguinho)."""
+    tabuas = nova(w, h)
+    d = ImageDraw.Draw(tabuas)
+    tabuas_horizontais(d, 0, 0, w - 1, h - 1, MADEIRA, alt=10)
+    # preguinhos nas tábuas
+    a = np.array(tabuas)
+    for y in range(4, h, 10):
+        for x in range(12, w - 12, 16):
+            a[y, x] = (*MADEIRA[0], 255)
+            if x + 1 < w:
+                a[y, x + 1] = (*MADEIRA[1], 255)
+    tabuas = Image.fromarray(a)
+
+    cx, cy, r = w / 2.0, h / 2.0, w / 2.0 - 3
+    ys, xs = np.ogrid[:h, :w]
+    dist = np.sqrt((xs - cx) ** 2 + (ys - cy) ** 2)
+    ang = np.arctan2(ys - cy, xs - cx)
+    onda = 1.8 * np.sin(ang * 8.0)
+    raio = r + onda
+
+    out = np.array(tabuas)
+    fora = dist > raio
+    out[fora, 3] = 0
+    # aro mais escuro na beirada (como um batente de madeira)
+    aro = (dist >= raio - 6) & (dist <= raio) & (out[:, :, 3] > 0)
+    out[aro, :3] = MADEIRA[1]
+    aro_ext = (dist >= raio - 2) & (dist <= raio) & (out[:, :, 3] > 0)
+    out[aro_ext, :3] = MADEIRA[0]
+    return contornar(Image.fromarray(out))
+
+
 def borboleta(cor_asa):
     """Borboleta com 2 quadros (asa aberta e fechada), para as partículas."""
     quadros = []
@@ -1627,6 +1660,7 @@ def main():
     salvar(pedrinhas(34), *C, "pedrinhas.png")
     salvar(taboa(35), *C, "taboa.png")
     salvar(vitoria_regia(), *C, "vitoria_regia.png")
+    salvar(deck_madeira(), *C, "deck_madeira.png")
     salvar(borboleta(cor("#ff9a3a")), *C, "borboleta_laranja.png")
     salvar(borboleta(cor("#5ab0ff")), *C, "borboleta_azul.png")
     salvar(faisca(), *C, "faisca.png")

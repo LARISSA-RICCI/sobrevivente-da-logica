@@ -1,0 +1,77 @@
+class_name ZonaSegura
+extends RefCounted
+# ---------------------------------------------------------------------------
+# ZONA SEGURA: o laguinho da Vila das Variáveis (o que já existe no cenário).
+#
+# No meio da água tem um deck de madeira. A Lex anda na água rasa (ela NÃO
+# se afoga) e se esconde no deck. Os bugs que entram na água afundam e
+# somem, SEM soltar gema de XP (para não virar uma fazendinha de pontos).
+#
+# O cenário da Vila é reaproveitado em TODAS as arenas 3D de hoje (Vila,
+# Lago, Laços e Castelo), então a zona segura vale nessas fases também.
+#
+# Os bugs de treino do tutorial (dano 0) NÃO afundam, para o tutorial da
+# primeira partida não quebrar se um deles cair na água por acidente.
+#
+# Este arquivo só guarda as medidas e as perguntas ("está na água?",
+# "está no deck?"). Quem desenha o lago é arena.gd; quem afunda os bugs
+# é bug.gd; quem evita nascer aí é spawner.gd.
+# ---------------------------------------------------------------------------
+
+# Centro e raios do laguinho (os mesmos de arena.gd, para todo mundo usar
+# o mesmo número). O lago é uma elipse: 7 m no eixo X e 5,5 m no eixo Z.
+const CENTRO := Vector3(16, 0, 30)
+const RAIO_LAGO := Vector2(7.0, 5.5)
+
+# Raio do deck seco no meio (metros). Dentro dele a água não vale.
+const RAIO_DECK := 2.0
+
+# A beirada de espuma (uns 8% da elipse) NÃO conta como água fundo: assim
+# ela pode pisar na orla sem "estar na água", e os bugs só afundam de
+# verdade quando entram no lago.
+const RAIO_AGUA := 0.92
+
+
+# Distância "elíptica" até o centro: 1.0 = exatamente na borda da água.
+static func distancia_elipse(pos: Vector3) -> float:
+	return Vector2((pos.x - CENTRO.x) / RAIO_LAGO.x, (pos.z - CENTRO.z) / RAIO_LAGO.y).length()
+
+
+# Em qualquer parte do laguinho (água + deck), incluindo a beirada.
+static func no_lago(pos: Vector3) -> bool:
+	return distancia_elipse(pos) <= 1.0
+
+
+# Em cima do deck de madeira (ilha seca).
+static func no_deck(pos: Vector3) -> bool:
+	var d := Vector2(pos.x - CENTRO.x, pos.z - CENTRO.z)
+	return d.length() <= RAIO_DECK
+
+
+# Dentro da água de verdade (não é deck e não é só a espuma da beirada).
+static func na_agua(pos: Vector3) -> bool:
+	return distancia_elipse(pos) <= RAIO_AGUA and not no_deck(pos)
+
+
+# O spawner não pode criar bugs na água NEM no deck.
+static func proibida_para_spawn(pos: Vector3) -> bool:
+	return no_lago(pos)
+
+
+# Empurra um ponto para logo fora do lago (plano B se o sorteio cair dentro).
+static func empurrar_para_fora(pos: Vector3) -> Vector3:
+	var d := distancia_elipse(pos)
+	if d >= 1.12:
+		return Vector3(pos.x, 0.0, pos.z)
+	var ox := pos.x - CENTRO.x
+	var oz := pos.z - CENTRO.z
+	if ox * ox + oz * oz < 0.0001:
+		ox = 1.0
+		oz = 0.0
+	var escala := 1.12 / maxf(d, 0.001)
+	return Vector3(CENTRO.x + ox * escala, 0.0, CENTRO.z + oz * escala)
+
+
+# Perto o bastante para mostrar o aviso da HUD.
+static func perto_do_lago(pos: Vector3) -> bool:
+	return distancia_elipse(pos) <= 1.7

@@ -43,15 +43,26 @@ func _process(delta: float) -> void:
 
 func _criar_inimigo() -> void:
 	var inimigo := cena_inimigo.instantiate()
-	# Escolhe um ângulo aleatório (0 a 360 graus, em radianos) em volta da jogadora.
-	var angulo := randf() * TAU
-	# Vector3.FORWARD girado no eixo Y = um ponto no anel, no chão.
-	var deslocamento := Vector3.FORWARD.rotated(Vector3.UP, angulo) * distancia_spawn
-	var posicao := _jogador.global_position + deslocamento
-	# clampf "prende" o valor entre um mínimo e um máximo (fica dentro da arena).
-	posicao.x = clampf(posicao.x, -limite_arena, limite_arena)
-	posicao.z = clampf(posicao.z, -limite_arena, limite_arena)
-	posicao.y = 0.0
-	inimigo.position = posicao
+	inimigo.position = _posicao_spawn()
 	# Adiciona o inimigo na mesma cena onde o spawner está.
 	get_parent().add_child(inimigo)
+
+
+# Sorteia um ponto no anel em volta da jogadora, dentro da arena e FORA
+# do laguinho (água e deck). Se cair dentro, tenta de novo; no fim empurra
+# o ponto para a beira de fora.
+func _posicao_spawn() -> Vector3:
+	var posicao := Vector3.ZERO
+	for tentativa in 12:
+		# Escolhe um ângulo aleatório (0 a 360 graus, em radianos) em volta da jogadora.
+		var angulo := randf() * TAU
+		# Vector3.FORWARD girado no eixo Y = um ponto no anel, no chão.
+		var deslocamento := Vector3.FORWARD.rotated(Vector3.UP, angulo) * distancia_spawn
+		posicao = _jogador.global_position + deslocamento
+		# clampf "prende" o valor entre um mínimo e um máximo (fica dentro da arena).
+		posicao.x = clampf(posicao.x, -limite_arena, limite_arena)
+		posicao.z = clampf(posicao.z, -limite_arena, limite_arena)
+		posicao.y = 0.0
+		if not ZonaSegura.proibida_para_spawn(posicao):
+			return posicao
+	return ZonaSegura.empurrar_para_fora(posicao)

@@ -29,6 +29,10 @@ Você controla a protagonista (uma programadora de cabelo cacheado volumoso, óc
 | ![campo com árvores, trilhas e bugs](docs/imagens/cenario-pixel-campo.png) | ![no celular com o joystick](docs/imagens/prototipo-pixel-celular.png) |
 | **Arena cheia: a Vila das Variáveis** | **Arena cheia: o laguinho** |
 | ![vila com casas, barracas, cercas, canteiros e colinas no horizonte](docs/imagens/cenario-cheio-vila.png) | ![laguinho com água animada, cerca, borboletas e montanhas](docs/imagens/cenario-cheio-lago.png) |
+| **Zona segura: o deck no meio do lago** | |
+| ![deck de madeira no laguinho da Vila, com pedrinhas até a ilha](docs/imagens/ilha-segura.png) | |
+
+No laguinho da Vila tem uma **zona segura**: um deck de madeira no meio da água. Você chega andando na água rasa, seguindo as pedrinhas. Os bugs que entram na água **afundam e somem**, e **não soltam gema de XP** (para não virar uma fazendinha de pontos). Quando você se aproxima, a HUD avisa. O mesmo lago aparece nas outras arenas 3D (o cenário da Vila é reaproveitado).
 
 ### 🏞️ Fase de plataforma: Trilha até o Lago
 
@@ -100,6 +104,7 @@ Os chefes serão o **FOR** (guerreiro) e o **WHILE** (mago). Veja os planos em [
 - **Celular / tablet:** metade **esquerda** da tela = joystick para andar; metade **direita** = arraste o dedo para girar a câmera.
 - O ataque é automático!
 - **Chute (arena 3D):** aperte **F** ou o **botão direito do mouse** (no celular, o botão roxo **Chutar**, embaixo à direita). Ele acerta os bugs a até **1,5 m** dela: tira **2 de vida** e empurra o bug para longe. Recarga de **0,5 s** entre um chute e outro.
+- **Zona segura (laguinho da Vila):** no meio do lago tem um deck de madeira. Ande na água rasa até ele (as pedrinhas mostram o caminho). Os bugs que entram na água afundam e não soltam XP. Para ir direto à Vila: `?fase=vila` no link ou `godot --path . -- --fase=vila`.
 - **Tutorial:** **Enter** = próximo passo; **Esc** = pular. Para rever: `?tutorial=1` no link ou `-- --tutorial` no computador (veja [Tutorial](#-tutorial-da-primeira-partida)).
 - **Cenas de história:** **Enter** / **espaço** / clique = próximo quadro; **Esc** ou **Pular** = pular a cena. Para rever: `?historia=1` ou `-- --historia` (veja [História do Lago Loop](#-história-do-lago-loop)).
 - **Fase de plataforma:** setas ou A/D andam; **Espaço**, W ou ↑ pulam (segure para pular mais alto). No celular aparecem botões: esquerda e direita embaixo à esquerda, pular embaixo à direita.
@@ -120,6 +125,7 @@ Os chefes serão o **FOR** (guerreiro) e o **WHILE** (mago). Veja os planos em [
 | --- | --- |
 | `cenas/mundo/principal.tscn` | A cena do jogo: junta arena, jogadora, spawner, céu, névoa e HUD |
 | `cenas/mundo/arena.tscn` + `scripts/mundo/arena.gd` | Chão pixel art, paredes invisíveis e todos os sprites do cenário (árvores, Vila das Variáveis, tecnologia) |
+| `scripts/mundo/zona_segura.gd` | Medidas do laguinho e do deck (zona segura): quem está na água, no deck, ou é lugar proibido para o spawner |
 | `cenas/jogador/jogador.tscn` + `scripts/jogador/jogador.gd` | Movimento, vida, XP e nível da protagonista |
 | `scripts/jogador/camera_ombro.gd` | Câmera em terceira pessoa (mouse e toque) |
 | `cenas/jogador/modelo_personagem.tscn` + `scripts/jogador/modelo_personagem.gd` | **Só a aparência** da personagem: o sprite pixel art (billboard) que escolhe costas/lado/frente, e a sombra |

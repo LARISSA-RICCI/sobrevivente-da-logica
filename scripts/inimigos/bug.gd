@@ -7,6 +7,9 @@ extends CharacterBody3D
 # O visual é um sprite pixel art de 4 quadros (assets/sprites/inimigos/bug.png,
 # gerado por scripts/ferramentas/gerar_pixel_art.py) que sempre olha para a
 # câmera, como a personagem.
+#
+# Se entrar na água do laguinho, afunda e some SEM soltar gema (zona segura).
+# Bugs de treino (dano 0) não afundam.
 # ---------------------------------------------------------------------------
 
 @export var velocidade: float = 2.6           # metros por segundo
@@ -21,6 +24,7 @@ var _recarga: float = 0.0
 var _morrendo: bool = false
 var _tempo: float = 0.0
 var _empurrao: Vector3 = Vector3.ZERO         # velocidade extra de um chute (vai diminuindo)
+var _afogando: bool = false
 
 @onready var modelo: Node3D = $Modelo
 @onready var sprite: Sprite3D = $Modelo/Sprite
@@ -38,7 +42,12 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	# is_instance_valid evita erro caso a jogadora não exista mais.
-	if _morrendo or not is_instance_valid(_jogador):
+	if _morrendo or _afogando or not is_instance_valid(_jogador):
+		return
+
+	# Bugs de treino (dano 0) não afundam, para o tutorial não quebrar.
+	if dano > 0 and ZonaSegura.na_agua(global_position):
+		_afogar()
 		return
 
 	# Vetor que aponta de mim até a jogadora (ignorando a altura).
@@ -90,6 +99,62 @@ func _piscar() -> void:
 func empurrar(impulso: Vector3) -> void:
 	impulso.y = 0.0
 	_empurrao = impulso
+
+
+
+func esta_afogando() -> bool:
+	return _afogando
+
+
+# Caiu na água: afunda e some, SEM soltar gema de XP (não vira farm).
+func _afogar() -> void:
+	if _afogando or _morrendo:
+		return
+	_afogando = true
+	_morrendo = true
+	collision_layer = 0
+	collision_mask = 0
+	# Recorte alfa do sprite pulava o fade; aqui ele some aos poucos.
+	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
+	_respingo()
+	var tween := create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(self, "global_position:y", global_position.y - 1.3, 0.7)
+	tween.tween_property(modelo, "scale", Vector3(0.25, 0.15, 0.25), 0.7)
+	tween.tween_property(sprite, "modulate:a", 0.0, 0.7)
+	tween.chain().tween_callback(queue_free)
+
+
+# Respingo baratinho: 6 gotinhas brancas que pulam e somem.
+func _respingo() -> void:
+	# No modo headless não tem renderer de verdade: pular o respingo evita um erro
+	# inofensivo do servidor dummy e deixa o teste mais limpo.
+	if DisplayServer.get_name() == "headless":
+		return
+	var pai := get_parent()
+	if pai == null:
+		return
+	var origem := global_position
+	origem.y = 0.12
+	for i in 6:
+		var gota := MeshInstance3D.new()
+		var malha := QuadMesh.new()
+		malha.size = Vector2(0.16, 0.16)
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.albedo_color = Color(0.88, 0.97, 1.0, 0.95)
+		mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		malha.material = mat
+		gota.mesh = malha
+		gota.position = origem
+		gota.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		pai.add_child(gota)
+		var dir := Vector3(cos(TAU * i / 6.0), 0.8, sin(TAU * i / 6.0)) * 0.65
+		var tw := gota.create_tween()
+		tw.tween_property(gota, "position", origem + dir, 0.35)
+		tw.parallel().tween_property(mat, "albedo_color:a", 0.0, 0.35)
+		tw.tween_callback(gota.queue_free)
 
 
 func _morrer() -> void:

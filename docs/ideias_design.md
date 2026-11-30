@@ -1,12 +1,16 @@
 # Ideias de design — anotadas pela Larissa
 
-Ideias para as próximas versões do **Sobrevivente da Lógica**. Ainda não foram feitas:
-é a lista do que vem por aí. Anotado em 29/11/2026.
+Ideias para as próximas versões do **Sobrevivente da Lógica**. Anotado em 29/11/2026.
 
-## 1. Zona segura na Vila
-- Uma **ilha no meio do lago** onde os bugs não conseguem entrar.
-- Serve para respirar um pouco, ler as dicas e planejar o próximo passo.
-- Ideia técnica: os bugs não atravessam a água (colisão ou área proibida no spawner e no movimento deles).
+## 1. Zona segura no laguinho da Vila — FEITO (29/11/2026)
+- No laguinho da **Vila das Variáveis** (o que já existe no cenário, no ponto `(16, 0, 30)`) tem um **deck de madeira** no meio da água, com pedrinhas guiando até ele.
+- A Lex chega **andando na água rasa** (ela não se afoga). As pedrinhas só mostram o caminho, do lado da vila / do começo do jogo.
+- Bugs que entram na água **afundam e somem**, com um respinguinho, **sem soltar gema de XP** (para não virar uma fazendinha de pontos). Esse é o limite da zona segura.
+- Bugs de treino do tutorial (`dano = 0`) **não afundam**, para o tutorial da primeira partida não quebrar por acidente.
+- O spawner nunca cria bugs na água nem no deck.
+- Quando ela chega perto, a HUD mostra: *“Zona segura: os bugs não atravessam a água! Eles afundam.”*
+- O cenário da Vila é reaproveitado nas outras arenas 3D (Lago, Laços, Castelo), então a zona segura vale nessas fases também.
+- Código: `scripts/mundo/zona_segura.gd`, `arena.gd`, `spawner.gd`, `scripts/inimigos/bug.gd`. Teste: `scripts/ferramentas/testar_ilha_segura.gd`. Print: `docs/imagens/ilha-segura.png`.
 
 ## 2. Objetivo na primeira fase
 - Em vez de só sobreviver 60 segundos, a meta é **coletar os pergaminhos** de tipos de dados:

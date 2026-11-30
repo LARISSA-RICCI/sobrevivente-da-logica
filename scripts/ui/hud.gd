@@ -18,6 +18,8 @@ extends CanvasLayer
 @onready var rotulo_resumo: Label = $FimDeJogo/Centro/Caixa/RotuloResumo
 @onready var botao_reiniciar: Button = $FimDeJogo/Centro/Caixa/BotaoReiniciar
 
+var _tween_dica: Tween
+
 
 func _ready() -> void:
 	# Pinta as barras: vermelha para a vida e azul/ciano para o XP.
@@ -28,9 +30,7 @@ func _ready() -> void:
 	if DisplayServer.is_touchscreen_available():
 		rotulo_dica.text = "Esquerda da tela: andar  ·  Direita da tela: arrastar para girar a câmera"
 	# A dica some devagarinho depois de 10 segundos.
-	var tween := create_tween()
-	tween.tween_interval(10.0)
-	tween.tween_property(rotulo_dica, "modulate:a", 0.0, 1.5)
+	_agendar_sumico_da_dica(10.0)
 
 
 # Barra no estilo pixel art: quadradona (sem cantos redondos) e com
@@ -48,6 +48,22 @@ func _pintar_barra(barra: ProgressBar, cor: Color) -> void:
 	fundo.set_border_width_all(3)
 	barra.add_theme_stylebox_override("fill", preenchimento)
 	barra.add_theme_stylebox_override("background", fundo)
+
+
+
+# Troca o texto da dica (ex.: aviso da zona segura) e some depois de um tempo.
+func mostrar_aviso(texto: String, duracao := 8.0) -> void:
+	rotulo_dica.text = texto
+	rotulo_dica.modulate.a = 1.0
+	_agendar_sumico_da_dica(duracao)
+
+
+func _agendar_sumico_da_dica(duracao: float) -> void:
+	if _tween_dica:
+		_tween_dica.kill()
+	_tween_dica = create_tween()
+	_tween_dica.tween_interval(duracao)
+	_tween_dica.tween_property(rotulo_dica, "modulate:a", 0.0, 1.5)
 
 
 func atualizar_vida(atual: int, maxima: int) -> void:
