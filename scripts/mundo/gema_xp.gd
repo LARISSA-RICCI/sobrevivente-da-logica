@@ -1,7 +1,7 @@
 extends Node3D
 # ---------------------------------------------------------------------------
 # GEMA DE XP: solta pelos inimigos. Quando a jogadora chega perto, a gema é
-# puxada até ela e vira XP. Enquanto espera, fica girando e flutuando.
+# puxada até ela e vira XP. Enquanto espera, fica brilhando e flutuando.
 # ---------------------------------------------------------------------------
 
 @export var valor: int = 1               # quanto XP vale
@@ -13,7 +13,7 @@ var _jogador: Node3D
 var _tempo: float = 0.0
 var _sendo_puxada: bool = false
 
-@onready var visual: Node3D = $Visual
+@onready var visual: Sprite3D = $Visual
 
 
 func _ready() -> void:
@@ -22,9 +22,9 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	# Animação: gira e sobe/desce de leve.
+	# Animação: o brilho passeia pela gema (4 quadros) e ela sobe/desce de leve.
 	_tempo += delta
-	visual.rotate_y(delta * 2.5)
+	visual.frame = int(_tempo * 6.0) % visual.hframes
 	visual.position.y = sin(_tempo * 3.0) * 0.1
 
 	if not is_instance_valid(_jogador):

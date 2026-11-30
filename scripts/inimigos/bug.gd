@@ -3,8 +3,10 @@ extends CharacterBody3D
 # BUG: o inimigo básico. Ele persegue a jogadora e causa dano ao encostar.
 # (Todo programador conhece esse inimigo. 🐛)
 #
-# Mesma lógica da versão 2D, agora em 3D: anda no chão (X e Z), olha para
-# a jogadora com look_at e dá uns pulinhos enquanto anda.
+# Anda no chão (X e Z) atrás da jogadora e dá uns pulinhos enquanto anda.
+# O visual é um sprite pixel art de 4 quadros (assets/sprites/inimigos/bug.png,
+# gerado por scripts/ferramentas/gerar_pixel_art.py) que sempre olha para a
+# câmera, como a personagem.
 # ---------------------------------------------------------------------------
 
 @export var velocidade: float = 2.6           # metros por segundo
@@ -20,8 +22,7 @@ var _morrendo: bool = false
 var _tempo: float = 0.0
 
 @onready var modelo: Node3D = $Modelo
-# Material branco transparente que aparece por cima do bug quando leva dano.
-var _material_piscar := StandardMaterial3D.new()
+@onready var sprite: Sprite3D = $Modelo/Sprite
 
 
 func _ready() -> void:
@@ -32,10 +33,6 @@ func _ready() -> void:
 	# Cada bug anda numa velocidade um pouquinho diferente, para não virarem um bolo só.
 	velocidade *= randf_range(0.85, 1.15)
 	_tempo = randf() * TAU   # cada um pula num ritmo diferente
-
-	_material_piscar.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_material_piscar.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_material_piscar.albedo_color = Color(1, 1, 1, 0.0)
 
 
 func _physics_process(delta: float) -> void:
@@ -53,14 +50,10 @@ func _physics_process(delta: float) -> void:
 	velocity = direcao * velocidade
 	move_and_slide()
 
-	# Olha para a jogadora (look_at faz a frente, -Z, apontar para o alvo).
-	if distancia > 0.1:
-		var alvo := global_position + direcao
-		modelo.look_at(alvo, Vector3.UP)
-
-	# Pulinhos enquanto anda.
+	# Pulinhos enquanto anda e troca de quadro (perninhas mexendo).
 	_tempo += delta * 10.0
 	modelo.position.y = absf(sin(_tempo)) * 0.12
+	sprite.frame = int(_tempo * 0.8) % sprite.hframes
 
 	# Contagem regressiva do tempo de recarga do golpe.
 	_recarga -= delta
@@ -79,13 +72,11 @@ func receber_dano(quantidade: int) -> void:
 		_morrer()
 
 
-# Pisca em branco rapidinho e "amassa" para mostrar que levou dano.
+# Pisca bem claro rapidinho e "amassa" para mostrar que levou dano.
+# (modulate multiplica as cores do sprite: valores acima de 1 clareiam.)
 func _piscar() -> void:
-	for peca in modelo.find_children("*", "MeshInstance3D"):
-		peca.material_overlay = _material_piscar
-	_material_piscar.albedo_color.a = 0.8
-	var tween := create_tween()
-	tween.tween_property(_material_piscar, "albedo_color:a", 0.0, 0.12)
+	sprite.modulate = Color(4, 4, 4)
+	create_tween().tween_property(sprite, "modulate", Color.WHITE, 0.12)
 	modelo.scale = Vector3(1.25, 0.75, 1.25)
 	create_tween().tween_property(modelo, "scale", Vector3.ONE, 0.15)
 

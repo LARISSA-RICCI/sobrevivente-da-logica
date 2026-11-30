@@ -8,6 +8,7 @@ var direcao: Vector3 = Vector3.FORWARD   # definido por quem cria o projétil
 var dano: int = 1
 @export var velocidade: float = 16.0     # metros por segundo
 @export var tempo_de_vida: float = 1.5   # some sozinho depois desse tempo
+var _tempo: float = 0.0
 
 
 func _ready() -> void:
@@ -19,8 +20,9 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	position += direcao * velocidade * delta
-	# Gira o "</>" para ficar com um efeito legal enquanto voa.
-	$Visual.rotate_y(delta * 12.0)
+	# Troca entre os 2 quadros da faísca (efeito de brilho enquanto voa).
+	_tempo += delta
+	$Visual.frame = int(_tempo * 14.0) % 2
 
 
 func _ao_acertar(corpo: Node) -> void:

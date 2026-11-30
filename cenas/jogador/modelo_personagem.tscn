@@ -2,30 +2,20 @@
 
 [ext_resource type="Script" path="res://scripts/jogador/modelo_personagem.gd" id="1_script"]
 [ext_resource type="SpriteFrames" path="res://assets/sprites/personagem/personagem_quadros.tres" id="2_quadros"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sombra.png" id="3_sombra"]
 
-; Sombra "bolha" (blob shadow): um círculo escuro e borrado no chão.
+; Sombra "bolha" (blob shadow) em pixel art: uma oval escura no chão.
 ; É mais bonita que a sombra de verdade para um sprite 2D, porque não muda
 ; de forma quando a câmera gira.
-[sub_resource type="Gradient" id="Gradient_sombra"]
-offsets = PackedFloat32Array(0, 0.55, 1)
-colors = PackedColorArray(0.08, 0.05, 0.15, 0.55, 0.08, 0.05, 0.15, 0.35, 0.08, 0.05, 0.15, 0)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_sombra"]
-gradient = SubResource("Gradient_sombra")
-width = 64
-height = 64
-fill = 1
-fill_from = Vector2(0.5, 0.5)
-fill_to = Vector2(1, 0.5)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sombra"]
 transparency = 1
 shading_mode = 0
-albedo_texture = SubResource("GradientTexture2D_sombra")
+albedo_texture = ExtResource("3_sombra")
+texture_filter = 0
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_sombra"]
 material = SubResource("StandardMaterial3D_sombra")
-size = Vector2(1.3, 0.9)
+size = Vector2(1.1, 0.4)
 
 [node name="ModeloPersonagem" type="Node3D"]
 script = ExtResource("1_script")
