@@ -151,7 +151,9 @@ func _initialize() -> void:
 	await create_timer(1.6).timeout
 	var tela: Node = current_scene.get_node("TelaDeFase")
 	var botao: Button = tela.find_child("BotaoTutorial", true, false)
+	var jogar: Button = tela.find_child("BotaoJogar", true, false)
 	_conferir(tela.visible and botao.visible, "a tela de título mostra o botão Tutorial")
+	_conferir(jogar != null and jogar.visible, "a tela de título mostra o botão Jogar")
 	botao.pressed.emit()
 	await create_timer(2.5).timeout   # título some, tela da Fase 1 aparece
 	_tecla(KEY_SPACE)                 # fecha a tela da Fase 1

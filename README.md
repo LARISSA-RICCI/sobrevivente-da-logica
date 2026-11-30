@@ -8,7 +8,7 @@
 
 **👉 https://larissa-ricci.github.io/sobrevivente-da-logica/**
 
-Abra o link no PC ou no celular (de preferência com o celular deitado). No PC: WASD/setas para andar, Espaço para pular, F ou botão direito para chutar, e mouse para girar a câmera. No celular: joystick na esquerda da tela e toque para passar as telas de fase. O primeiro carregamento baixa uns 40 MB, então pode demorar um pouco.
+Abra o link no PC ou no celular (de preferência com o celular deitado). No PC: WASD/setas para andar, Espaço para pular, F ou botão direito para chutar, e mouse para girar a câmera. No celular: joystick na esquerda da tela e toque para passar as telas de fase. O primeiro carregamento baixa uns 50 MB, então pode demorar um pouco.
 
 ## 💡 O que é o jogo?
 
@@ -71,15 +71,15 @@ Na **primeira vez** que você joga, logo depois da tela da Fase 1, aparece um tu
 Os textos mudam conforme o aparelho (teclado e mouse ou tela de toque). **Pular tutorial** (canto de cima, à direita) ou **Esc** encerra na hora. Se o mouse estiver preso, o primeiro Esc só solta o mouse e o segundo pula.
 
 Depois de concluído ou pulado, ele não **abre sozinho** de novo: o jogo grava `[tutorial] visto=true` em `user://configuracoes.cfg` (no navegador, isso fica salvo no próprio navegador). Esse aviso só controla a abertura automática; se o arquivo sumir ou estragar, o tutorial volta a abrir sozinho. **Para rever, a qualquer hora:**
-- **Tela de título:** botão **Tutorial (T)** no canto de cima, à direita (ou a tecla **T**). O tutorial guiado roda logo depois da tela da Fase 1.
+- **Tela de título:** botão grande **Tutorial** embaixo, ao lado de **Jogar** (ou a tecla **T**). O tutorial guiado roda logo depois da tela da Fase 1.
 - **Durante o jogo:** **Esc** ou **P** (ou o botão **II** no canto de cima, à direita, embaixo do contador de pergaminhos) abre o **menu de pausa**, com **Continuar** e **Tutorial**. O Tutorial mostra os 5 passos como cartões, com o jogo pausado (**Anterior** / **Próximo** / **Fechar**; Enter avança e Esc fecha). Ao fechar, o jogo volta.
 - No navegador: **https://larissa-ricci.github.io/sobrevivente-da-logica/?tutorial=1**; no computador: `godot --path . -- --tutorial`.
 
 **Esc sem conflito:** com o tutorial aberto, o Esc pula o tutorial (ou fecha os cartões); no jogo, o Esc abre ou fecha a pausa. No navegador, se o mouse estiver preso, o primeiro Esc é do próprio navegador e só solta o mouse; o **P** pausa direto.
 
-| Botão Tutorial na tela de título | Menu de pausa (Esc / P / II) |
+| Capa com o vídeo de apresentação | Menu de pausa (Esc / P / II) |
 | --- | --- |
-| ![tela de título com o botão Tutorial no canto de cima, à direita](docs/imagens/tutorial-botao-menu.png) | ![menu de pausa com os botões Continuar e Tutorial](docs/imagens/tutorial-pausa.png) |
+| ![tela de título com o vídeo da Lex, o título Sobrevivente da Lógica e os botões Jogar e Tutorial](docs/imagens/capa-video.png) | ![menu de pausa com os botões Continuar e Tutorial](docs/imagens/tutorial-pausa.png) |
 
 | Passo 1: andar (PC) | Passo 4: chute (PC) | No celular |
 | --- | --- | --- |
@@ -87,7 +87,11 @@ Depois de concluído ou pulado, ele não **abre sozinho** de novo: o jogo grava 
 
 ## 🖼️ Telas de fase
 
-O jogo abre com uma **tela de título** (o avatar da Larissa) e cada fase começa com uma **tela de abertura** feita com as artes dela, explicando o conceito de lógica da fase. O jogo pausa; toque na tela ou aperte uma tecla para continuar.
+O jogo abre com uma **tela de título**: o **vídeo de apresentação da Lex** roda em loop, mudo, no fundo (quadrado, sem esticar; as laterais ficam com o pôr do sol desfocado). Por cima aparecem o título **Sobrevivente da Lógica** e os botões grandes **Jogar** e **Tutorial**. **Jogar**, **Enter** ou um toque na tela começam o jogo; **Tutorial** ou a tecla **T** pedem o tutorial. Cada fase começa com uma **tela de abertura** feita com as artes da Larissa, explicando o conceito de lógica da fase. O jogo pausa; toque na tela ou aperte uma tecla para continuar.
+
+| Capa no PC (16:9) | Capa no celular deitado (20:9) |
+| --- | --- |
+| ![capa no desktop com o vídeo da Lex e os botões Jogar e Tutorial](docs/imagens/capa-video.png) | ![capa no enquadramento de celular, com faixas laterais do pôr do sol desfocado](docs/imagens/capa-video-celular.png) |
 
 | Título | Fase 1: Vila das Variáveis | Trilha até o Lago (plataforma) |
 | --- | --- | --- |
@@ -215,7 +219,7 @@ Toda a arte do cenário (árvores, barracas, casas, chão, céu, Bug...) é **de
 
 ## 🧪 Como testar
 
-1. Abra o projeto no Godot e aperte **F5**. Aparece a tela de título e depois a da Fase 1: aperte uma tecla (ou clique) para continuar.
+1. Abra o projeto no Godot e aperte **F5**. Aparece a tela de título (o vídeo da Lex, com **Jogar** e **Tutorial**): aperte **Jogar**, **Enter** ou toque para continuar, e depois a tela da Fase 1.
 2. Ande com **WASD**: com **W** você vê as costas dela; com **A**/**D** aparece o lado; com **S** ela vem para a câmera e aparece a frente. **Espaço** pula; **F** ou o botão direito chuta os bugs (ou pise neles no pulo).
 3. Clique na tela e mexa o mouse: a câmera gira em volta dela. **Esc** solta o mouse.
 4. Espere os bugs chegarem: os tiros (diamantes azuis) saem sozinhos; pegue as gemas de XP.

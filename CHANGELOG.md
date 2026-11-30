@@ -7,6 +7,14 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Unreleased]
 
+### Alterado
+- **Capa com o vídeo de apresentação da Lex** (30/11/2026, a pedido da Larissa): a tela de título deixou de ser o avatar ampliado e passou a usar o vídeo de apresentação (42 s, em loop).
+  - O vídeo entra **inteiro**, em quadrado, sem esticar (modo "contain"). Nas laterais (16:9 e 20:9) fica uma versão desfocada e escurecida do pôr do sol.
+  - Por cima: título grande **SOBREVIVENTE DA LÓGICA**, subtítulo, e botões grandes **Jogar** e **Tutorial** (fáceis de tocar no celular deitado). **Jogar**, **Enter** ou um toque começam; **Tutorial** ou a tecla **T** pedem o tutorial.
+  - Formato **Ogg Theora** (`.ogv`, o único que o `VideoStreamPlayer` do Godot toca), 720×720 a 12 fps, **sem áudio** (~4,3 MB). A voz da Lex fica no MP4 original (arquivo privado); a capa roda muda porque os navegadores bloqueiam autoplay com som e o vídeo entra em loop. Não havia música de terceiros.
+  - Se o vídeo não carregar, a capa mostra o primeiro quadro no mesmo encaixe.
+  - Arquivos: `assets/video/apresentacao_lex.ogv`, `fundo_capa.jpg`, `capa_poster.jpg`. Conversão: `scripts/ferramentas/gerar_video_capa.sh`. Prints: `docs/imagens/capa-video.png` (16:9) e `docs/imagens/capa-video-celular.png` (20:9).
+
 ### Adicionado
 - **Pulo e pisão na arena 3D** (30/11/2026, a pedido da Larissa): na Vila (e nas outras arenas) a Lex **não pulava** — o pulo existia só nas fases de plataforma, e a tecla Espaço estava no mesmo mapeamento que o W (andar para frente).
   - Pulo com a ação nova **`pular_arena`** (só o **Espaço**). O W e a seta para cima continuam só andando. Nas fases de plataforma o pulo segue na ação `pular` (Espaço, W ou ↑).
@@ -45,7 +53,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ### Adicionado
 - **Tutorial sempre acessível + menu de pausa** (30/11/2026, pedido da Larissa).
-  - **Tela de título:** botão **Tutorial (T)** no canto de cima, à direita (ou tecla T); roda o tutorial guiado depois da tela da Fase 1.
+  - **Tela de título:** botão **Tutorial** (ou tecla T); roda o tutorial guiado depois da tela da Fase 1. Desde 30/11/2026 o botão fica grande, ao lado de **Jogar**, na capa com o vídeo.
   - **Menu de pausa** na arena (`scripts/ui/menu_pausa.gd`): **Esc** ou **P**, ou o botão **II** no canto de cima, à direita. Tem **Continuar** e **Tutorial**; o Tutorial mostra os 5 passos como cartões com o jogo pausado (Anterior / Próximo / Fechar) e, ao fechar, volta para o jogo.
   - O aviso `visto` em `user://configuracoes.cfg` agora só decide a abertura **automática**; os botões funcionam sempre. Um arquivo que falta ou está estragado conta como "não viu".
   - **Esc:** no tutorial pula (ou fecha os cartões); no jogo solta o mouse e abre ou fecha a pausa. A dica da HUD foi atualizada ("Esc ou P: pausa (solta o mouse) e Tutorial"; no celular, "II: pausa e Tutorial"). A pausa não abre por cima das telas de fase, das histórias, dos cards, do tutorial nem do Fim de jogo.

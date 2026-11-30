@@ -3,7 +3,8 @@ extends Node
 # GERENCIADOR DE FASES: decide QUANDO cada fase começa e mostra a tela de
 # fase na hora certa.
 #
-#   1. Quando o jogo abre: tela de TÍTULO (com o avatar) e depois a Fase 1.
+#   1. Quando o jogo abre: tela de TÍTULO (vídeo de apresentação da Lex,
+#      com os botões Jogar e Tutorial) e depois a Fase 1.
 #      (No "Jogar de novo" o título não aparece de novo, só a Fase 1.)
 #   2. Durante a partida: fica olhando o tempo e o nível da jogadora. Quando
 #      chega no "comeca_no_tempo" OU no "comeca_no_nivel" da próxima fase,

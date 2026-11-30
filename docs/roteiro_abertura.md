@@ -7,6 +7,13 @@ O vídeo final fica em `/workspace/videos-larissa/apresentacao-lex-sobrevivente.
 (cerca de 41,8 s, 1080×1080). O MP4 e os clipes **não entram no repositório**:
 são arquivos privados da Larissa.
 
+A tela de título do jogo usa uma cópia em **Ogg Theora**, muda, em
+`assets/video/apresentacao_lex.ogv` (720×720, 12 fps, ~4,3 MB, sem faixa de
+áudio). A conversão está em `scripts/ferramentas/gerar_video_capa.sh`. A capa
+roda em loop e muda porque os navegadores bloqueiam autoplay com som; a voz
+original da Lex permanece só no MP4. Não há música de terceiros no arquivo.
+
+
 Ordem: clip10 (cortado) → take2 (cortado) → clip3 → clip4 → clip6 → clip5 → take1 → clip7 → cartela final.
 O clip8 (outtake de dança em inglês) não entra. O clip9 é cópia exata do take1 e foi ignorado.
 

@@ -1,10 +1,14 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/tela_de_fase.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/video/fundo_capa.jpg" id="2_fundo"]
+[ext_resource type="FontFile" path="res://assets/fontes/PressStart2P-Regular.ttf" id="3_titulo"]
+[ext_resource type="VideoStreamTheora" path="res://assets/video/apresentacao_lex.ogv" id="4_video"]
+[ext_resource type="Texture2D" path="res://assets/video/capa_poster.jpg" id="5_poster"]
 
 ; Gradiente escuro de baixo para cima: transparente em cima e quase preto
 ; embaixo. Fica por cima da arte só na parte de baixo, para o texto ser
-; legível sem esconder a arte com um bloco sólido.
+; legível sem esconder a arte com um bloco sólido. (Telas de fase.)
 [sub_resource type="Gradient" id="Gradient_sombra"]
 offsets = PackedFloat32Array(0, 0.45, 1)
 colors = PackedColorArray(0.05, 0.02, 0.1, 0, 0.05, 0.02, 0.1, 0.62, 0.05, 0.02, 0.1, 0.9)
@@ -16,11 +20,60 @@ height = 128
 fill_from = Vector2(0.5, 0)
 fill_to = Vector2(0.5, 1)
 
+; Faixas da capa: escurecem atrás do título (topo) e dos botões (base).
+[sub_resource type="Gradient" id="Gradient_capa_topo"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.04, 0.02, 0.08, 0.88, 0.04, 0.02, 0.08, 0.62, 0.04, 0.02, 0.08, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_capa_topo"]
+gradient = SubResource("Gradient_capa_topo")
+width = 8
+height = 128
+fill_from = Vector2(0.5, 0)
+fill_to = Vector2(0.5, 1)
+
+[sub_resource type="Gradient" id="Gradient_capa_base"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(0.04, 0.02, 0.08, 0, 0.04, 0.02, 0.08, 0.7, 0.04, 0.02, 0.08, 0.92)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_capa_base"]
+gradient = SubResource("Gradient_capa_base")
+width = 8
+height = 128
+fill_from = Vector2(0.5, 0)
+fill_to = Vector2(0.5, 1)
+
+
+; Fundo escuro atrás do título e da dica, para o texto não se perder no vídeo.
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_faixa_titulo"]
+content_margin_left = 28.0
+content_margin_top = 16.0
+content_margin_right = 28.0
+content_margin_bottom = 16.0
+bg_color = Color(0.04, 0.02, 0.08, 0.78)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.15, 0.086, 0.12, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_faixa_dica"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+bg_color = Color(0.04, 0.02, 0.08, 0.72)
+border_width_left = 0
+border_width_top = 0
+border_width_right = 0
+border_width_bottom = 0
+
 ; O painel do texto não tem fundo próprio (o gradiente faz esse papel).
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_painel"]
 
 ; layer = 20: fica por cima da HUD (10) e do joystick (9).
-; process_mode = 3 (Sempre): funciona mesmo com o jogo pausado.
+; process_mode = 3 (Sempre): funciona mesmo com o jogo pausado
+; (e o vídeo da capa continua rodando).
 [node name="TelaDeFase" type="CanvasLayer"]
 process_mode = 3
 layer = 20
@@ -43,17 +96,54 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
-; A arte cobrindo a TELA TODA ("cover"). O tamanho e a posição são
-; calculados pelo script (tela_de_fase.gd, função _encaixar_imagem), que
-; respeita o "foco" de cada fase para não cortar a parte importante.
+; Versão desfocada do pôr do sol, esticada para preencher as faixas
+; laterais (o vídeo quadrado fica no meio, sem esticar).
+[node name="FundoBlur" type="TextureRect" parent="Raiz"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+modulate = Color(0.72, 0.72, 0.78, 1)
+texture = ExtResource("2_fundo")
+expand_mode = 1
+stretch_mode = 6
+
+; A arte cobrindo a TELA TODA nas telas de fase ("cover"). O tamanho e
+; a posição são calculados pelo script (função _encaixar_imagem).
 [node name="Imagem" type="TextureRect" parent="Raiz"]
 layout_mode = 0
+mouse_filter = 2
 expand_mode = 1
 stretch_mode = 0
 
-; Gradiente escuro atrás do texto (só na parte de baixo da tela).
+; Cartaz (primeiro quadro) até o vídeo começar, e se o Theora falhar.
+[node name="Poster" type="TextureRect" parent="Raiz"]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+texture = ExtResource("5_poster")
+expand_mode = 1
+stretch_mode = 5
+texture_filter = 2
+
+; Vídeo de apresentação (Ogg Theora, sem áudio), encaixado em quadrado.
+[node name="Video" type="VideoStreamPlayer" parent="Raiz"]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+stream = ExtResource("4_video")
+expand = true
+loop = true
+volume_db = -80.0
+
+; Gradiente escuro atrás do texto (só na parte de baixo, telas de fase).
 [node name="Sombra" type="TextureRect" parent="Raiz"]
 layout_mode = 1
 anchors_preset = 12
@@ -63,10 +153,11 @@ anchor_bottom = 1.0
 offset_top = -320.0
 grow_horizontal = 2
 grow_vertical = 0
+mouse_filter = 2
 texture = SubResource("GradientTexture2D_sombra")
 expand_mode = 1
 
-; Painel de texto preso na parte de baixo da tela.
+; Painel de texto preso na parte de baixo da tela (telas de fase).
 [node name="Painel" type="PanelContainer" parent="Raiz"]
 layout_mode = 1
 anchors_preset = 12
@@ -76,10 +167,12 @@ anchor_bottom = 1.0
 offset_top = -210.0
 grow_horizontal = 2
 grow_vertical = 0
+mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxEmpty_painel")
 
 [node name="Margem" type="MarginContainer" parent="Raiz/Painel"]
 layout_mode = 2
+mouse_filter = 2
 theme_override_constants/margin_left = 32
 theme_override_constants/margin_top = 14
 theme_override_constants/margin_right = 32
@@ -87,11 +180,13 @@ theme_override_constants/margin_bottom = 12
 
 [node name="Linha" type="HBoxContainer" parent="Raiz/Painel/Margem"]
 layout_mode = 2
+mouse_filter = 2
 theme_override_constants/separation = 24
 
 [node name="Textos" type="VBoxContainer" parent="Raiz/Painel/Margem/Linha"]
 layout_mode = 2
 size_flags_horizontal = 3
+mouse_filter = 2
 theme_override_constants/separation = 4
 
 [node name="Nome" type="Label" parent="Raiz/Painel/Margem/Linha/Textos"]
@@ -119,4 +214,132 @@ text = "Toque na tela ou aperte uma tecla para continuar"
 ; Onde aparecem as imagens pequenas (pergaminhos). Criadas pelo script.
 [node name="Dicas" type="HBoxContainer" parent="Raiz/Painel/Margem/Linha"]
 layout_mode = 2
+mouse_filter = 2
 theme_override_constants/separation = 8
+
+; Capa: título grande + botões Jogar e Tutorial, por cima do vídeo.
+[node name="Capa" type="Control" parent="Raiz"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="SombraTopo" type="TextureRect" parent="Raiz/Capa"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 240.0
+grow_horizontal = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_capa_topo")
+expand_mode = 1
+
+[node name="SombraBaixo" type="TextureRect" parent="Raiz/Capa"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -280.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_capa_base")
+expand_mode = 1
+
+[node name="AreaTopo" type="VBoxContainer" parent="Raiz/Capa"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 36.0
+offset_top = 20.0
+offset_right = -36.0
+offset_bottom = 230.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+alignment = 0
+
+[node name="PainelTitulo" type="PanelContainer" parent="Raiz/Capa/AreaTopo"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_faixa_titulo")
+
+[node name="Coluna" type="VBoxContainer" parent="Raiz/Capa/AreaTopo/PainelTitulo"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Nome" type="Label" parent="Raiz/Capa/AreaTopo/PainelTitulo/Coluna"]
+layout_mode = 2
+theme_type_variation = &"TituloGrande"
+theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 32
+text = "SOBREVIVENTE
+DA LÓGICA"
+horizontal_alignment = 1
+
+[node name="Conceito" type="Label" parent="Raiz/Capa/AreaTopo/PainelTitulo/Coluna"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 16
+text = "Um jogo sobre lógica de programação"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="AreaBaixo" type="VBoxContainer" parent="Raiz/Capa"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 36.0
+offset_top = -250.0
+offset_right = -36.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Botoes" type="HBoxContainer" parent="Raiz/Capa/AreaBaixo"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 28
+alignment = 1
+
+[node name="BotaoJogar" type="Button" parent="Raiz/Capa/AreaBaixo/Botoes"]
+custom_minimum_size = Vector2(300, 92)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("3_titulo")
+theme_override_font_sizes/font_size = 16
+text = "Jogar"
+
+[node name="BotaoTutorial" type="Button" parent="Raiz/Capa/AreaBaixo/Botoes"]
+custom_minimum_size = Vector2(300, 92)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("3_titulo")
+theme_override_font_sizes/font_size = 16
+text = "Tutorial"
+
+[node name="PainelDica" type="PanelContainer" parent="Raiz/Capa/AreaBaixo"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_faixa_dica")
+
+[node name="Dica" type="Label" parent="Raiz/Capa/AreaBaixo/PainelDica"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 16
+text = "Enter ou toque para jogar  |  T para o tutorial"
+horizontal_alignment = 1

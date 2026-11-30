@@ -44,11 +44,16 @@ extends RefCounted
 const PASTA := "res://assets/telas_de_fase/"
 
 # Tela de título (aparece uma vez, quando o jogo abre).
+# "video" = apresentação da Lex em loop (Ogg Theora, sem áudio).
+# Se o vídeo não carregar, a capa usa o "poster" no mesmo encaixe quadrado.
 const TITULO := {
 	"nome": "Sobrevivente da Lógica",
 	"conceito": "Um jogo sobre lógica de programação",
 	"texto": "Os bugs invadiram o mundo da lógica! Ande, desvie e sobreviva. Você ataca sozinha; seu trabalho é se mexer e juntar XP.",
 	"imagem": PASTA + "titulo_avatar.png",
+	"video": "res://assets/video/apresentacao_lex.ogv",
+	"fundo": "res://assets/video/fundo_capa.jpg",
+	"poster": "res://assets/video/capa_poster.jpg",
 	"foco": Vector2(0.5, 0.3),
 	"filtro": "pixel",
 	"dicas": [],
