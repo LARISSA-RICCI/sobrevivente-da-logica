@@ -1,0 +1,73 @@
+# Publica o jogo no navegador (GitHub Pages).
+#
+# Como funciona, passo a passo:
+# 1. Toda vez que alguém dá "push" na branch abaixo, o GitHub liga uma
+#    máquina temporária com o Godot 4.3 já instalado (imagem barichello/godot-ci).
+# 2. Essa máquina exporta o jogo usando o preset "Web" do export_presets.cfg
+#    (sem threads, para funcionar no GitHub Pages, que não deixa configurar
+#    os cabeçalhos COOP/COEP que a versão com threads exigiria).
+# 3. Os arquivos gerados (index.html, .wasm, .pck...) vão para a branch
+#    "gh-pages". O GitHub Pages serve essa branch como site em:
+#    https://larissa-ricci.github.io/sobrevivente-da-logica/
+#
+# O código continua na branch de trabalho; a branch gh-pages só guarda o
+# jogo pronto (nunca edite ela à mão: ela é sobrescrita a cada publicação).
+#
+# QUANDO FOR PARA A MAIN: troque "feature/3d-terceira-pessoa" por "main"
+# na lista "branches" abaixo.
+
+name: Publicar jogo na Web
+
+on:
+  push:
+    branches:
+      - feature/3d-terceira-pessoa
+  workflow_dispatch: # permite rodar na mão pela aba "Actions"
+
+permissions:
+  contents: write # necessário para escrever na branch gh-pages
+
+concurrency:
+  group: publicar-web
+  cancel-in-progress: true
+
+jobs:
+  exportar:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Colocar os modelos de exportação onde o Godot procura
+        # A imagem guarda os modelos em /root, mas no Actions o HOME é outro.
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates
+          mv /root/.local/share/godot/export_templates/4.3.stable ~/.local/share/godot/export_templates/ || true
+
+      - name: Importar os arquivos do projeto
+        # Na primeira abertura o Godot precisa "importar" imagens, fontes e
+        # sons. Roda 2 vezes: na 1ª o tema (assets/tema_pixel.tres) tenta
+        # carregar a fonte antes de ela estar importada e reclama; na 2ª
+        # já está tudo pronto, e a exportação abre sem erros.
+        run: |
+          godot --headless --import || true
+          godot --headless --import || true
+
+      - name: Exportar para Web
+        run: |
+          mkdir -p build/web
+          godot --headless --export-release "Web" build/web/index.html
+          # .nojekyll: avisa o GitHub Pages para servir os arquivos como estão.
+          touch build/web/.nojekyll
+          ls -la build/web
+
+      - name: Publicar na branch gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: build/web
+          publish_branch: gh-pages
+          force_orphan: true
+          commit_message: "Publica o jogo na Web"
