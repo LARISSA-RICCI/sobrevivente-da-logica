@@ -1,14 +1,16 @@
 class_name FaseNave
-extends Node2D
+extends Node3D
 # ---------------------------------------------------------------------------
-# FASE "NAVE DOS ARRAYS": um Space Invaders em pixel art, visto de frente,
-# no estilo dos fliperamas / Atari. Ensina ARRAYS e MATRIZES de um jeito
-# leve: a grade de bugs é uma matriz, cada um com o índice [linha][coluna].
+# FASE "NAVE DOS ARRAYS": um Space Invaders em 3D, no mesmo visual do resto
+# do jogo (Vila e Trilha). A GEOMETRIA é a do fliperama (nave embaixo, bugs
+# em formação que andam para o lado e avançam, barreiras { } no meio), mas
+# o cenário é um mundo 3D de verdade: câmera em perspectiva atrás/acima da
+# nave, modelo da nave com a Lex no cockpit, bugs como no arena (Sprite3D),
+# tiros brilhantes, barreiras de cubos e um céu com estrelas, planetas e
+# nebulosa em profundidade.
 #
-# A Lex está numa navezinha embaixo (ela aparece no cockpit). Anda para
-# os lados e atira nos bugs que descem em formação. Tem barreiras feitas
-# de blocos { }, um "bug bônus" que atravessa o céu de vez em quando, e
-# 3 ondas que ficam mais rápidas.
+# Ensina ARRAYS e MATRIZES: a grade de bugs é uma matriz, cada um com o
+# índice [linha][coluna] em um Label3D.
 #
 # Como a fase entra no jogo: igual à Trilha. O gerenciador troca de cena
 # (guarda vida/XP/tempo no Progresso). Ao limpar as 3 ondas, volta para a
@@ -21,16 +23,21 @@ const ONDAS := 3
 const COLUNAS := 8
 const LINHAS := 5
 const DANO_DO_TIRO := 34
-const ESCALA := 4                 # 1 pixel da arte = 4 pixels na tela
-const ESCALA_NAVE := 3            # a nave é um pouco maior (a Lex aparece)
-const PASSO_X := 10.0
-const PASSO_Y := 16.0
-const VELOCIDADE_NAVE := 280.0
-const VELOCIDADE_TIRO := 420.0
-const VELOCIDADE_TIRO_BUG := 220.0
-const VELOCIDADE_UFO := 90.0
+const LARGURA := 18.0                 # pista jogável no eixo X (metros)
+const Z_NAVE := 8.0
+const Z_BARREIRA := 4.2
+const Z_INV_FRENTE := -0.3            # linha 4 (a mais perto da nave)
+const ESP_X := 2.0
+const ESP_Z := 1.55
+const PASSO_X := 0.40
+const PASSO_Z := 0.55                 # avança em direção à nave (+Z)
+const VELOCIDADE_NAVE := 12.0
+const VELOCIDADE_TIRO := 22.0
+const VELOCIDADE_TIRO_BUG := 11.0
+const VELOCIDADE_UFO := 5.0
 const INVULNERAVEL := 1.5
 const CENA_PRINCIPAL := "res://cenas/mundo/principal.tscn"
+const FONTE := "res://assets/fontes/PixelOperator.ttf"
 
 # Pontos (e XP) de cada tipo de invasor, por linha da matriz.
 const PONTOS_LINHA := [30, 30, 20, 20, 10]
@@ -40,7 +47,7 @@ const XP_UFO := 5
 const PONTOS_ONDA := 50
 const XP_ONDA := 3
 
-var nave: Area2D
+var nave: Area3D
 var hud: CanvasLayer
 var tutorial: CanvasLayer
 var onda_atual: int = 1
@@ -50,22 +57,21 @@ var _terminou: bool = false
 var _morreu: bool = false
 var _em_intro: bool = false
 var _invulneravel: float = 0.0
-var _invasores: Array[Area2D] = []
+var _invasores: Array[Area3D] = []
 var _formacao_dir: float = 1.0
 var _passo_timer: float = 0.0
-var _tiro_jogador: Area2D = null
-var _tiros_bugs: Array[Area2D] = []
+var _tiro_jogador: Area3D = null
+var _tiros_bugs: Array[Area3D] = []
 var _tiro_bug_timer: float = 1.2
-var _ufo: Area2D = null
+var _ufo: Area3D = null
 var _ufo_timer: float = 10.0
-var _barreiras: Array[Node2D] = []
+var _barreiras: Array[Node3D] = []
 var _rotulo_pontos: Label
 var _rotulo_onda: Label
 var _aviso: Label
 var _carta: CanvasLayer
-var _estrelas: Node2D
-var _arrasto_x: float = -1.0          # < 0 = sem arrasto
-var _quadro_nave: int = 0
+var _estrelas: Node3D
+var _arrasto_x: float = -10000.0       # sentinela: sem arrasto
 var _relogio_recuo: float = 0.0
 var _sorteio := RandomNumberGenerator.new()
 var _total_da_onda: int = 0
@@ -73,10 +79,12 @@ var _camada_textos: CanvasLayer
 var _espera_onda: float = 0.0      # troca de onda (evita await em sinal)
 var _espera_saida: float = 0.0     # vitória ou fim de jogo
 var _formacao_congelada: bool = false
-var _borda_esq: float = 40.0
-var _borda_dir: float = 1240.0
-var _y_nave: float = 620.0
-var _y_topo: float = 100.0
+var _borda_esq: float = -9.0
+var _borda_dir: float = 9.0
+var _camera: Camera3D
+var _rig_camera: Node3D
+var _planetas: Array[Node3D] = []
+var _motores: Array[MeshInstance3D] = []
 
 
 func id_da_fase() -> String:
@@ -113,15 +121,14 @@ func _ready() -> void:
 	_sorteio.seed = 77
 	if not Progresso.ativo:
 		Progresso.comecar_do_zero(DadosFases.indice_de(id_da_fase()) + 1)
-	_atualizar_medidas()
-	get_viewport().size_changed.connect(_atualizar_medidas)
-	_criar_fundo()
+	_borda_esq = -LARGURA * 0.5
+	_borda_dir = LARGURA * 0.5
+	_criar_mundo()
 	_criar_interface()
 	_criar_nave()
 	_criar_barreiras()
 	_criar_controles_de_toque()
 	_criar_pausa_e_tutorial()
-	_criar_scanlines()
 	_atualizar_hud()
 	if get_tree().root.has_meta("pular_telas_de_fase"):
 		_comecar_onda(1)
@@ -129,63 +136,243 @@ func _ready() -> void:
 		_mostrar_carta_intro()
 
 
-func _atualizar_medidas() -> void:
-	var tela := get_viewport().get_visible_rect().size
-	_borda_esq = 48.0
-	_borda_dir = tela.x - 48.0
-	var reserva_toque := 150.0 if _eh_toque() else 36.0
-	_y_nave = tela.y - reserva_toque - 20.0
-	_y_topo = 96.0
-	if is_instance_valid(nave):
-		nave.position.y = _y_nave
-		nave.position.x = clampf(nave.position.x, _borda_esq + 40.0, _borda_dir - 40.0)
-
-
 func _eh_toque() -> bool:
 	return DisplayServer.is_touchscreen_available() or get_tree().root.has_meta("simular_toque")
 
 
-# ---- fundo: céu + campo de estrelas em 3 camadas (parallax) ----
+# ---- mundo 3D: céu, luz, estrelas, planetas, nebulosa, piso da pista ----
 
-func _criar_fundo() -> void:
-	var ceu := ColorRect.new()
-	ceu.name = "Ceu"
-	ceu.color = Color("0A0618")
-	ceu.set_anchors_preset(Control.PRESET_FULL_RECT)
-	ceu.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ceu.z_index = -20
-	# ColorRect precisa de um CanvasLayer ou de tamanho manual (é Control).
-	var camada := CanvasLayer.new()
-	camada.layer = -10
-	add_child(camada)
-	camada.add_child(ceu)
-	# degradê roxo no rodapé (horizonte)
-	var horizonte := ColorRect.new()
-	horizonte.color = Color("1C1040")
-	horizonte.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	horizonte.anchor_top = 0.72
-	horizonte.offset_top = 0
-	horizonte.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	camada.add_child(horizonte)
-	_estrelas = Node2D.new()
+func _criar_mundo() -> void:
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color("070414")
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.32, 0.36, 0.62)
+	env.ambient_light_energy = 0.55
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.06, 0.05, 0.14)
+	env.fog_density = 0.007
+	env.fog_sky_affect = 0.0
+	var ambiente := WorldEnvironment.new()
+	ambiente.name = "Ambiente"
+	ambiente.environment = env
+	add_child(ambiente)
+
+	var sol := DirectionalLight3D.new()
+	sol.name = "LuzPrincipal"
+	sol.light_color = Color(0.78, 0.86, 1.0)
+	sol.light_energy = 1.15
+	sol.shadow_enabled = false
+	sol.rotation_degrees = Vector3(-50.0, 28.0, 0.0)
+	add_child(sol)
+
+	var fill := DirectionalLight3D.new()
+	fill.name = "LuzPreenchimento"
+	fill.light_color = Color(0.55, 0.38, 0.85)
+	fill.light_energy = 0.28
+	fill.shadow_enabled = false
+	fill.rotation_degrees = Vector3(-18.0, -130.0, 0.0)
+	add_child(fill)
+
+	_rig_camera = Node3D.new()
+	_rig_camera.name = "RigCamera"
+	add_child(_rig_camera)
+	_camera = Camera3D.new()
+	_camera.name = "Camera"
+	_camera.fov = 50.0
+	_camera.near = 0.1
+	_camera.far = 250.0
+	_camera.current = true
+	# Atrás e um pouco acima da nave, com inclinação suave: a nave fica
+	# visível embaixo e a formação recua na profundidade.
+	_camera.position = Vector3(0.0, 4.85, 14.5)
+	_rig_camera.add_child(_camera)
+	_camera.look_at(Vector3(0.0, 0.55, -0.4))
+
+	_estrelas = Node3D.new()
 	_estrelas.name = "Estrelas"
-	_estrelas.z_index = -10
-	add_child(_estrelas)
 	_estrelas.set_script(load("res://scripts/nave/estrelas.gd"))
+	add_child(_estrelas)
+
+	_criar_piso()
+	_criar_planetas()
+	_criar_nebulosas()
 
 
-func _criar_scanlines() -> void:
-	var camada := CanvasLayer.new()
-	camada.name = "Scanlines"
-	camada.layer = 8
-	add_child(camada)
-	var rec := ColorRect.new()
-	rec.set_anchors_preset(Control.PRESET_FULL_RECT)
-	rec.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var mat := ShaderMaterial.new()
-	mat.shader = load("res://assets/shaders/scanlines_nave.gdshader")
-	rec.material = mat
-	camada.add_child(rec)
+func _criar_piso() -> void:
+	# Piso em grade, um pouco abaixo da ação, para a profundidade aparecer.
+	var piso := MeshInstance3D.new()
+	piso.name = "Piso"
+	var plano := PlaneMesh.new()
+	plano.size = Vector2(36.0, 32.0)
+	piso.mesh = plano
+	piso.position = Vector3(0.0, 0.0, 0.5)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_texture = _tex_grade()
+	mat.albedo_color = Color(1, 1, 1, 0.7)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	mat.uv1_scale = Vector3(18.0, 16.0, 1.0)
+	piso.material_override = mat
+	piso.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(piso)
+	# trilhos laterais (guias visuais da pista)
+	var trilha_mat := _mat(Color("2A1848"), Color("5C3A9A"), 0.25)
+	for sinal in [-1.0, 1.0]:
+		_caixa(Vector3(0.18, 0.12, 22.0), trilha_mat, Vector3(sinal * (LARGURA * 0.5 + 0.4), 0.08, 0.0), self)
+
+
+func _tex_grade() -> ImageTexture:
+	var n := 32
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0.06, 0.05, 0.14, 0.72))
+	var linha := Color(0.30, 0.85, 0.92, 0.55)
+	var borda := Color(0.18, 0.45, 0.55, 0.4)
+	for i in n:
+		img.set_pixel(i, 0, linha)
+		img.set_pixel(0, i, linha)
+		img.set_pixel(i, 1, borda)
+		img.set_pixel(1, i, borda)
+	return ImageTexture.create_from_image(img)
+
+
+func _criar_planetas() -> void:
+	var dados := [
+		{"pos": Vector3(-22.0, 10.0, -38.0), "raio": 6.5, "cor1": Color("C45A3A"), "cor2": Color("6A2030"), "anel": true, "spin": 0.04},
+		{"pos": Vector3(28.0, 7.0, -52.0), "raio": 4.2, "cor1": Color("4A7AC8"), "cor2": Color("1A3058"), "anel": false, "spin": -0.025},
+		{"pos": Vector3(8.0, 14.0, -70.0), "raio": 2.4, "cor1": Color("C8B878"), "cor2": Color("6A5040"), "anel": false, "spin": 0.06},
+	]
+	for d in dados:
+		var p := Node3D.new()
+		p.position = d["pos"]
+		var esfera := SphereMesh.new()
+		esfera.radius = d["raio"]
+		esfera.height = d["raio"] * 2.0
+		esfera.radial_segments = 16
+		esfera.rings = 10
+		var mi := MeshInstance3D.new()
+		mi.mesh = esfera
+		var mat := StandardMaterial3D.new()
+		mat.albedo_texture = _tex_planeta(d["cor1"], d["cor2"])
+		mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		mat.roughness = 0.7
+		mat.metallic = 0.05
+		mi.material_override = mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		p.add_child(mi)
+		if d["anel"]:
+			var anel := TorusMesh.new()
+			anel.inner_radius = d["raio"] * 1.15
+			anel.outer_radius = d["raio"] * 1.85
+			anel.rings = 24
+			anel.ring_segments = 8
+			var ma := MeshInstance3D.new()
+			ma.mesh = anel
+			ma.rotation_degrees = Vector3(72.0, 18.0, 0.0)
+			var mat_anel := _mat(Color("E8C878CC"), Color("E8C878"), 0.15)
+			mat_anel.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			ma.material_override = mat_anel
+			ma.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			p.add_child(ma)
+		add_child(p)
+		p.set_meta("spin", d["spin"])
+		_planetas.append(p)
+
+
+func _tex_planeta(cor1: Color, cor2: Color) -> ImageTexture:
+	var n := 64
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(cor1.r * 900 + cor1.g * 80 + cor2.b * 40)
+	for y in n:
+		for x in n:
+			var nx := (float(x) / n) * 2.0 - 1.0
+			var ny := (float(y) / n) * 2.0 - 1.0
+			var mancha := sin(nx * 6.3 + ny * 3.1) * 0.5 + 0.5
+			mancha += rng.randf() * 0.25
+			var t := clampf(mancha * 0.65 + (ny * 0.25 + 0.5) * 0.35, 0.0, 1.0)
+			var c := cor1.lerp(cor2, t)
+			# sombreamento simples (luz vinda da esquerda/cima)
+			var luz := clampf(0.55 + (-nx * 0.25 - ny * 0.2), 0.25, 1.15)
+			c = Color(c.r * luz, c.g * luz, c.b * luz, 1.0)
+			img.set_pixel(x, y, c)
+	return ImageTexture.create_from_image(img)
+
+
+func _criar_nebulosas() -> void:
+	var lugares := [
+		{"pos": Vector3(-30.0, 8.0, -48.0), "tam": Vector2(42.0, 22.0), "cor": Color(0.55, 0.2, 0.7, 0.35)},
+		{"pos": Vector3(24.0, 12.0, -60.0), "tam": Vector2(36.0, 18.0), "cor": Color(0.15, 0.35, 0.7, 0.3)},
+		{"pos": Vector3(0.0, 16.0, -80.0), "tam": Vector2(50.0, 24.0), "cor": Color(0.35, 0.12, 0.4, 0.22)},
+	]
+	for d in lugares:
+		var q := QuadMesh.new()
+		q.size = d["tam"]
+		var mi := MeshInstance3D.new()
+		mi.mesh = q
+		mi.position = d["pos"]
+		mi.rotation_degrees = Vector3(-8.0, 12.0, 0.0)
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		mat.albedo_texture = _tex_nebulosa(d["cor"])
+		mat.albedo_color = Color(1, 1, 1, 1)
+		mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mi.material_override = mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
+
+
+func _tex_nebulosa(cor: Color) -> ImageTexture:
+	var n := 96
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	var cx := (n - 1) * 0.5
+	var cy := (n - 1) * 0.5
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(cor.r * 200 + cor.g * 80 + cor.b * 40 + cor.a * 100)
+	for y in n:
+		for x in n:
+			var dx := (float(x) - cx) / cx
+			var dy := (float(y) - cy) / cy
+			var r := sqrt(dx * dx + dy * dy * 1.4)
+			var nuvem := 0.0
+			nuvem += maxf(0.0, 1.0 - r) * 0.7
+			nuvem += sin((x * 0.18) + (y * 0.11)) * 0.15
+			nuvem += rng.randf() * 0.12
+			nuvem = clampf(nuvem, 0.0, 1.0)
+			nuvem *= nuvem
+			var a: float = cor.a * nuvem
+			img.set_pixel(x, y, Color(cor.r, cor.g, cor.b, a))
+	return ImageTexture.create_from_image(img)
+
+
+func _mat(albedo: Color, emissao: Color = Color(0, 0, 0, 1), energia: float = 0.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = albedo
+	m.roughness = 0.55
+	m.metallic = 0.18
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	if energia > 0.0:
+		m.emission_enabled = true
+		m.emission = emissao
+		m.emission_energy_multiplier = energia
+	return m
+
+
+func _caixa(tam: Vector3, mat: Material, pos: Vector3, pai: Node, rot := Vector3.ZERO) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = tam
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.position = pos
+	mi.rotation_degrees = rot
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	pai.add_child(mi)
+	return mi
 
 
 # ---- HUD, pontos, carta de arrays ----
@@ -323,32 +510,105 @@ func _unhandled_input(evento: InputEvent) -> void:
 			_fechar_carta_intro()
 
 
-# ---- a nave da Lex ----
+# ---- a nave da Lex (modelo 3D com ela no cockpit) ----
 
 func _criar_nave() -> void:
-	nave = Area2D.new()
+	nave = Area3D.new()
 	nave.name = "Nave"
 	nave.collision_layer = 1
 	nave.collision_mask = 8          # tiros dos bugs (camada 4 = bit 8)
 	nave.monitoring = true
 	nave.monitorable = true
-	var spr := Sprite2D.new()
-	spr.name = "Sprite"
-	spr.texture = load(PASTA + "nave_lex.png")
-	spr.hframes = 2
-	spr.frame = 0
-	spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	spr.scale = Vector2(ESCALA_NAVE, ESCALA_NAVE)
-	nave.add_child(spr)
-	var col := CollisionShape2D.new()
-	var forma := RectangleShape2D.new()
-	var tw: float = spr.texture.get_width() / 2.0 * ESCALA_NAVE
-	var th: float = spr.texture.get_height() * ESCALA_NAVE
-	forma.size = Vector2(tw - 16, th - 20)
+	var visual := Node3D.new()
+	visual.name = "Visual"
+	visual.scale = Vector3(1.25, 1.25, 1.25)
+	nave.add_child(visual)
+
+	var metal := _mat(Color("5A3A8C"))
+	metal.metallic = 0.35
+	var metal_escuro := _mat(Color("2A1848"))
+	metal_escuro.metallic = 0.4
+	var dourado := _mat(Color("E8B84A"), Color("E8B84A"), 0.15)
+	var vidro := _mat(Color(0.45, 0.85, 1.0, 0.35), Color(0.4, 0.85, 1.0), 0.4)
+	vidro.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	vidro.metallic = 0.2
+	vidro.roughness = 0.15
+	var motor_mat := _mat(Color("FF7A30"), Color("FFC070"), 3.2)
+
+	# casco, asas, nariz e canhão (tudo com primitivas, leve na Web)
+	_caixa(Vector3(1.15, 0.28, 1.55), metal, Vector3(0, 0.22, 0.05), visual)
+	_caixa(Vector3(0.95, 0.08, 0.55), metal_escuro, Vector3(-0.95, 0.18, 0.25), visual, Vector3(0, 12, -8))
+	_caixa(Vector3(0.95, 0.08, 0.55), metal_escuro, Vector3(0.95, 0.18, 0.25), visual, Vector3(0, -12, 8))
+	_caixa(Vector3(0.18, 0.06, 0.7), dourado, Vector3(-1.15, 0.2, 0.05), visual)
+	_caixa(Vector3(0.18, 0.06, 0.7), dourado, Vector3(1.15, 0.2, 0.05), visual)
+	_caixa(Vector3(0.62, 0.22, 0.7), metal, Vector3(0, 0.22, -0.95), visual)
+	_caixa(Vector3(0.36, 0.16, 0.45), metal, Vector3(0, 0.20, -1.25), visual)
+	var canhao := MeshInstance3D.new()
+	var cil := CylinderMesh.new()
+	cil.top_radius = 0.07
+	cil.bottom_radius = 0.09
+	cil.height = 0.55
+	canhao.mesh = cil
+	canhao.material_override = dourado
+	canhao.position = Vector3(0, 0.22, -1.25)
+	canhao.rotation_degrees = Vector3(90, 0, 0)
+	canhao.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	visual.add_child(canhao)
+	# cockpit (capota de vidro) e a Lex, no mesmo estilo da arena (Sprite3D)
+	_caixa(Vector3(0.55, 0.16, 0.55), metal_escuro, Vector3(0, 0.42, 0.15), visual)
+	var capota := MeshInstance3D.new()
+	var cap_mesh := SphereMesh.new()
+	cap_mesh.radius = 0.32
+	cap_mesh.height = 0.38
+	cap_mesh.radial_segments = 12
+	cap_mesh.rings = 6
+	capota.mesh = cap_mesh
+	capota.material_override = vidro
+	capota.position = Vector3(0, 0.55, 0.12)
+	capota.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	visual.add_child(capota)
+	var lex := Sprite3D.new()
+	lex.name = "Lex"
+	lex.texture = load("res://assets/sprites/personagem/frente.png")
+	lex.pixel_size = 0.0044
+	lex.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lex.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	lex.shaded = false
+	lex.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	lex.position = Vector3(0, 0.52, 0.18)
+	lex.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	visual.add_child(lex)
+	# motores com emissão (pulso quando atira)
+	for sinal in [-1.0, 1.0]:
+		var motor := MeshInstance3D.new()
+		var bola := SphereMesh.new()
+		bola.radius = 0.12
+		bola.height = 0.24
+		bola.radial_segments = 8
+		bola.rings = 4
+		motor.mesh = bola
+		motor.material_override = motor_mat
+		motor.position = Vector3(sinal * 0.32, 0.2, 0.88)
+		motor.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		visual.add_child(motor)
+		_motores.append(motor)
+
+	var luz_motor := OmniLight3D.new()
+	luz_motor.name = "LuzMotor"
+	luz_motor.light_color = Color(1.0, 0.55, 0.25)
+	luz_motor.light_energy = 1.6
+	luz_motor.omni_range = 4.5
+	luz_motor.position = Vector3(0, 0.3, 1.0)
+	nave.add_child(luz_motor)
+
+	var col := CollisionShape3D.new()
+	var forma := BoxShape3D.new()
+	forma.size = Vector3(2.1, 0.7, 1.9)
 	col.shape = forma
+	col.position = Vector3(0, 0.3, 0)
 	nave.add_child(col)
-	nave.position = Vector2((_borda_esq + _borda_dir) * 0.5, _y_nave)
-	nave.z_index = 5
+
+	nave.position = Vector3(0.0, 0.35, Z_NAVE)
 	nave.area_entered.connect(_nave_atingida)
 	add_child(nave)
 
@@ -358,31 +618,33 @@ func _criar_barreiras() -> void:
 		if is_instance_valid(b):
 			b.queue_free()
 	_barreiras.clear()
-	var tela := get_viewport().get_visible_rect().size
-	var ys := _y_nave - 110.0
-	var xs := [0.20, 0.40, 0.60, 0.80]
+	var xs := [-0.6, -0.2, 0.2, 0.6]
 	for i in xs.size():
-		var b := _montar_barreira(Vector2(tela.x * xs[i], ys), i % 2 == 0)
+		var cx: float = xs[i] * LARGURA * 0.5
+		var b := _montar_barreira(Vector3(cx, 0.0, Z_BARREIRA), i % 2 == 0)
 		_barreiras.append(b)
 		add_child(b)
 
 
-func _montar_barreira(centro: Vector2, abre: bool) -> Node2D:
-	# Grade 10 x 6 de tijolinhos 8x8 * 2, no formato de { ou }.
-	var raiz := Node2D.new()
+func _montar_barreira(centro: Vector3, abre: bool) -> Node3D:
+	# Grade 10 x 6 de cubos, no formato de { ou }.
+	var raiz := Node3D.new()
 	raiz.name = "Barreira"
-	raiz.z_index = 3
 	raiz.position = centro
-	var cel := 8 * 2
+	var cel := 0.26
 	var cols := 10
 	var lins := 6
 	var ox := -cols * cel * 0.5
-	var oy := -lins * cel * 0.5
+	var oy := 0.08
 	var tex: Texture2D = load(PASTA + "bloco_barreira.png")
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = tex
+	mat.albedo_color = Color("C8A0E8")
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	mat.roughness = 0.55
+	mat.metallic = 0.08
 	for ly in lins:
 		for lx in cols:
-			# recorte no formato de chave: boca no meio de baixo,
-			# canto de fora arredondado (do lado da abertura)
 			var lado_aberto := (lx < 3) if abre else (lx > 6)
 			var canto_externo := (lx == 0 or lx == cols - 1) and ly == 0
 			var boca := ly >= 4 and lx >= 3 and lx <= 6
@@ -390,20 +652,22 @@ func _montar_barreira(centro: Vector2, abre: bool) -> Node2D:
 				continue
 			if ly == 0 and lado_aberto and (lx == 1 or lx == cols - 2):
 				continue
-			var celula := Area2D.new()
+			var celula := Area3D.new()
 			celula.collision_layer = 16      # camada 5
 			celula.collision_mask = 0
 			celula.monitoring = false
 			celula.monitorable = true
-			celula.position = Vector2(ox + lx * cel + cel * 0.5, oy + ly * cel + cel * 0.5)
-			var s := Sprite2D.new()
-			s.texture = tex
-			s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-			s.scale = Vector2(2, 2)
-			celula.add_child(s)
-			var c := CollisionShape2D.new()
-			var f := RectangleShape2D.new()
-			f.size = Vector2(cel - 1, cel - 1)
+			celula.position = Vector3(ox + lx * cel + cel * 0.5, oy + ly * cel + cel * 0.5, 0.0)
+			var mi := MeshInstance3D.new()
+			var cubo := BoxMesh.new()
+			cubo.size = Vector3(cel - 0.03, cel - 0.03, cel * 0.9)
+			mi.mesh = cubo
+			mi.material_override = mat
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			celula.add_child(mi)
+			var c := CollisionShape3D.new()
+			var f := BoxShape3D.new()
+			f.size = Vector3(cel - 0.02, cel - 0.02, cel * 0.9)
 			c.shape = f
 			celula.add_child(c)
 			celula.set_meta("barreira", true)
@@ -461,57 +725,67 @@ func _comecar_onda(numero: int) -> void:
 			inv.queue_free()
 	_invasores.clear()
 	_criar_barreiras()
-	var tela := get_viewport().get_visible_rect().size
-	var tipo_tex := [
-		load(PASTA + "invasor_a.png"),
-		load(PASTA + "invasor_a.png"),
-		load(PASTA + "invasor_b.png"),
-		load(PASTA + "invasor_b.png"),
-		load(PASTA + "invasor_c.png"),
-	]
-	var esp_x := 72.0
-	# O espaço vertical cabe entre o topo e as barreiras, em telas baixas também.
-	var origem_y := _y_topo + 16.0
-	var chao_grade := _y_nave - 130.0
-	var livre: float = maxf(chao_grade - origem_y, 200.0)
-	var esp_y: float = clampf(livre / (LINHAS - 0.15), 56.0, 86.0)
-	var largura := (COLUNAS - 1) * esp_x
-	var origem_x := (tela.x - largura) * 0.5
+	var origem_z := Z_INV_FRENTE
+	var largura := (COLUNAS - 1) * ESP_X
+	var origem_x := -largura * 0.5
+	var tex_bug: Texture2D = load("res://assets/sprites/inimigos/bug.png")
 	for linha in LINHAS:
-		var tex: Texture2D = tipo_tex[linha]
-		var qw := tex.get_width() / 2.0
-		var qh := float(tex.get_height())
 		for col in COLUNAS:
-			var a := Area2D.new()
+			var a := Area3D.new()
 			a.name = "Invasor_%d_%d" % [linha, col]
 			a.collision_layer = 4        # camada 3
 			a.collision_mask = 0
 			a.monitoring = false
 			a.monitorable = true
-			var spr := Sprite2D.new()
+			# corpinho 3D (volume) + sprite da joaninha, igual à da arena
+			var corpo := MeshInstance3D.new()
+			var bola := SphereMesh.new()
+			bola.radius = 0.32
+			bola.height = 0.5
+			bola.radial_segments = 10
+			bola.rings = 6
+			corpo.mesh = bola
+			var mat_corpo := _mat(Color("6A1830"))
+			mat_corpo.metallic = 0.05
+			corpo.material_override = mat_corpo
+			corpo.position = Vector3(0, 0.38, 0)
+			corpo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			a.add_child(corpo)
+			var spr := Sprite3D.new()
 			spr.name = "Sprite"
-			spr.texture = tex
-			spr.hframes = 2
-			spr.frame = (linha + col) % 2
-			spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-			spr.scale = Vector2(ESCALA, ESCALA)
+			spr.texture = tex_bug
+			spr.hframes = 4
+			spr.frame = (linha + col) % 4
+			spr.pixel_size = 0.022
+			spr.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+			spr.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+			spr.shaded = false
+			spr.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+			spr.position = Vector3(0, 0.55, 0)
+			spr.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			a.add_child(spr)
-			var colis := CollisionShape2D.new()
-			var forma := RectangleShape2D.new()
-			forma.size = Vector2(qw * ESCALA - 4, qh * ESCALA - 4)
+			var colis := CollisionShape3D.new()
+			var forma := SphereShape3D.new()
+			forma.radius = 0.48
 			colis.shape = forma
+			colis.position = Vector3(0, 0.45, 0)
 			a.add_child(colis)
-			var rotulo := Label.new()
+			var rotulo := Label3D.new()
 			rotulo.text = "[%d][%d]" % [linha, col]
-			rotulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			rotulo.add_theme_font_size_override("font_size", 16)
-			rotulo.add_theme_color_override("font_color", Color("FFC83C"))
-			rotulo.position = Vector2(-30, qh * ESCALA * 0.5 - 4)
-			rotulo.size = Vector2(60, 18)
-			rotulo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			rotulo.font = load(FONTE)
+			rotulo.font_size = 28
+			rotulo.outline_size = 8
+			rotulo.pixel_size = 0.012
+			rotulo.modulate = Color("FFC83C")
+			rotulo.outline_modulate = Color(0.12, 0.06, 0.0)
+			rotulo.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			rotulo.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+			rotulo.position = Vector3(0, 0.08, 0.15)
+			rotulo.no_depth_test = true
 			a.add_child(rotulo)
-			a.position = Vector2(origem_x + col * esp_x, origem_y + linha * esp_y)
-			a.z_index = 2
+			# linha 0 é a mais longe (z menor); linha 4 é a da frente
+			var z_linha: float = origem_z - float(LINHAS - 1 - linha) * ESP_Z
+			a.position = Vector3(origem_x + col * ESP_X, 0.0, z_linha)
 			a.set_meta("linha", linha)
 			a.set_meta("coluna", col)
 			a.set_meta("pontos", PONTOS_LINHA[linha])
@@ -539,14 +813,33 @@ func _intervalo_tiro_bug() -> float:
 # ======== JOGO RODANDO ========
 
 func _process(delta: float) -> void:
-	if _relogio_recuo > 0.0:
-		_relogio_recuo -= delta
-		if _relogio_recuo <= 0.0 and is_instance_valid(nave):
-			nave.get_node("Sprite").frame = 0
-	if _invulneravel > 0.0 and is_instance_valid(nave):
-		nave.modulate.a = 0.4 if fmod(_invulneravel * 10.0, 2.0) < 1.0 else 1.0
-	elif is_instance_valid(nave):
-		nave.modulate.a = 1.0
+	# planetas giram devagar (vida no fundo)
+	for p in _planetas:
+		if is_instance_valid(p):
+			p.rotate_y(float(p.get_meta("spin")) * delta)
+	if is_instance_valid(nave):
+		var visual: Node3D = nave.get_node_or_null("Visual")
+		if visual:
+			if _relogio_recuo > 0.0:
+				_relogio_recuo -= delta
+				visual.position.z = 0.14
+			else:
+				visual.position.z = move_toward(visual.position.z, 0.0, delta * 1.2)
+			if _invulneravel > 0.0:
+				visual.visible = fmod(_invulneravel * 10.0, 2.0) < 1.0
+			else:
+				visual.visible = true
+		# pulso dos motores
+		var pulso := 1.0 + 0.15 * sin(Time.get_ticks_msec() * 0.012)
+		if _relogio_recuo > 0.0:
+			pulso = 1.45
+		for m in _motores:
+			if is_instance_valid(m):
+				m.scale = Vector3.ONE * pulso
+		# a câmera acompanha um pouco o X da nave, só para a profundidade aparecer
+		if is_instance_valid(_rig_camera):
+			var alvo := nave.position.x * 0.18
+			_rig_camera.position.x = lerpf(_rig_camera.position.x, alvo, 1.0 - exp(-3.0 * delta))
 
 
 func _physics_process(delta: float) -> void:
@@ -603,34 +896,33 @@ func _mover_nave(delta: float) -> void:
 		dir -= 1.0
 	if Input.is_action_pressed("mover_direita"):
 		dir += 1.0
-	if _arrasto_x >= 0.0:
+	if _arrasto_x > -1000.0:
 		var alvo := _arrasto_x
 		var dx := alvo - nave.position.x
-		if absf(dx) > 4.0:
+		if absf(dx) > 0.12:
 			dir = signf(dx)
 		else:
 			nave.position.x = alvo
 			dir = 0.0
 	nave.position.x += dir * VELOCIDADE_NAVE * delta
-	nave.position.x = clampf(nave.position.x, _borda_esq + 50.0, _borda_dir - 50.0)
-	nave.position.y = _y_nave
+	nave.position.x = clampf(nave.position.x, _borda_esq + 1.1, _borda_dir - 1.1)
+	nave.position.y = 0.35
+	nave.position.z = Z_NAVE
 
 
 func _atirar() -> void:
 	if _em_intro or _terminou or _morreu:
 		return
 	if is_instance_valid(_tiro_jogador):
-		return   # um tiro por vez, estilo Atari
+		return   # um tiro por vez, estilo Space Invaders
 	if not is_instance_valid(nave):
 		return
-	_tiro_jogador = _criar_tiro(true, nave.position + Vector2(0, -44))
+	_tiro_jogador = _criar_tiro(true, nave.position + Vector3(0, 0.28, -1.15))
 	_relogio_recuo = 0.12
-	nave.get_node("Sprite").frame = 1
 
 
-func _criar_tiro(da_jogadora: bool, onde: Vector2) -> Area2D:
-	var a := Area2D.new()
-	a.z_index = 4
+func _criar_tiro(da_jogadora: bool, onde: Vector3) -> Area3D:
+	var a := Area3D.new()
 	if da_jogadora:
 		a.name = "TiroNave"
 		a.collision_layer = 2
@@ -641,37 +933,50 @@ func _criar_tiro(da_jogadora: bool, onde: Vector2) -> Area2D:
 		a.collision_mask = 1 + 16 + 2   # nave, barreiras, tiro da Lex
 	a.monitoring = true
 	a.monitorable = true
-	var spr := Sprite2D.new()
-	spr.texture = load(PASTA + ("tiro_nave.png" if da_jogadora else "tiro_bug.png"))
-	spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	spr.scale = Vector2(ESCALA, ESCALA)
-	a.add_child(spr)
-	var col := CollisionShape2D.new()
-	var forma := RectangleShape2D.new()
-	forma.size = Vector2(6, 20) if da_jogadora else Vector2(8, 18)
+	var mesh := CapsuleMesh.new()
+	if da_jogadora:
+		mesh.radius = 0.10
+		mesh.height = 0.70
+	else:
+		mesh.radius = 0.08
+		mesh.height = 0.45
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.rotation_degrees = Vector3(90, 0, 0)
+	var cor := Color("7AF0E0") if da_jogadora else Color("FF6A9A")
+	var mat := _mat(cor, cor, 4.0)
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	a.add_child(mi)
+	var col := CollisionShape3D.new()
+	var forma := CapsuleShape3D.new()
+	forma.radius = mesh.radius
+	forma.height = mesh.height
 	col.shape = forma
+	col.rotation_degrees = Vector3(90, 0, 0)
 	a.add_child(col)
 	a.position = onde
 	a.set_meta("da_jogadora", da_jogadora)
-	a.area_entered.connect(func(alvo: Area2D) -> void: _tiro_acertou(alvo, a))
+	a.area_entered.connect(func(alvo: Area3D) -> void: _tiro_acertou(alvo, a))
 	add_child(a)
 	return a
 
 
 func _mover_tiros(delta: float) -> void:
 	if is_instance_valid(_tiro_jogador):
-		_tiro_jogador.position.y -= VELOCIDADE_TIRO * delta
-		if _tiro_jogador.position.y < -20.0:
+		_tiro_jogador.position.z -= VELOCIDADE_TIRO * delta
+		if _tiro_jogador.position.z < -14.0:
 			_tiro_jogador.queue_free()
 			_tiro_jogador = null
 		else:
 			_verificar_tiro(_tiro_jogador)
-	var vivos: Array[Area2D] = []
+	var vivos: Array[Area3D] = []
 	for t in _tiros_bugs:
 		if not is_instance_valid(t):
 			continue
-		t.position.y += VELOCIDADE_TIRO_BUG * delta
-		if t.position.y > get_viewport().get_visible_rect().size.y + 20.0:
+		t.position.z += VELOCIDADE_TIRO_BUG * delta
+		if t.position.z > Z_NAVE + 3.0:
 			t.queue_free()
 		else:
 			_verificar_tiro(t)
@@ -681,8 +986,8 @@ func _mover_tiros(delta: float) -> void:
 
 
 # Além do sinal area_entered, conferimos as áreas por baixo: em alguns
-# casos (mover o Area2D na mão, --headless) o sinal pode falhar.
-func _verificar_tiro(tiro: Area2D) -> void:
+# casos (mover o Area3D na mão, --headless) o sinal pode falhar.
+func _verificar_tiro(tiro: Area3D) -> void:
 	if not is_instance_valid(tiro):
 		return
 	for area in tiro.get_overlapping_areas():
@@ -691,11 +996,11 @@ func _verificar_tiro(tiro: Area2D) -> void:
 			return
 
 
-func _tiro_acertou(alvo: Area2D, tiro: Area2D) -> void:
+func _tiro_acertou(alvo: Area3D, tiro: Area3D) -> void:
 	if not is_instance_valid(tiro) or not is_instance_valid(alvo):
 		return
 	var da_jogadora: bool = bool(tiro.get_meta("da_jogadora", false))
-	# barreira: o tijolinho some
+	# barreira: o cubo some
 	if alvo.has_meta("barreira"):
 		alvo.queue_free()
 		_sumir_tiro(tiro)
@@ -716,7 +1021,7 @@ func _tiro_acertou(alvo: Area2D, tiro: Area2D) -> void:
 	# tiro do bug na nave: quem cuida é o sinal area_entered da própria nave
 
 
-func _sumir_tiro(tiro: Area2D) -> void:
+func _sumir_tiro(tiro: Area3D) -> void:
 	if not is_instance_valid(tiro):
 		return
 	if tiro == _tiro_jogador:
@@ -730,29 +1035,29 @@ func _andar_formacao() -> void:
 		return
 	var min_x := 1e9
 	var max_x := -1e9
-	var max_y := -1e9
+	var max_z := -1e9
 	for inv in _invasores:
 		if not is_instance_valid(inv):
 			continue
 		min_x = minf(min_x, inv.position.x)
 		max_x = maxf(max_x, inv.position.x)
-		max_y = maxf(max_y, inv.position.y)
-		# anima as "patinhas"
-		var spr: Sprite2D = inv.get_node("Sprite")
-		spr.frame = 1 - spr.frame
-	var vai_descer := false
-	if _formacao_dir > 0.0 and max_x + PASSO_X > _borda_dir - 20.0:
-		vai_descer = true
-	elif _formacao_dir < 0.0 and min_x - PASSO_X < _borda_esq + 20.0:
-		vai_descer = true
-	if vai_descer:
+		max_z = maxf(max_z, inv.position.z)
+		# anima as "patinhas" (mesmos 4 quadros do bug da arena)
+		var spr: Sprite3D = inv.get_node("Sprite")
+		spr.frame = (spr.frame + 1) % 4
+	var vai_avancar := false
+	if _formacao_dir > 0.0 and max_x + PASSO_X > _borda_dir - 0.6:
+		vai_avancar = true
+	elif _formacao_dir < 0.0 and min_x - PASSO_X < _borda_esq + 0.6:
+		vai_avancar = true
+	if vai_avancar:
 		_formacao_dir *= -1.0
 		for inv in _invasores:
 			if is_instance_valid(inv):
-				inv.position.y += PASSO_Y
+				inv.position.z += PASSO_Z
 		# chegaram na altura da nave? derrota
-		max_y += PASSO_Y
-		if max_y >= _y_nave - 50.0:
+		max_z += PASSO_Z
+		if max_z >= Z_NAVE - 1.3:
 			_derrota("Os bugs chegaram na nave!")
 		return
 	for inv in _invasores:
@@ -760,9 +1065,9 @@ func _andar_formacao() -> void:
 			inv.position.x += PASSO_X * _formacao_dir
 
 
-func _frente_da_coluna(col: int) -> Area2D:
-	# O de maior linha (mais embaixo) daquela coluna: é quem atira.
-	var melhor: Area2D = null
+func _frente_da_coluna(col: int) -> Area3D:
+	# O de maior linha (mais perto da nave) daquela coluna: é quem atira.
+	var melhor: Area3D = null
 	var melhor_linha := -1
 	for inv in _invasores:
 		if not is_instance_valid(inv):
@@ -785,39 +1090,59 @@ func _bug_atira() -> void:
 	var inv := _frente_da_coluna(colunas[_sorteio.randi_range(0, colunas.size() - 1)])
 	if inv == null:
 		return
-	var t := _criar_tiro(false, inv.position + Vector2(0, 24))
+	var t := _criar_tiro(false, inv.position + Vector3(0, 0.4, 0.45))
 	_tiros_bugs.append(t)
 
 
 func _aparecer_ufo() -> void:
-	var tela := get_viewport().get_visible_rect().size
 	var da_esquerda := _sorteio.randf() < 0.5
-	_ufo = Area2D.new()
+	_ufo = Area3D.new()
 	_ufo.name = "UfoBonus"
 	_ufo.collision_layer = 4
 	_ufo.collision_mask = 0
 	_ufo.monitoring = false
 	_ufo.monitorable = true
-	var spr := Sprite2D.new()
-	spr.texture = load(PASTA + "ufo_bonus.png")
-	spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	spr.scale = Vector2(ESCALA, ESCALA)
-	_ufo.add_child(spr)
-	var col := CollisionShape2D.new()
-	var forma := RectangleShape2D.new()
-	forma.size = Vector2(28 * ESCALA - 4, 14 * ESCALA - 4)
+	# disco 3D (achatado) com emissão
+	var disco := MeshInstance3D.new()
+	var esfera := SphereMesh.new()
+	esfera.radius = 0.7
+	esfera.height = 0.35
+	esfera.radial_segments = 16
+	esfera.rings = 8
+	disco.mesh = esfera
+	disco.material_override = _mat(Color("C060A0"), Color("FF80D0"), 1.1)
+	disco.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_ufo.add_child(disco)
+	var cúpula := MeshInstance3D.new()
+	var cup := SphereMesh.new()
+	cup.radius = 0.32
+	cup.height = 0.36
+	cúpula.mesh = cup
+	cúpula.position = Vector3(0, 0.16, 0)
+	cúpula.material_override = _mat(Color(0.55, 0.9, 1.0, 0.55), Color(0.6, 0.95, 1.0), 0.8)
+	cúpula.material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	cúpula.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_ufo.add_child(cúpula)
+	var col := CollisionShape3D.new()
+	var forma := SphereShape3D.new()
+	forma.radius = 0.7
 	col.shape = forma
 	_ufo.add_child(col)
-	var rotulo := Label.new()
+	var rotulo := Label3D.new()
 	rotulo.text = "BÔNUS"
-	rotulo.add_theme_font_size_override("font_size", 16)
-	rotulo.add_theme_color_override("font_color", Color("FFA0D0"))
-	rotulo.position = Vector2(-28, -14 * ESCALA * 0.5 - 16)
-	rotulo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rotulo.font = load(FONTE)
+	rotulo.font_size = 32
+	rotulo.outline_size = 8
+	rotulo.pixel_size = 0.014
+	rotulo.modulate = Color("FFA0D0")
+	rotulo.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	rotulo.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	rotulo.position = Vector3(0, 0.7, 0)
+	rotulo.no_depth_test = true
 	_ufo.add_child(rotulo)
-	_ufo.position = Vector2(-40.0 if da_esquerda else tela.x + 40.0, _y_topo - 8.0)
+	var z_ufo := Z_INV_FRENTE - float(LINHAS) * ESP_Z - 0.8
+	_ufo.position = Vector3(-12.0 if da_esquerda else 12.0, 2.2, z_ufo)
 	_ufo.set_meta("dir", 1.0 if da_esquerda else -1.0)
-	_ufo.z_index = 2
 	add_child(_ufo)
 	_ufo_timer = 999.0   # só reagenda quando ele sair / morrer
 
@@ -827,14 +1152,14 @@ func _mover_ufo(delta: float) -> void:
 		return
 	var dir: float = float(_ufo.get_meta("dir"))
 	_ufo.position.x += dir * VELOCIDADE_UFO * delta
-	var tela := get_viewport().get_visible_rect().size
-	if _ufo.position.x < -60.0 or _ufo.position.x > tela.x + 60.0:
+	_ufo.rotate_y(delta * 1.6)
+	if _ufo.position.x < -13.0 or _ufo.position.x > 13.0:
 		_ufo.queue_free()
 		_ufo = null
 		_ufo_timer = 10.0 + _sorteio.randf() * 8.0
 
 
-func _matar_invasor(inv: Area2D) -> void:
+func _matar_invasor(inv: Area3D) -> void:
 	if not is_instance_valid(inv):
 		return
 	var linha: int = int(inv.get_meta("linha"))
@@ -846,7 +1171,7 @@ func _matar_invasor(inv: Area2D) -> void:
 	pontos += pts
 	var subiu := Progresso.ganhar_xp(XP_INVASOR)
 	_texto_flutuante("bugs[%d][%d] = null" % [linha, coluna], onde, Color("7AF0E0"))
-	_texto_flutuante("+%d" % pts, onde + Vector2(0, -18), Color("FFC83C"))
+	_texto_flutuante("+%d" % pts, onde + Vector3(0, 0.35, 0), Color("FFC83C"))
 	if subiu > 0:
 		_mostrar_aviso("Subiu para o nível %d!" % Progresso.nivel, 1.4)
 	_atualizar_hud()
@@ -890,7 +1215,7 @@ func _vitoria() -> void:
 	_espera_saida = 2.2
 
 
-func _nave_atingida(area: Area2D) -> void:
+func _nave_atingida(area: Area3D) -> void:
 	if _terminou or _morreu or _em_intro:
 		return
 	if _invulneravel > 0.0:
@@ -957,21 +1282,27 @@ func _mostrar_aviso(texto: String, segundos: float) -> void:
 	t.tween_property(_aviso, "modulate:a", 0.0, 0.4)
 
 
-func _texto_flutuante(texto: String, onde: Vector2, cor: Color) -> void:
-	var r := Label.new()
+func _texto_flutuante(texto: String, onde: Vector3, cor: Color) -> void:
+	var r := Label3D.new()
 	r.text = texto
-	r.add_theme_font_size_override("font_size", 16)
-	r.add_theme_color_override("font_color", cor)
-	r.position = onde - Vector2(60, 10)
-	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_camada_textos.add_child(r)
+	r.font = load(FONTE)
+	r.font_size = 28
+	r.outline_size = 8
+	r.pixel_size = 0.014
+	r.modulate = cor
+	r.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	r.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	r.no_depth_test = true
+	r.position = onde + Vector3(0, 0.6, 0)
+	add_child(r)
 	var tw := r.create_tween().set_parallel()
-	tw.tween_property(r, "position:y", r.position.y - 36.0, 0.7)
+	tw.tween_property(r, "position:y", r.position.y + 0.9, 0.7)
 	tw.tween_property(r, "modulate:a", 0.0, 0.7).set_delay(0.3)
 	tw.chain().tween_callback(r.queue_free)
 
 
 # Arrastar o dedo (ou o mouse, no teste de toque) move a nave no eixo X.
+# O toque na tela vira um ponto no plano da pista (y = 0,35 m).
 # Ignora a área dos botões (setas à esquerda, Atirar à direita).
 func _input(evento: InputEvent) -> void:
 	if _em_intro or _terminou or _morreu:
@@ -980,7 +1311,7 @@ func _input(evento: InputEvent) -> void:
 			or (evento is InputEventMouseButton and _eh_toque()) \
 			or (evento is InputEventMouseMotion and _eh_toque() and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))):
 		if evento is InputEventScreenTouch and not evento.pressed:
-			_arrasto_x = -1.0
+			_arrasto_x = -10000.0
 		return
 	var pos := Vector2.ZERO
 	var pressionando := true
@@ -999,9 +1330,20 @@ func _input(evento: InputEvent) -> void:
 	if pos.y > tela.y - 190.0 and (pos.x < 330.0 or pos.x > tela.x - 200.0):
 		return
 	if not pressionando:
-		_arrasto_x = -1.0
+		_arrasto_x = -10000.0
 		return
-	_arrasto_x = clampf(pos.x, _borda_esq + 50.0, _borda_dir - 50.0)
+	_arrasto_x = clampf(_x_da_tela(pos), _borda_esq + 1.1, _borda_dir - 1.1)
+
+
+func _x_da_tela(pos: Vector2) -> float:
+	if not is_instance_valid(_camera):
+		return 0.0
+	var origem := _camera.project_ray_origin(pos)
+	var dir := _camera.project_ray_normal(pos)
+	if absf(dir.y) < 0.0001:
+		return nave.position.x if is_instance_valid(nave) else 0.0
+	var t: float = (0.35 - origem.y) / dir.y
+	return (origem + dir * t).x
 
 
 # ---------- ganchos para o teste automático ----------
@@ -1012,17 +1354,17 @@ func forcar_tiro() -> void:
 
 func forcar_limpar_onda() -> void:
 	# Tira todos os invasores de uma vez (o teste da troca de onda).
-	var copia: Array[Area2D] = _invasores.duplicate()
+	var copia: Array[Area3D] = _invasores.duplicate()
 	for inv in copia:
 		if is_instance_valid(inv):
 			_matar_invasor(inv)
 
 
 func acertar_nave_de_teste() -> void:
-	# Inventa um tiro inimigo em cima dela, para o teste de perda de vida.
+	# Inventa um tiro inimigo bem na frente dela, para o teste de perda de vida.
 	if not is_instance_valid(nave):
 		return
-	var t := _criar_tiro(false, nave.position)
+	var t := _criar_tiro(false, nave.position + Vector3(0, 0.2, -0.4))
 	_tiros_bugs.append(t)
 
 

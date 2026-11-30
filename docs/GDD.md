@@ -17,6 +17,7 @@ Survivor-like **3D em terceira pessoa**, com a câmera atrás da protagonista (a
 | 29/11/2026 | **Fases mistas: arenas 3D + fases de plataforma 2D** (a primeira é a "Trilha até o Lago", entre a Vila e o Lago) e cenário da arena bem mais cheio | Pedido da Larissa: ela achou o cenário vazio, quis um clima de plataforma clássico (cheio, em camadas, colorido) com **arte 100% própria**, gostou das duas opções (A: plataforma de lado, B: arena com a câmera atrás) e pediu para manter as duas |
 | 29/11/2026 | **Personagem em pixel art billboard, estilo Doom (2.5D)** | Pedido da Larissa: o boneco de formas 3D ficou feio; ela aprovou a arte pixel art (frente, lado, costas) e quis usar exatamente essa arte. Mundo 3D continua, a personagem é um sprite 2D que troca de vista conforme o ângulo da câmera |
 | 29/11/2026 | **Tipografia mais legível:** Press Start 2P nos títulos e Pixel Operator nos textos corridos | Pedido da Larissa: a Pixelify Sans ficou estranha e difícil de ler. As fontes novas são pixel de verdade, em tamanho de grade, sem suavização, com contorno escuro e sombra por cima do cenário |
+| 30/11/2026 | **Nave dos Arrays em 3D padrão** (a geometria continua *Space Invaders*, a estética deixa de ser Atari 2D) | Pedido da Larissa depois de ver a fase 2D: a estrutura pode ser a do fliperama, mas o visual tem que ser o 3D da Vila e da Trilha |
 
 ## Pilares
 
@@ -81,7 +82,7 @@ O ataque é **automático**: o projétil sai sozinho em direção ao inimigo mai
 | 1.5 | **Trilha até o Lago** (plataforma 2D) | Sequência: um passo depois do outro | montada com a própria arte da fase | 60 s ou nível 4 |
 | 2 | Lago das Operações | + − × ÷ (baús 4+2, 6−1, 3×2) | barco e baús no pôr do sol | logo depois da Trilha |
 | 3 | Laços de Repetição | FOR (guerreiro) vs WHILE (mago) | cartão FOR vs WHILE | 120 s ou nível 7 |
-| 4 | **Nave dos Arrays** (Space Invaders 2D) | Arrays e matrizes | gerada (`gerar_nave.py`) | 180 s ou nível 10 (depois dos Laços) |
+| 4 | **Nave dos Arrays** (Space Invaders 3D) | Arrays e matrizes | gerada (`gerar_nave.py`) + cena 3D | 180 s ou nível 10 (depois dos Laços) |
 | Final | Castelo do Objetivo Final | Algoritmo | barco indo ao castelo à noite | logo depois das 3 ondas da Nave |
 
 Os dados ficam em `scripts/mundo/dados_fases.gd`. A arte de cada tela cobre a tela inteira (modo "cover"); o campo `foco` escolhe que parte da arte fica no centro e `filtro` escolhe entre `"suave"` e `"pixel"`. Hoje a fase muda a tela de abertura e o nome na HUD; a arena e os inimigos ainda são os mesmos.
@@ -92,7 +93,7 @@ Entre as arenas entram fases curtas de plataforma, vistas de lado (`"tipo": "pla
 
 ### Nave dos Arrays (desde 30/11/2026)
 
-Entre os Laços e o Castelo entra um minigame 2D no estilo *Space Invaders* (`"tipo": "nave"`). O fluxo é o mesmo da Trilha: `Progresso` guarda vida/XP/tempo, a cena `cenas/nave/nave_dos_arrays.tscn` roda, e ao limpar 3 ondas o jogo volta para a arena já no Castelo. O conceito é **array/matriz**: a grade de invasores é `bugs[linha][coluna]`.
+Entre os Laços e o Castelo entra um minigame no estilo *Space Invaders* (`"tipo": "nave"`), em **3D** no mesmo visual da Vila e da Trilha (câmera em perspectiva atrás/acima da nave, modelo da nave com a Lex no cockpit, bugs como os da arena, barreiras de cubos, tiros brilhantes e céu com estrelas/planetas). A geometria do jogo (formação, tiros, barreiras, 3 ondas) é a do fliperama. O fluxo é o mesmo da Trilha: `Progresso` guarda vida/XP/tempo, a cena `cenas/nave/nave_dos_arrays.tscn` roda, e ao limpar 3 ondas o jogo volta para a arena já no Castelo. O conceito é **array/matriz**: a grade de invasores é `bugs[linha][coluna]`.
 
 
 | Elemento | Como funciona |

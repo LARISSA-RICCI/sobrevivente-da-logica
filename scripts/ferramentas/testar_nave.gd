@@ -54,7 +54,7 @@ func _rodar() -> void:
 			return
 	_fase = current_scene
 	print("TESTE: Nave dos Arrays aberta (onda %d, invasores %d)" % [_fase.onda_atual, _fase.quantidade_invasores()])
-	_checar(_fase is Node2D and _fase.nave is Area2D, "a fase é Node2D e a nave é Area2D")
+	_checar(_fase is Node3D and _fase.nave is Area3D, "a fase é Node3D e a nave é Area3D")
 	_checar(_fase.onda_atual == 1 and _fase.quantidade_invasores() == 40, "onda 1 começa com uma matriz 5x8 (40 bugs)")
 	# a carta de arrays não aparece (pulamos as telas no teste)
 	_checar(_fase._em_intro == false, "a carta de introdução foi pulada no teste")
@@ -69,12 +69,12 @@ func _rodar() -> void:
 	Input.action_release("mover_direita")
 	var x1: float = _fase.nave.position.x
 	print("  nave andou de x = %.1f para %.1f" % [x0, x1])
-	_checar(x1 > x0 + 20.0, "a nave anda para a direita com mover_direita")
+	_checar(x1 > x0 + 2.0, "a nave anda para a direita com mover_direita")
 	Input.action_press("mover_esquerda")
 	await _esperar(0.4)
 	Input.action_release("mover_esquerda")
 	var x2: float = _fase.nave.position.x
-	_checar(x2 < x1 - 20.0, "a nave anda para a esquerda com mover_esquerda")
+	_checar(x2 < x1 - 2.0, "a nave anda para a esquerda com mover_esquerda")
 
 	# ---- 2) um tiro mata um invasor ----
 	# Congela a formação e tira as barreiras (senão o tiro encosta num
@@ -82,7 +82,7 @@ func _rodar() -> void:
 	_fase.pausar_formacao(true)
 	_fase.remover_barreiras()
 	await _esperar(0.1)
-	var alvo: Area2D = _achar_invasor(4, 3)
+	var alvo: Area3D = _achar_invasor(4, 3)
 	_checar(alvo != null, "achou o invasor bugs[4][3]")
 	if alvo != null:
 		_fase.nave.position.x = alvo.position.x
@@ -91,15 +91,15 @@ func _rodar() -> void:
 		var vida_antes := Progresso.vida
 		_fase.forcar_tiro()
 		_checar(_fase._tiro_jogador != null, "Espaço/forcar_tiro cria um tiro da nave")
-		var y_tiro: float = _fase._tiro_jogador.position.y if _fase._tiro_jogador else 0.0
-		var dist: float = maxf(y_tiro - alvo.position.y, 80.0)
-		var espera: float = dist / 420.0 + 0.45
-		print("  viewport %s, nave y=%.1f, alvo y=%.1f, tiro y=%.1f, espera %.2f s" % [
-			str(_fase.get_viewport().get_visible_rect().size), _fase.nave.position.y, alvo.position.y, y_tiro, espera])
+		var z_tiro: float = _fase._tiro_jogador.position.z if _fase._tiro_jogador else 0.0
+		var dist: float = maxf(z_tiro - alvo.position.z, 2.0)
+		var espera: float = dist / 22.0 + 0.45
+		print("  viewport %s, nave z=%.1f, alvo z=%.1f, tiro z=%.1f, espera %.2f s" % [
+			str(_fase.get_viewport().get_visible_rect().size), _fase.nave.position.z, alvo.position.z, z_tiro, espera])
 		await _esperar(espera)
 		var vivos_depois: int = _fase.quantidade_invasores()
 		var tiro_depois := "sumiu" if not is_instance_valid(_fase._tiro_jogador) else str(_fase._tiro_jogador.position)
-		print("  tiro: invasores %d -> %d, pontos %d -> %d (tiro saiu em y=%.1f, depois: %s)" % [vivos_antes, vivos_depois, pts_antes, _fase.pontos, y_tiro, tiro_depois])
+		print("  tiro: invasores %d -> %d, pontos %d -> %d (tiro saiu em z=%.1f, depois: %s)" % [vivos_antes, vivos_depois, pts_antes, _fase.pontos, z_tiro, tiro_depois])
 		_checar(vivos_depois == vivos_antes - 1, "o tiro da Lex derruba um invasor")
 		_checar(_fase.pontos > pts_antes, "derrubar um invasor soma pontos")
 		_checar(Progresso.vida == vida_antes, "um tiro bem-sucedido não tira vida")
@@ -190,7 +190,7 @@ func _rodar() -> void:
 	_terminar()
 
 
-func _achar_invasor(linha: int, coluna: int) -> Area2D:
+func _achar_invasor(linha: int, coluna: int) -> Area3D:
 	for inv in _fase._invasores:
 		if is_instance_valid(inv) and int(inv.get_meta("linha")) == linha and int(inv.get_meta("coluna")) == coluna:
 			return inv

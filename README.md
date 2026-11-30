@@ -66,18 +66,18 @@ Corra e pule até o portal `return;`. Bata nos blocos `{ }` por baixo para ganha
 
 **Para ir direto para ela:** abra **https://larissa-ricci.github.io/sobrevivente-da-logica/?fase=trilha**, rode `godot --path . -- --fase=trilha` no computador, ou aperte **F9** durante a arena.
 
-### 🚀 Fase Nave dos Arrays (estilo Space Invaders / Atari)
+### 🚀 Fase Nave dos Arrays (estilo Space Invaders, em 3D)
 
 | No PC | No celular deitado (botões de toque) |
 | --- | --- |
-| ![fase Nave dos Arrays: a Lex numa nave atirando numa grade de bugs com índices [linha][coluna], barreiras de código e um céu estrelado](docs/imagens/nave-arrays.png) | ![a mesma fase no celular, com setas, botão Atirar e o menu de pausa](docs/imagens/nave-arrays-celular.png) |
+| ![fase Nave dos Arrays em 3D: a Lex no cockpit da nave, um raio brilhante, barreiras { } de cubos, bugs da arena com índices [linha][coluna] e um céu com planetas](docs/imagens/nave-arrays.png) | ![a mesma fase no celular deitado, com setas, botão Atirar e o menu de pausa](docs/imagens/nave-arrays-celular.png) |
 
-Depois dos **Laços** e antes do **Castelo**, a Lex entra numa **navezinha** (ela aparece no cockpit: cabelo cacheado, fone azul e blusa roxa) e atira nos bugs que descem em formação, no estilo *Space Invaders*. A fase ensina **arrays e matrizes**: cada invasor tem o índice `bugs[linha][coluna]` escrito embaixo, e no começo aparece um cartão: *“um array guarda vários valores em fila; os bugs estão em uma matriz”*. Quando um bug cai, aparece `bugs[2][4] = null`.
+Depois dos **Laços** e antes do **Castelo**, a Lex entra numa **nave 3D** (ela aparece no cockpit, no mesmo estilo da arena: cabelo cacheado, fone azul e blusa roxa) e atira nos bugs que avançam em formação, no estilo *Space Invaders*. A câmera é em perspectiva, atrás e um pouco acima da nave, então dá para ver a profundidade — igual ao visual da Vila e da Trilha. A fase ensina **arrays e matrizes**: cada invasor tem o índice `bugs[linha][coluna]` num `Label3D`, e no começo aparece um cartão: *“um array guarda vários valores em fila; os bugs estão em uma matriz”*. Quando um bug cai, aparece `bugs[2][4] = null`.
 
 - **3 ondas**, cada uma mais rápida. Limpar as 3 volta para a arena já no Castelo, com a mesma vida, XP e nível.
-- Tem **barreiras** feitas de blocos `{ }` que vão quebrando, e de vez em quando um **bug bônus** (disco) atravessa o céu.
+- Tem **barreiras** de cubos 3D em forma de `{ }` que vão quebrando (os cubos somem), e de vez em quando um **bug bônus** (disco voador 3D) atravessa o céu.
 - A vida é a mesma barra da HUD. Levar um tiro tira 34 de vida; em 0 aparece o **Fim de jogo**.
-- Visual de Atari: paleta curta, pixels quadradões, céu com estrelas em parallax e um véu bem leve de *scanlines*.
+- Visual 3D padrão do jogo (`gl_compatibility`, leve na Web e no celular): nave montada com primitivas e a Lex em `Sprite3D`, bugs iguais aos da arena (`Sprite3D` + corpinho), tiros em capsulas brilhantes, campo de estrelas em 3 camadas, planetas e nebulosa com paralaxe de verdade, luz direcional e emissão.
 
 **Controles:** A/D ou setas para ir para os lados; **Espaço** ou **clique esquerdo** para atirar. No celular: setas à esquerda, botão **Atirar** à direita, ou **arraste** o dedo para mover a nave. **Esc** ou **P** (e o botão **II**) abrem a pausa com Tutorial, igual na arena.
 
@@ -145,7 +145,7 @@ O mundo é dividido em áreas inspiradas em conceitos de lógica de programaçã
 - **Arena das Operações**
 - **Bifurcação Condicional** (se / senão)
 - **Lago / Templo dos Laços**
-- **Nave dos Arrays** (vetores e matrizes, estilo Space Invaders)
+- **Nave dos Arrays** (vetores e matrizes, estilo Space Invaders em 3D)
 - **Portão de Entrada / Saída**
 - **Castelo do Objetivo Final**
 

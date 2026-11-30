@@ -32,17 +32,17 @@ func _capturar(arquivo: String) -> void:
 	await create_timer(2.8).timeout
 	var fase: Node = current_scene
 	if fase and fase.nave:
-		var alvo: Area2D = null
+		var alvo: Area3D = null
 		for inv in fase._invasores:
 			if is_instance_valid(inv) and int(inv.get_meta("linha")) == 4 and int(inv.get_meta("coluna")) == 3:
 				alvo = inv
 				break
-		if alvo:
-			fase.nave.position.x = alvo.position.x
+		# Alinha no vão do meio das barreiras { }, para o raio aparecer na foto.
+		fase.nave.position.x = 0.0
 		Input.action_press("atirar")
 		await create_timer(0.05).timeout
 		Input.action_release("atirar")
-		await create_timer(0.85).timeout
+		await create_timer(0.20).timeout
 	await process_frame
 	var imagem := root.get_texture().get_image()
 	var caminho := ProjectSettings.globalize_path("res://" + arquivo)
