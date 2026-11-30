@@ -132,7 +132,22 @@ func _testar_dados() -> void:
 		"os 4 tipos estão na lista")
 	_conferir(escondidos == 1, "há exatamente 1 pergaminho escondido")
 	_conferir(bonus == 1, "há 1 pergaminho bônus")
-	_conferir(ZonaSegura.no_deck(Vector3(17.6, 0, 29.1)), "o FLOAT fica no deck da ilha segura")
+	for d in DadosPergaminhos.LISTA:
+		if d["id"] == "float":
+			_conferir(ZonaSegura.no_deck(d["posicao"]), "o FLOAT fica no deck da ilha segura")
+		# Vila nova (30/11/2026): nenhum pergaminho dentro de casa, barraca ou poço.
+		_conferir(not MapaVila.dentro_de_construcao(d["posicao"], 0.3),
+			"%s não ficou dentro de uma construção" % d["id"])
+		var p: Vector3 = d["posicao"]
+		_conferir(absf(p.x) < MapaVila.LIMITE_SPAWN and absf(p.z) < MapaVila.LIMITE_SPAWN,
+			"%s está dentro da arena" % d["id"])
+	# O BOOLEAN continua escondido ATRÁS da barraca BOOLEAN (mais ao norte).
+	for b in MapaVila.BARRACAS:
+		if b[0] == "barraca_boolean":
+			for d in DadosPergaminhos.LISTA:
+				if d["id"] == "boolean":
+					_conferir(absf(d["posicao"].x - b[1]) < 2.0 and d["posicao"].z < b[2] - 1.0,
+						"o BOOLEAN está atrás da barraca BOOLEAN")
 	print("dados dos pergaminhos ok? ", _falhas.is_empty())
 
 

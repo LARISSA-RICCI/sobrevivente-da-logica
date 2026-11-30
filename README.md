@@ -27,12 +27,26 @@ Você controla a protagonista (uma programadora de cabelo cacheado volumoso, óc
 | ![de costas](docs/imagens/prototipo-pixel.png) | ![de lado](docs/imagens/prototipo-pixel-lado.png) |
 | **Olhando para o campo (bugs chegando)** | **No celular (pelo link)** |
 | ![campo com árvores, trilhas e bugs](docs/imagens/cenario-pixel-campo.png) | ![no celular com o joystick](docs/imagens/prototipo-pixel-celular.png) |
-| **Arena cheia: a Vila das Variáveis** | **Arena cheia: o laguinho** |
-| ![vila com casas, barracas, cercas, canteiros e colinas no horizonte](docs/imagens/cenario-cheio-vila.png) | ![laguinho com água animada, cerca, borboletas e montanhas](docs/imagens/cenario-cheio-lago.png) |
+| **Vila das Variáveis (reforma de 30/11)** | **O lago grande com a ilha segura** |
+| ![vila ao pôr do sol: praça redonda de pedra com poço, barracas listradas INT, STRING, FLOAT e BOOLEAN, casas enxaimel, árvores floridas, computadores retrô e montanhas roxas](docs/imagens/vila-nova.png) | ![lago grande no canto da vila com deck de madeira, pedrinhas até a ilha, taboas e árvores floridas](docs/imagens/vila-nova-lago.png) |
 | **Zona segura: o deck no meio do lago** | **Pergaminhos da Vila** |
 | ![deck de madeira no laguinho da Vila, com pedrinhas até a ilha](docs/imagens/ilha-segura.png) | ![pergaminho de INT flutuando na entrada da Vila, com o contador na HUD](docs/imagens/pergaminhos-vila.png) |
 
-No laguinho da Vila tem uma **zona segura**: um deck de madeira no meio da água. Você chega andando na água rasa, seguindo as pedrinhas. Os bugs que entram na água **afundam e somem**, e **não soltam gema de XP** (para não virar uma fazendinha de pontos). Quando você se aproxima, a HUD avisa. O mesmo lago aparece nas outras arenas 3D (o cenário da Vila é reaproveitado).
+### 🏘️ A Vila nova (30/11/2026)
+
+A Vila das Variáveis foi **reprojetada a partir da imagem de referência da Larissa** (uma vila ao pôr do sol). Agora ela tem:
+
+- uma **praça redonda de paralelepípedo** logo à frente de onde a Lex começa, com **poço**, canteiros, bancos e lampiões acesos, e **trilhas de terra** saindo para todos os lados;
+- as **4 barracas listradas de branco** rodeando a praça, nas mesmas cores da referência: vermelha = **INT**, verde = **STRING**, azul = **FLOAT** e laranja = **BOOLEAN** (os nomes educativos continuam, porque cada barraca ensina um tipo e o pergaminho escondido mora atrás da BOOLEAN);
+- **casas enxaimel grandes** (madeira e reboco creme, telhado vermelho/laranja, floreiras nas janelas) logo atrás das barracas e dos lados da praça;
+- a placa de madeira **"Vila das Variáveis"** com caixotes empilhados e um pinheiro, **árvores floridas** rosas e laranjas, árvores verdes redondas ao fundo, cercas, pedras e **campos de flores** bem cheios (tremoços rosa e roxos, margaridas, moitas floridas, grama alta);
+- **dois computadorzinhos retrô** com terminal `>_` no gramado: a tela brilha e, quando você chega perto, aparece uma dica (`> int vidas = 3` e `> String nome = "Lex"`);
+- **céu de pôr do sol** com **montanhas roxas nevadas**, névoa rosada e um tom quente em tudo;
+- o **lago ficou bem maior** (34 m x 24 m, antes 14 m x 11 m) e foi para o **canto sudeste**, com a ilha segura no meio.
+
+A área jogável cresceu de **100 m x 100 m para 140 m x 140 m**. As outras arenas 3D (Lago Loop, Laços e Castelo) reaproveitam esse cenário, mas os pergaminhos só aparecem na Vila. Onde fica cada coisa grande: `scripts/mundo/mapa_vila.gd`.
+
+No lago da Vila tem uma **zona segura**: um deck de madeira no meio da água. Você chega andando na água rasa, seguindo as pedrinhas. Os bugs que entram na água **afundam e somem**, e **não soltam gema de XP** (para não virar uma fazendinha de pontos). Quando você se aproxima, a HUD avisa. O mesmo lago aparece nas outras arenas 3D (o cenário da Vila é reaproveitado).
 
 O objetivo da **Vila das Variáveis** é **coletar os 4 pergaminhos** de tipos de dados (INT, FLOAT, STRING e BOOLEAN). Eles flutuam pela vila; uma setinha na HUD aponta para o mais próximo, e o contador mostra **Pergaminhos 0/4**. Ao pegar um, o jogo pausa e um card explica aquele tipo. A fase acaba quando você pega os quatro (sobreviver 60 s ou chegar no nível 4, sozinho, não termina mais a Vila: a HUD pede os que faltam). Um dos pergaminhos está **escondido** atrás de uma barraca — explore! Tem também um pergaminho bônus (CONSTANTE) que dá XP, mas não é obrigatório.
 
@@ -129,7 +143,8 @@ Os chefes serão o **FOR** (guerreiro) e o **WHILE** (mago). Veja os planos em [
 | Pasta / arquivo | O que tem |
 | --- | --- |
 | `cenas/mundo/principal.tscn` | A cena do jogo: junta arena, jogadora, spawner, céu, névoa e HUD |
-| `cenas/mundo/arena.tscn` + `scripts/mundo/arena.gd` | Chão pixel art, paredes invisíveis e todos os sprites do cenário (árvores, Vila das Variáveis, tecnologia) |
+| `cenas/mundo/arena.tscn` + `scripts/mundo/arena.gd` | Chão pixel art, céu de pôr do sol, paredes invisíveis e todos os sprites do cenário (árvores, Vila das Variáveis, tecnologia) |
+| `scripts/mundo/mapa_vila.gd` | Mapa da Vila: tamanho da arena, posição das casas, barracas, poço e computadores (e a colisão delas para o spawner) |
 | `scripts/mundo/zona_segura.gd` | Medidas do laguinho e do deck (zona segura): quem está na água, no deck, ou é lugar proibido para o spawner |
 | `scripts/mundo/dados_pergaminhos.gd` + `pergaminho.gd` + `gerenciador_pergaminhos.gd` | Pergaminhos coletáveis da Vila (posições, cards, objetivo da fase 1) |
 | `scripts/ui/card_pergaminho.gd` | Card didático que pausa o jogo ao pegar um pergaminho |
@@ -158,7 +173,7 @@ Os chefes serão o **FOR** (guerreiro) e o **WHILE** (mago). Veja os planos em [
 
 ### 🌳 Como mudar a pixel art do cenário
 
-Toda a arte do cenário (árvores, barracas, casas, chão, céu, Bug...) é **desenhada por código**, pixel a pixel, em `scripts/ferramentas/gerar_pixel_art.py`:
+Toda a arte do cenário (árvores, barracas, casas, chão, céu, Bug...) é **desenhada por código**, pixel a pixel, em `scripts/ferramentas/gerar_pixel_art.py` (as peças da Vila nova — casas largas, barracas listradas, computador retrô, poço, flores, montanhas roxas e o mapa do chão — ficam em `scripts/ferramentas/gerar_vila_nova.py`, que roda **depois** dele):
 
 1. Mude o que quiser no script: as **cores** ficam no começo (a "PALETA"), e cada objeto tem sua função (`arvore_redonda`, `barraca`, `casa`, `bug`, `ceu`...). Os textos das barracas (`vidas = 3`...) ficam no fim, em `main()`.
 2. Rode `python3 scripts/ferramentas/gerar_pixel_art.py` (precisa de `pip install pillow numpy`).
@@ -201,6 +216,7 @@ Toda a arte do cenário (árvores, barracas, casas, chão, céu, Bug...) é **de
 7. **Fase de plataforma:** aperte **F9** na arena (ou use `?fase=trilha` no link) e chegue ao portal: o jogo volta para a arena já na Fase 2 (Lago Loop), com o mesmo nível. Antes da tela da fase, roda a cena de história (se ainda não foi vista).
 8. **Teste automático da plataforma 3D**: `godot --headless --fixed-fps 60 --path . --script res://scripts/ferramentas/testar_plataforma.gd` (com `--fixed-fps 60` roda em ~1 s). Ele confere a altura do pulo (igual à do 2D), a plataforma fina `=` (atravessa por baixo e fica em cima), o buraco (tira vida e volta para o checkpoint) e um robô joga a fase até o portal e volta para a arena. Tem que aparecer `TESTE PASSOU`. Print: `xvfb-run godot --path . --script res://scripts/ferramentas/capturar_plataforma.gd -- docs/imagens/plataforma-3d.png 48` (o último número é onde a Lex aparece, em blocos).
 8b. **Teste automático dos pergaminhos da Vila**: `godot --headless --path . --script res://scripts/ferramentas/testar_pergaminhos.gd`. Tem que aparecer `TESTE PERGAMINHOS PASSOU`.
+8c. **Teste automático da Vila nova**: `godot --headless --path . --script res://scripts/ferramentas/testar_vila_nova.gd` (tamanho da arena, colisão das casas, spawner fora das casas, computadores com dica). Tem que aparecer `TESTE VILA NOVA PASSOU`. Para tirar uma foto da Vila de um ponto de vista livre: `godot --path . --script res://scripts/ferramentas/capturar_vila.gd -- docs/imagens/vila-nova.png 0,6.8,6 0,0,-22 62 0,-0.5`.
 9. Para testar o toque no PC: exporte para Web e use o "modo celular" das ferramentas de desenvolvedor do navegador (F12).
 
 ## ▶️ Como rodar

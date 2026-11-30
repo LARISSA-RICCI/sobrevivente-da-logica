@@ -17,6 +17,19 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   - **Controles iguais:** setas/A/D, Espaço/W/↑ e os botões de toque.
   - As cenas e os scripts 2D foram **substituídos** (os mesmos arquivos agora são 3D); a versão 2D continua no histórico do Git.
   - Teste novo: `scripts/ferramentas/testar_plataforma.gd` (pulo, plataforma fina, buraco/checkpoint e robô até o portal). Print: `docs/imagens/plataforma-3d.png` e `docs/imagens/plataforma-3d-celular.png`. Atlas novo: `assets/sprites/plataforma/tiles_3d.png` (`gerar_plataforma_3d.py`).
+- **Vila das Variáveis reprojetada a partir da referência da Larissa** (30/11/2026): vila ao pôr do sol, maior e mais cheia, fiel à imagem que ela mandou.
+  - **Área jogável maior:** 140 m x 140 m (antes 100 m x 100 m). Paredes em ±69,5 m, spawner até 66 m, borda de árvores e chão acompanhando.
+  - **Praça redonda de paralelepípedo** à frente do começo, com poço (sólido), canteiros, bancos e lampiões acesos; **trilhas de terra** ramificando (entrada, oeste, leste, lago, sudoeste e atrás das casas).
+  - **Barracas** com toldo listrado de branco, maiores e rodeando a praça (sem cerca na frente). Mantivemos os nomes educativos, nas cores da referência: vermelha = INT (Potions), verde = STRING (Goods), azul = FLOAT, laranja = BOOLEAN (Provisions).
+  - **Casas enxaimel maiores e mais perto** (14 no total), com floreiras, vasos e lampiãozinho; 3 modelos novos (`casa_larga_*`, `casa_vermelha`). Casas, barracas e poço têm colisão.
+  - **Computadores retrô** com terminal `>_` no gramado: brilho verde pulsando e dica de código quando a Lex chega perto (`> int vidas = 3`, `> String nome = "Lex"`). Os servidores e monitores antigos saíram da vila; os símbolos `{ }` ficam só nos campos de fora.
+  - **Natureza:** árvores floridas grandes (rosas e laranjas) em lugares fixos, pinheiro na placa de entrada, fileira de árvores redondas atrás das casas, **campos de flores densos** (tremoços, margaridas, moitas floridas) e grama alta nas bordas das trilhas — tudo em MultiMesh (~7.400 cópias em 44 lotes, só ~130 nós no cenário).
+  - **Chão com variação:** manchas grandes de tom, grama mais escura em manchas e **borda suave** (quadriculada) entre grama e terra; o paralelepípedo mantém o contorno. Mapa novo de 192 m (`mapa_chao.png`) e terra mais quente.
+  - **Pôr do sol:** montanhas roxas nevadas no horizonte, névoa rosada, colinas e nuvens tingidas, tom quente em todas as artes (`LUZ_POR_DO_SOL`) e halos nos lampiões. O céu, a névoa e um sol baixo passaram para `arena.tscn`, então **o editor do Godot também mostra o clima da Vila** (conferido no 4.5.1).
+  - **Lago ampliado** no canto sudeste: elipse de 17 m x 12 m (antes 7 m x 5,5 m), centro em (34, 26), deck com raio 2,6 m, trilha de 9 pedrinhas, taboas, flores, árvores em volta, banco, lampião e placa. Brilhos rosados do céu na água. A ilha segura e a regra de afogar continuam iguais.
+  - **Pergaminhos reposicionados:** INT na entrada (perto da placa), STRING na trilha da praça até o lago, FLOAT no deck, BOOLEAN escondido atrás da barraca BOOLEAN (pista na borda leste) e o bônus CONSTANTE atrás da casa do canto oeste.
+  - O spawner agora também evita nascer dentro de casas, barracas e do poço.
+  - Arquivos novos: `scripts/mundo/mapa_vila.gd`, `scripts/ferramentas/gerar_vila_nova.py`, `capturar_vila.gd`, `testar_vila_nova.gd`. Prints: `docs/imagens/vila-nova.png`, `vila-nova-lago.png`, `vila-nova-jogo.png`.
 
 ### Adicionado
 - **Pergaminhos de tipos de variáveis como objetivo da Vila** (30/11/2026, a pedido da Larissa): a Fase 1 termina quando ela coleta os 4 pergaminhos (INT, FLOAT, STRING e BOOLEAN), não mais aos 60 s ou no nível 4.

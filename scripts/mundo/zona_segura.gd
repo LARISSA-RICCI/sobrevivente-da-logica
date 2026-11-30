@@ -18,13 +18,15 @@ extends RefCounted
 # é bug.gd; quem evita nascer aí é spawner.gd.
 # ---------------------------------------------------------------------------
 
-# Centro e raios do laguinho (os mesmos de arena.gd, para todo mundo usar
-# o mesmo número). O lago é uma elipse: 7 m no eixo X e 5,5 m no eixo Z.
-const CENTRO := Vector3(16, 0, 30)
-const RAIO_LAGO := Vector2(7.0, 5.5)
+# Centro e raios do lago (os mesmos de arena.gd, para todo mundo usar
+# o mesmo número). O lago é uma elipse. Na reforma da Vila (30/11/2026) ele
+# ficou BEM maior e foi para o canto sudeste: 17 m no eixo X e 12 m no Z
+# (antes: 7 m x 5,5 m). gerar_vila_nova.py usa as mesmas medidas no chão.
+const CENTRO := Vector3(34, 0, 26)
+const RAIO_LAGO := Vector2(17.0, 12.0)
 
 # Raio do deck seco no meio (metros). Dentro dele a água não vale.
-const RAIO_DECK := 2.0
+const RAIO_DECK := 2.6
 
 # A beirada de espuma (uns 8% da elipse) NÃO conta como água fundo: assim
 # ela pode pisar na orla sem "estar na água", e os bugs só afundam de

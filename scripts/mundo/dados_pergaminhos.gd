@@ -32,7 +32,7 @@ const LISTA := [
 		"id": "int",
 		"titulo": "INT",
 		"texto": "INT é um número inteiro, sem vírgula.\n\nvidas = 3",
-		"posicao": Vector3(-8.5, 0, -6.0),
+		"posicao": Vector3(-6.6, 0, -4.2),       # entrada, perto da placa
 		"obrigatorio": true,
 		"escondido": false,
 	},
@@ -40,7 +40,7 @@ const LISTA := [
 		"id": "float",
 		"titulo": "FLOAT",
 		"texto": "FLOAT é um número com vírgula (ponto no código).\n\naltura = 1.70",
-		"posicao": Vector3(17.6, 0, 29.1),
+		"posicao": ZonaSegura.CENTRO + Vector3(1.8, 0, -0.9),   # no deck (a ~2 m do meio)
 		"obrigatorio": true,
 		"escondido": false,
 	},
@@ -48,26 +48,27 @@ const LISTA := [
 		"id": "string",
 		"titulo": "STRING",
 		"texto": "STRING é um texto, sempre entre aspas.\n\nnome = \"Lex\"",
-		"posicao": Vector3(10.0, 0, 18.5),
+		"posicao": Vector3(14.6, 0, 5.6),        # trilha da praça até o lago
 		"obrigatorio": true,
 		"escondido": false,
 	},
 	{
 		"id": "boolean",
 		"titulo": "BOOLEAN",
-		# Fica atrás da barraca BOOLEAN (x=9,6, z≈-20). O card festeja a descoberta.
+		# Fica atrás da barraca BOOLEAN (x=11, z=-25,6), entre ela e a casa de
+		# trás. O card festeja a descoberta.
 		"texto": "BOOLEAN é verdadeiro ou falso.\n\nfeliz = true\n\nExplorar compensa!",
-		"posicao": Vector3(9.6, 0, -23.0),
+		"posicao": Vector3(11.0, 0, -28.8),
 		"obrigatorio": true,
 		"escondido": true,
 		# Pista visível na borda leste da barraca (brilho + faíscas).
-		"pista": Vector3(11.5, 0, -20.6),
+		"pista": Vector3(14.0, 0, -26.0),
 	},
 	{
 		"id": "constante",
 		"titulo": "CONSTANTE",
 		"texto": "CONSTANTE é um valor que não muda.\n\nPI = 3.14\n\nVocê achou um pergaminho bônus!",
-		"posicao": Vector3(-19.0, 0, -28.0),
+		"posicao": Vector3(-32.0, 0, -33.4),     # atrás da casa do canto oeste
 		"obrigatorio": false,
 		"escondido": false,
 		"xp": 5,
