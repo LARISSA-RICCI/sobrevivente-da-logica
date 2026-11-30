@@ -18,6 +18,8 @@ Você controla a protagonista (uma programadora de cabelo cacheado volumoso, óc
 >
 > 🎨 No mesmo dia a personagem virou **pixel art estilo Doom (2.5D)**: o mundo é 3D, mas ela é uma imagem 2D (a arte aprovada pela Larissa) que sempre vira para a câmera e troca entre **costas, lado e frente** conforme o ângulo.
 >
+> 🏞️ **Fases mistas (29/11/2026):** além das arenas com a câmera atrás dela, agora tem **fases de plataforma 2D, de lado**. A primeira é a **Trilha até o Lago**, entre a Vila e o Lago. A arena também ficou bem mais cheia: bosques, canteiros, cogumelos, cercas, laguinho, borboletas e colinas no horizonte.
+>
 > 🌅 E, depois de jogar pelo link, a Larissa pediu **o cenário todo no mesmo estilo dela**: agora chão, céu de pôr do sol, árvores, a Vila das Variáveis, os objetos de tecnologia, o Bug e a HUD são **pixel art 16-bit colorida com contorno escuro**, como nos desenhos dela.
 
 | De costas (o normal) | De lado |
@@ -25,6 +27,18 @@ Você controla a protagonista (uma programadora de cabelo cacheado volumoso, óc
 | ![de costas](docs/imagens/prototipo-pixel.png) | ![de lado](docs/imagens/prototipo-pixel-lado.png) |
 | **Olhando para o campo (bugs chegando)** | **No celular (pelo link)** |
 | ![campo com árvores, trilhas e bugs](docs/imagens/cenario-pixel-campo.png) | ![no celular com o joystick](docs/imagens/prototipo-pixel-celular.png) |
+| **Arena cheia: a Vila das Variáveis** | **Arena cheia: o laguinho** |
+| ![vila com casas, barracas, cercas, canteiros e colinas no horizonte](docs/imagens/cenario-cheio-vila.png) | ![laguinho com água animada, cerca, borboletas e montanhas](docs/imagens/cenario-cheio-lago.png) |
+
+### 🏞️ Fase de plataforma: Trilha até o Lago
+
+| No PC | No celular (botões de toque) |
+| --- | --- |
+| ![fase de plataforma com blocos de código, joaninha, degraus e parallax colorido](docs/imagens/fase-plataforma.png) | ![fase de plataforma no celular com botões de esquerda, direita e pular](docs/imagens/fase-plataforma-celular.png) |
+
+Corra e pule até o portal `return;`. Bata nos blocos `{ }` por baixo para ganhar XP, pegue as gemas e as 3 chaves de código e pise nas joaninhas. Se cair num buraco, você volta para a última bandeirinha. A vida, o XP e o nível continuam na arena seguinte.
+
+**Para ir direto para ela:** abra **https://larissa-ricci.github.io/sobrevivente-da-logica/?fase=trilha**, ou aperte **F9** durante a arena.
 
 Quanto mais tempo você sobrevive, mais difícil fica. 🐛
 
@@ -35,8 +49,8 @@ O jogo abre com uma **tela de título** (o avatar da Larissa) e cada fase começ
 | Título | Fase 1: Vila das Variáveis | Fase 2: Lago das Operações |
 | --- | --- | --- |
 | ![título](docs/imagens/telas/0_titulo.png) | ![fase 1](docs/imagens/telas/1_vila_das_variaveis.png) | ![fase 2](docs/imagens/telas/2_lago_das_operacoes.png) |
-| **Fase 3: Laços FOR vs WHILE** | **Final: Castelo** | |
-| ![fase 3](docs/imagens/telas/3_lacos_for_while.png) | ![final](docs/imagens/telas/4_castelo_final.png) | |
+| **Fase 3: Laços FOR vs WHILE** | **Final: Castelo** | **Trilha até o Lago (plataforma)** |
+| ![fase 3](docs/imagens/telas/3_lacos_for_while.png) | ![final](docs/imagens/telas/4_castelo_final.png) | ![trilha](docs/imagens/tela-fase-trilha.png) |
 
 Para mudar textos, imagens ou quando cada fase começa, edite só `scripts/mundo/dados_fases.gd`.
 
@@ -59,6 +73,7 @@ Os chefes serão o **FOR** (guerreiro) e o **WHILE** (mago). Veja os planos em [
 - **Teclado e mouse:** WASD ou setas para andar (sempre na direção para onde a câmera olha). **Clique** na tela para prender o mouse e **mexa o mouse** para girar a câmera. **Esc** solta o mouse.
 - **Celular / tablet:** metade **esquerda** da tela = joystick para andar; metade **direita** = arraste o dedo para girar a câmera.
 - O ataque é automático!
+- **Fase de plataforma:** setas ou A/D andam; **Espaço**, W ou ↑ pulam (segure para pular mais alto). No celular aparecem botões: esquerda e direita embaixo à esquerda, pular embaixo à direita.
 
 ## 🚀 Como abrir no Godot 4
 
@@ -83,7 +98,10 @@ Os chefes serão o **FOR** (guerreiro) e o **WHILE** (mago). Veja os planos em [
 | `assets/referencias/` | A arte original aprovada (o Godot ignora esta pasta) |
 | `cenas/inimigos/` + `scripts/inimigos/bug.gd` | O inimigo Bug |
 | `scripts/mundo/dados_fases.gd` | **Os dados de cada fase** (nome, conceito, texto, arte, dicas e quando começa) |
-| `scripts/mundo/gerenciador_fases.gd` | Mostra o título e a tela de cada fase na hora certa |
+| `scripts/mundo/gerenciador_fases.gd` | Mostra o título e a tela de cada fase na hora certa e troca para as fases de plataforma (atalhos F9 e `?fase=`) |
+| `scripts/mundo/progresso.gd` | Guarda vida, XP, nível e tempo quando o jogo troca de cena (arena ↔ plataforma) |
+| `cenas/plataforma/` + `scripts/plataforma/` | **Fases de plataforma 2D**: `fase_plataforma.gd` (monta a fase a partir do mapa de texto), `trilha_ate_o_lago.gd` (o mapa), jogadora 2D, joaninha, bloco `{ }`, gemas/chaves, checkpoint e portal |
+| `assets/sprites/plataforma/` | Pixel art da fase 2D (tiles, personagem pequena, joaninha, parallax, botões de toque) |
 | `cenas/ui/tela_de_fase.tscn` + `scripts/ui/tela_de_fase.gd` | A tela de fase (arte, textos, fade, "toque para continuar") |
 | `assets/telas_de_fase/` | As artes da Larissa já recortadas (telas, pergaminhos, miniaturas) |
 | `cenas/ui/` + `scripts/ui/` | HUD (vida, XP, tempo, fim de jogo) e joystick virtual |
@@ -100,7 +118,14 @@ Toda a arte do cenário (árvores, barracas, casas, chão, céu, Bug...) é **de
 1. Mude o que quiser no script: as **cores** ficam no começo (a "PALETA"), e cada objeto tem sua função (`arvore_redonda`, `barraca`, `casa`, `bug`, `ceu`...). Os textos das barracas (`vidas = 3`...) ficam no fim, em `main()`.
 2. Rode `python3 scripts/ferramentas/gerar_pixel_art.py` (precisa de `pip install pillow numpy`).
 3. Abra o Godot: ele importa as imagens novas sozinho.
-4. Onde cada coisa fica e quantas aparecem: `scripts/mundo/arena.gd` (por exemplo `quantidade_arvores`).
+4. Onde cada coisa fica e quantas aparecem: `scripts/mundo/arena.gd` (por exemplo `grupos_de_arvores`, `quantidade_flores`). O que se repete muito vira **MultiMesh** (uma cópia da imagem desenhada centenas de vezes de uma vez só), por isso dá para encher o cenário sem pesar.
+
+### 🏞️ Como criar ou mudar uma fase de plataforma
+
+1. O mapa da Trilha fica em `scripts/plataforma/trilha_ate_o_lago.gd`. Cada letra é um quadradinho de 32 px: `#` chão, `=` plataforma, `B` bloco `{ }`, `T` tijolo, `G` gema, `K` chave, `J` joaninha, `C` checkpoint, `P` início, `F` portal. Letras minúsculas são enfeites. A legenda completa fica no começo de `fase_plataforma.gd`. Todas as linhas precisam ter o mesmo tamanho.
+2. Para uma fase **nova**: copie `trilha_ate_o_lago.gd` e `cenas/plataforma/trilha_ate_o_lago.tscn` com outro nome, troque o script na cena e coloque a fase na lista de `scripts/mundo/dados_fases.gd` com `"tipo": "plataforma"` e `"cena": "res://cenas/plataforma/<nova>.tscn"`.
+3. Teste rápido: `?fase=<id>` no link, `godot --path . -- --fase=<id>`, ou F6 com a cena aberta no editor.
+4. A arte 2D sai de `python3 scripts/ferramentas/gerar_plataforma.py`.
 
 ### 🎨 Como trocar ou ajustar a arte da personagem
 
@@ -127,7 +152,9 @@ Toda a arte do cenário (árvores, barracas, casas, chão, céu, Bug...) é **de
 4. Espere os bugs chegarem: os tiros (diamantes azuis) saem sozinhos; pegue as gemas de XP.
 5. Sobreviva 1 minuto (ou chegue ao nível 4) para ver a tela da Fase 2. Para testar rápido, diminua o `comeca_no_tempo` em `scripts/mundo/dados_fases.gd`.
 6. Deixe a vida acabar para ver a tela de **Fim de jogo** e clique em **Jogar de novo**.
-7. Para testar o toque no PC: exporte para Web e use o "modo celular" das ferramentas de desenvolvedor do navegador (F12).
+7. **Fase de plataforma:** aperte **F9** na arena (ou use `?fase=trilha` no link) e chegue ao portal: o jogo volta para a arena já na Fase 2 (Lago), com o mesmo nível.
+8. **Teste automático da plataforma** (um robô joga a fase até o fim): `godot --headless --path . --script res://scripts/ferramentas/testar_plataforma.gd`. Tem que aparecer `TESTE PASSOU`.
+9. Para testar o toque no PC: exporte para Web e use o "modo celular" das ferramentas de desenvolvedor do navegador (F12).
 
 ## ▶️ Como rodar
 

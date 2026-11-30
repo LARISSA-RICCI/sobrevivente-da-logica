@@ -7,6 +7,27 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Unreleased]
 
+### Adicionado
+- **Fases mistas: arena 3D + plataforma 2D** (29/11/2026, a Larissa gostou das duas opções e quis manter as duas). A ordem agora é Vila (arena) → **Trilha até o Lago (plataforma 2D)** → Lago (arena) → Laços → Castelo.
+  - **Fase de plataforma "Trilha até o Lago"** (`cenas/plataforma/`, `scripts/plataforma/`), vista de lado. Ela corre e pula com altura variável, *coyote time* e *buffer* de pulo.
+    - Tem blocos de código `{ }` que dão XP quando ela bate por baixo, gemas, 3 chaves de código, joaninhas (pisão amassa, encostão tira vida), buracos, 2 checkpoints e o portal `return;` no fim.
+    - Parallax com 5 camadas (céu, nuvens, montanhas, colinas e árvores coloridas), câmera suave com limites, a mesma HUD e botões de toque no celular.
+    - A fase é montada a partir de um **mapa de texto** (cada letra = 1 tile); a legenda está em `fase_plataforma.gd`.
+  - `scripts/mundo/progresso.gd`: guarda vida, XP, nível e tempo quando o jogo troca de cena.
+  - Fases em `dados_fases.gd` ganham `id`, `tipo` (`arena`/`plataforma`) e `cena`, e há um passo a passo de como criar novas fases de plataforma.
+  - **Atalhos de teste:** **F9** na arena, `?fase=trilha` no link e `-- --fase=trilha` na linha de comando.
+  - `scripts/ferramentas/gerar_plataforma.py` (arte da fase 2D, toda original) e `gerar_tela_trilha.py` (arte da tela de fase).
+  - `scripts/ferramentas/testar_plataforma.gd`: um robô joga a Trilha até o portal e confere se a arena volta no Lago com o mesmo nível.
+- **Cenário da arena bem mais cheio** (29/11/2026, a pedido da Larissa): bosques, arbustos em grupos, canteiros, cogumelos de desenho próprio, cercas, placas com código (`x += 10`, `if`, `while`, setas), mais casas e lampiões, 3 fileiras de árvores na borda.
+  - **Laguinho** com água pixel animada (`agua_pixel.gdshader`), taboas e vitórias-régias.
+  - **Colinas e montanhas em camadas** no horizonte e **nuvens andando**.
+  - **Borboletas e pontinhos de luz** (partículas).
+- `capturar_tela.gd` aceita um 5º valor: a posição da jogadora (`x,z`).
+
+### Alterado
+- A arena usa **MultiMesh** para tudo que se repete: caiu de ~749 para **75 objetos visuais**, mesmo com muito mais decoração (mais leve no celular).
+- Nova ação de controle `pular` (Espaço, W, ↑).
+
 ### Alterado
 - **Visual todo em pixel art 16-bit, no estilo da personagem** (29/11/2026, a pedido da Larissa: o 3D low-poly estava "muito feio, sem cor"). Cores quentes e saturadas, contorno escuro e luz de cima/esquerda, como nos desenhos dela. A câmera atrás dela e o gameplay não mudaram.
   - **Chão:** grama vibrante com manchas de grama clara e florzinhas, praça e caminho de paralelepípedo, trilhas de terra com contorno. É o shader `chao_pixel.gdshader`, com filtro *nearest* e sem grade.

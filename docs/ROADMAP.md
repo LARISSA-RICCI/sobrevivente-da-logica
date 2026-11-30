@@ -27,6 +27,7 @@ Legenda: ✅ feito · 🔜 próximo · 💡 ideia
 - ✅ Protagonista em pixel art billboard estilo Doom (costas/lado/frente + andar), a partir da arte aprovada (29/11/2026).
 - ✅ Objetos de tecnologia no cenário (chaves `{ }`, monitor retrô, servidores com luzinhas).
 - ✅ Bug em pixel art billboard (4 quadros), combinando com a protagonista.
+- ✅ **Cenário da arena cheio**: bosques, arbustos, canteiros, cogumelos, cercas, placas, laguinho animado, borboletas, colinas e nuvens no horizonte, com MultiMesh (75 objetos visuais) (29/11/2026).
 - 🔜 Cenário diferente em cada fase (Lago Loop com água, castelo à noite...).
 - 🔜 Mais quadros de animação da protagonista: diagonais, dano e vitória.
 - 🔜 Seta/indicador de bugs fora da tela (a câmera de trás não mostra tudo em volta).
@@ -43,6 +44,9 @@ Legenda: ✅ feito · 🔜 próximo · 💡 ideia
 ## Etapa 3: Fases temáticas 💡
 
 - ✅ Telas de fase com as artes da Larissa (título, Vila, Lago das Operações, FOR vs WHILE, Castelo), gerenciador de fases por tempo/nível e nome da fase na HUD (29/11/2026).
+- ✅ **Fases mistas**: primeira fase de plataforma 2D, "Trilha até o Lago", entre a Vila e o Lago, com o progresso (vida/XP/tempo) passando entre as cenas (29/11/2026).
+- 🔜 Mais fases de plataforma (ex.: "Ponte dos Laços" antes do Castelo), com inimigos novos (formiga `null`, abelha que voa em laço).
+- 🔜 Sons de pulo, pisão e coleta na fase de plataforma.
 - 🔜 Cada fase mudar de verdade o cenário (cores, decoração) e os inimigos.
 - 🔜 Pergaminhos de tipos (INT/FLOAT/STRING/BOOLEAN) como itens coletáveis na Vila das Variáveis.
 - 🔜 Artes em resolução maior para a Vila e o Portão (hoje são miniaturas do Instagram).

@@ -14,6 +14,7 @@ Survivor-like **3D em terceira pessoa**, com a câmera atrás da protagonista (a
 | 29/11/2026 | **Mudança para 3D em terceira pessoa** (câmera atrás da personagem) | Pedido da Larissa: no 2D a personagem ficava pequena e não dava para ver as características dela; ela quer controlar "vendo as costas", como em jogos tipo Doom/terceira pessoa |
 | 29/11/2026 | **Telas de fase com as artes da Larissa** e gerenciador de fases | Pedido da Larissa: usar as artes dela (barco, baús, FOR vs WHILE, castelo, pergaminhos) como abertura e transição entre fases |
 | 29/11/2026 | **Visual TODO em pixel art 16-bit**, no mesmo estilo da personagem | Pedido da Larissa depois de jogar pelo link: o cenário 3D low-poly estava "muito feio, sem cor" e não combinava com ela. Agora chão, céu, árvores, vila, objetos de tecnologia, Bug, projéteis, gemas e HUD são pixel art colorida com contorno escuro, cores quentes e saturadas como nos desenhos dela. A câmera atrás dela (2.5D) e todo o gameplay continuam iguais |
+| 29/11/2026 | **Fases mistas: arenas 3D + fases de plataforma 2D** (a primeira é a "Trilha até o Lago", entre a Vila e o Lago) e cenário da arena bem mais cheio | Pedido da Larissa: ela achou o cenário vazio, quis um clima de plataforma clássico (cheio, em camadas, colorido) com **arte 100% própria**, gostou das duas opções (A: plataforma de lado, B: arena com a câmera atrás) e pediu para manter as duas |
 | 29/11/2026 | **Personagem em pixel art billboard, estilo Doom (2.5D)** | Pedido da Larissa: o boneco de formas 3D ficou feio; ela aprovou a arte pixel art (frente, lado, costas) e quis usar exatamente essa arte. Mundo 3D continua, a personagem é um sprite 2D que troca de vista conforme o ângulo da câmera |
 
 ## Pilares
@@ -48,6 +49,8 @@ Andar = 4 quadros por vista (pernas que sobem/abrem como tesoura e o tronco desc
 
 O ataque é **automático**: o projétil sai sozinho em direção ao inimigo mais próximo.
 
+**Fase de plataforma (2D, de lado):** ←/→ ou A/D andam; Espaço, W ou ↑ pulam (segurar = pulo mais alto). No celular aparecem botões de toque (esquerda/direita embaixo à esquerda e pular embaixo à direita).
+
 ## Loop de jogo
 
 1. Sobreviver enquanto ondas de **Bugs** surgem em volta.
@@ -74,11 +77,28 @@ O ataque é **automático**: o projétil sai sozinho em direção ao inimigo mai
 | --- | --- | --- | --- | --- |
 | 0 | Título | Apresentação | avatar com livro e notebook | ao abrir o jogo (só 1 vez) |
 | 1 | Vila das Variáveis | Variáveis e tipos (pergaminhos INT, FLOAT, STRING, BOOLEAN como dica) | miniatura da Vila | logo depois do título |
-| 2 | Lago das Operações | + − × ÷ (baús 4+2, 6−1, 3×2) | barco e baús no pôr do sol | 60 s ou nível 4 |
+| 1.5 | **Trilha até o Lago** (plataforma 2D) | Sequência: um passo depois do outro | montada com a própria arte da fase | 60 s ou nível 4 |
+| 2 | Lago das Operações | + − × ÷ (baús 4+2, 6−1, 3×2) | barco e baús no pôr do sol | logo depois da Trilha |
 | 3 | Laços de Repetição | FOR (guerreiro) vs WHILE (mago) | cartão FOR vs WHILE | 120 s ou nível 7 |
 | Final | Castelo do Objetivo Final | Algoritmo | barco indo ao castelo à noite | 180 s ou nível 10 |
 
 Os dados ficam em `scripts/mundo/dados_fases.gd`. A arte de cada tela cobre a tela inteira (modo "cover"); o campo `foco` escolhe que parte da arte fica no centro e `filtro` escolhe entre `"suave"` e `"pixel"`. Hoje a fase muda a tela de abertura e o nome na HUD; a arena e os inimigos ainda são os mesmos.
+
+### Fases de plataforma 2D (desde 29/11/2026)
+
+Entre as arenas entram fases curtas de plataforma, vistas de lado (`"tipo": "plataforma"` em `dados_fases.gd`). Quando chega a vez dela, o jogo guarda vida, XP, nível e tempo (`Progresso`), abre a cena 2D e, no portal do fim (`return;`), volta para a arena já na fase seguinte.
+
+| Elemento | Como funciona |
+| --- | --- |
+| Pulo | altura variável (soltar o botão corta o pulo), *coyote time* 0,1 s, *buffer* 0,12 s |
+| Bloco de código `{ }` | bater por baixo = +3 XP e uma gema sai pulando; vira um bloco cinza com `;` |
+| Gema / chave de código | +1 XP / +5 XP (3 chaves na Trilha) |
+| Joaninha | anda e vira na parede ou na beirada; pisão = +2 XP; encostão = −10 de vida e empurrão |
+| Buraco | −15 de vida e volta para o último checkpoint |
+| Vida zerada | não perde a partida: volta para o checkpoint com metade da vida |
+| Portal `return;` | fim da fase (em programação, `return` = "terminei, volta") |
+
+A fase é um **mapa de texto** (cada letra = um tile de 32 px). A legenda está no começo de `scripts/plataforma/fase_plataforma.gd`. Visual: céu azul de tarde, 5 camadas de parallax, tiles de grama/terra, plataformas de "placa de circuito" e tijolos de bits `0`/`1`. Todos os desenhos são próprios: nada de personagens, blocos, canos ou cenários de outros jogos.
 
 ## Inimigos
 
