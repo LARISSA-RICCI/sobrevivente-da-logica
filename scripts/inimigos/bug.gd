@@ -60,7 +60,8 @@ func _physics_process(delta: float) -> void:
 
 	# Contagem regressiva do tempo de recarga do golpe.
 	_recarga -= delta
-	if distancia < distancia_ataque and _recarga <= 0.0:
+	# (dano 0 = bug de treino do tutorial: encosta, mas não machuca)
+	if distancia < distancia_ataque and _recarga <= 0.0 and dano > 0:
 		_jogador.receber_dano(dano)
 		_recarga = intervalo_dano
 

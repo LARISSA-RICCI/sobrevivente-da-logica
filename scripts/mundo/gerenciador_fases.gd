@@ -9,6 +9,10 @@ extends Node
 #      chega no "comeca_no_tempo" OU no "comeca_no_nivel" da próxima fase,
 #      pausa o jogo e mostra a tela dela.
 #
+#   2b. TUTORIAL: na primeira partida, logo depois da tela da Fase 1,
+#      roda o tutorial (scripts/ui/tutorial.gd). Enquanto ele roda, nenhuma
+#      fase nova começa (_ocupado = true) e o relógio não anda.
+#
 #   3. Fase de PLATAFORMA ("tipo": "plataforma"): guarda vida/XP/tempo no
 #      Progresso e troca para a cena 2D. Quando ela volta (portal do fim),
 #      este script devolve os números e já começa a fase seguinte.
@@ -36,6 +40,7 @@ var _ocupado: bool = false     # true enquanto uma tela está aberta
 @onready var principal: Node = get_parent()
 @onready var jogador: Node = get_parent().get_node("Jogador")
 @onready var tela_de_fase: CanvasLayer = get_parent().get_node("TelaDeFase")
+@onready var tutorial: CanvasLayer = get_parent().get_node("Tutorial")
 
 
 func _ready() -> void:
@@ -96,7 +101,26 @@ func _ir_para_fase(indice: int) -> void:
 		get_tree().paused = false
 		get_tree().change_scene_to_file(dados["cena"])
 		return
+	# Primeira partida: tutorial logo depois da tela da Fase 1 (Vila).
+	if indice == 0 and _tutorial_agora():
+		await tutorial.comecar()
 	_ocupado = false
+
+
+# O tutorial roda só na Fase 1 da primeira vez (ou se pediram para rever
+# com ?tutorial=1 / --tutorial). As ferramentas de print/teste que pulam
+# as telas também pulam o tutorial, a não ser que peçam ele ("forcar_tutorial").
+static var _tutorial_ja_rodou_nesta_sessao: bool = false
+
+func _tutorial_agora() -> bool:
+	if get_tree().root.has_meta("forcar_tutorial"):
+		return true
+	if not mostrar_telas or _tutorial_ja_rodou_nesta_sessao:
+		return false
+	if not tutorial.deve_mostrar():
+		return false
+	_tutorial_ja_rodou_nesta_sessao = true   # "Jogar de novo" não repete o --tutorial
+	return true
 
 
 # F9 = atalho de teste: vai para a próxima fase de plataforma agora.

@@ -16,6 +16,14 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   - Prints de antes e depois: `docs/imagens/tipografia-antes-*.png` e `docs/imagens/tipografia-depois-*.png`.
 
 ### Adicionado
+- **Tutorial na primeira partida** (29/11/2026): aparece logo depois da tela da Fase 1 (Vila). São 5 passos curtos (andar, girar a câmera, ataque automático, chute e gemas de XP) e cada um avança sozinho quando ela faz a ação; **Próximo** / Enter também avança.
+  - Os textos e ícones mudam conforme o aparelho (teclado ou toque). No celular a caixa fica 1,35x maior.
+  - **Pular tutorial** está sempre visível no canto de cima, à direita; **Esc** também pula.
+  - Enquanto ele roda, o spawner fica pausado e só aparecem 2 bugs de treino (lentos, dano 0); o relógio da fase não anda. No passo do chute, o ataque automático descansa.
+  - Só aparece uma vez: grava `visto` em `user://configuracoes.cfg` (ConfigFile). Para rever: `?tutorial=1` no link ou `-- --tutorial` no computador.
+  - Visual pixel art: caixa roxa com contorno escuro, teclas desenhadas (fonte Press Start 2P do tema) e ícones novos de mouse, joystick e dedo arrastando (`scripts/ferramentas/gerar_icones_tutorial.py`).
+  - `scripts/ui/tutorial.gd`; `bug.gd` não dá dano quando o dano é 0.
+  - Testes: `scripts/ferramentas/testar_tutorial.gd` (um robô faz os 5 passos e confere o aviso gravado ao concluir e ao pular). Prints: `capturar_tutorial.gd`.
 - **Chute manual na arena 3D** (29/11/2026, pedido da Larissa): tecla **F** ou **botão direito do mouse**, e no celular o botão de toque **Chutar** (embaixo à direita).
   - Acerta os bugs a até 1,5 m, tira 2 de vida (o tiro automático tira 1) e empurra o bug para longe (*knockback*). Recarga de 0,5 s.
   - Feedback: a personagem dá um tranco na direção do bug e sai uma faísca no ponto do chute.

@@ -9,6 +9,7 @@ var tempo_decorrido: float = 0.0   # segundos que a partida já durou
 @onready var jogador: CharacterBody3D = $Jogador
 @onready var hud: CanvasLayer = $Hud
 @onready var gerenciador_fases: Node = $GerenciadorFases
+@onready var tutorial: CanvasLayer = $Tutorial
 
 
 func _ready() -> void:
@@ -24,8 +25,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	# Só conta o tempo enquanto o jogador está vivo.
-	if not jogador.esta_morto():
+	# Só conta o tempo enquanto o jogador está vivo e o tutorial não está rodando.
+	if not jogador.esta_morto() and not tutorial.rodando:
 		tempo_decorrido += delta
 		hud.atualizar_tempo(tempo_decorrido)
 

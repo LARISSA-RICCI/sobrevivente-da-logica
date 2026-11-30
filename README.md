@@ -42,6 +42,20 @@ Corra e pule até o portal `return;`. Bata nos blocos `{ }` por baixo para ganha
 
 Quanto mais tempo você sobrevive, mais difícil fica. 🐛
 
+## 🎓 Tutorial da primeira partida
+
+Na **primeira vez** que você joga, logo depois da tela da Fase 1, aparece um tutorial curtinho em 5 passos: **andar**, **girar a câmera**, **ataque automático**, **chute** e **gemas de XP**. Cada passo avança sozinho quando você faz a ação (ou clique em **Próximo** / aperte **Enter**). Enquanto ele roda, só aparecem 2 *bugs de treino* lentos que não tiram vida, e o relógio da fase fica parado.
+
+Os textos mudam conforme o aparelho (teclado e mouse ou tela de toque). **Pular tutorial** (canto de cima, à direita) ou **Esc** encerra na hora. Se o mouse estiver preso, o primeiro Esc só solta o mouse e o segundo pula.
+
+Depois de concluído ou pulado, ele não aparece mais: o jogo grava `[tutorial] visto=true` em `user://configuracoes.cfg` (no navegador, isso fica salvo no próprio navegador). **Para rever:**
+- no navegador: **https://larissa-ricci.github.io/sobrevivente-da-logica/?tutorial=1**
+- no computador: `godot --path . -- --tutorial`
+
+| Passo 1: andar (PC) | Passo 4: chute (PC) | No celular |
+| --- | --- | --- |
+| ![caixa do tutorial com as teclas W A S D e as setas desenhadas como teclas](docs/imagens/tutorial-andar.png) | ![passo do chute com a tecla F e um bug de treino chegando](docs/imagens/tutorial-chute.png) | ![tutorial no celular mostrando o botão Chutar](docs/imagens/tutorial-celular.png) |
+
 ## 🖼️ Telas de fase
 
 O jogo abre com uma **tela de título** (o avatar da Larissa) e cada fase começa com uma **tela de abertura** feita com as artes dela, explicando o conceito de lógica da fase. O jogo pausa; toque na tela ou aperte uma tecla para continuar.
@@ -74,6 +88,7 @@ Os chefes serão o **FOR** (guerreiro) e o **WHILE** (mago). Veja os planos em [
 - **Celular / tablet:** metade **esquerda** da tela = joystick para andar; metade **direita** = arraste o dedo para girar a câmera.
 - O ataque é automático!
 - **Chute (arena 3D):** aperte **F** ou o **botão direito do mouse** (no celular, o botão roxo **Chutar**, embaixo à direita). Ele acerta os bugs a até **1,5 m** dela: tira **2 de vida** e empurra o bug para longe. Recarga de **0,5 s** entre um chute e outro.
+- **Tutorial:** **Enter** = próximo passo; **Esc** = pular. Para rever: `?tutorial=1` no link ou `-- --tutorial` no computador (veja [Tutorial](#-tutorial-da-primeira-partida)).
 - **Fase de plataforma:** setas ou A/D andam; **Espaço**, W ou ↑ pulam (segure para pular mais alto). No celular aparecem botões: esquerda e direita embaixo à esquerda, pular embaixo à direita.
 
 ## 🚀 Como abrir no Godot 4

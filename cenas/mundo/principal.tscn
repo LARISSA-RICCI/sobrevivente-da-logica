@@ -1,5 +1,7 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=18 format=3]
 
+[ext_resource type="Script" path="res://scripts/ui/tutorial.gd" id="22_tutorial"]
+[ext_resource type="PackedScene" path="res://cenas/mundo/gema_xp.tscn" id="23_gema"]
 [ext_resource type="Script" path="res://scripts/ui/botao_chutar.gd" id="20_botao_chutar"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/botao_chutar.png" id="21_tex_chutar"]
 [ext_resource type="Script" path="res://scripts/mundo/principal.gd" id="1_script"]
@@ -68,6 +70,12 @@ script = ExtResource("20_botao_chutar")
 
 ; Tela de fase (título, abertura de cada fase). Começa escondida.
 [node name="TelaDeFase" parent="." instance=ExtResource("8_tela_fase")]
+
+; Tutorial da primeira partida (5 passos; some depois de visto ou pulado).
+[node name="Tutorial" type="CanvasLayer" parent="."]
+script = ExtResource("22_tutorial")
+cena_bug = ExtResource("6_bug")
+cena_gema = ExtResource("23_gema")
 
 ; Decide quando cada fase começa (dados em scripts/mundo/dados_fases.gd).
 [node name="GerenciadorFases" type="Node" parent="."]
