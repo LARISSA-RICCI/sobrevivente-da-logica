@@ -19,9 +19,10 @@ extends RefCounted
 #   "comeca_no_tempo" -> a fase começa quando a partida chega a estes segundos...
 #   "comeca_no_nivel" -> ...OU quando a jogadora chega a este nível (o que vier primeiro)
 #   "id"              -> apelido curto (usado no atalho de teste ?fase=trilha)
-#   "tipo"            -> "arena" (padrão: a arena 3D com a câmera atrás dela)
-#                        ou "plataforma" (fase 3D vista de lado, numa cena própria)
-#   "cena"            -> (só plataforma) a cena .tscn da fase
+#   "tipo"            -> "arena" (padrão: a arena 3D com a câmera atrás dela),
+#                        "plataforma" (fase 3D vista de lado, numa cena própria)
+#                        ou "nave" (minigame 2D estilo Space Invaders)
+#   "cena"            -> (plataforma ou nave) a cena .tscn da fase
 #
 # FASES MISTAS (decisão de 29/11/2026, a pedido da Larissa): a partida
 # alterna arenas 3D e fases de plataforma vistas de lado (3D "2.5D"
@@ -111,6 +112,23 @@ const FASES := [
 		"dicas": [],
 		"comeca_no_tempo": 120.0,
 		"comeca_no_nivel": 7,
+	},
+	{
+		"id": "nave",
+		"tipo": "nave",
+		"cena": "res://cenas/nave/nave_dos_arrays.tscn",
+		"nome": "Fase 4: Nave dos Arrays",
+		"conceito": "Arrays e matrizes",
+		"texto": "Um array guarda vários valores em fila, cada um com um índice: bugs[0], bugs[1], bugs[2]... Os invasores estão em uma matriz (um array de arrays): bugs[linha][coluna]. Derrube as 3 ondas para seguir em frente!",
+		"imagem": PASTA + "fase_nave_dos_arrays.png",
+		"foco": Vector2(0.5, 0.5),
+		"filtro": "pixel",
+		"dicas": [],
+		# Começa quando a fase dos Laços chega nestes números. Ao limpar as
+		# 3 ondas, o jogo volta para a arena já no Castelo (como a Trilha
+		# volta já no Lago).
+		"comeca_no_tempo": 180.0,
+		"comeca_no_nivel": 10,
 	},
 	{
 		"id": "castelo",

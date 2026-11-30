@@ -45,6 +45,7 @@ Legenda: ✅ feito · 🔜 próximo · 💡 ideia
 
 - ✅ Telas de fase com as artes da Larissa (título, Vila, Lago das Operações, FOR vs WHILE, Castelo), gerenciador de fases por tempo/nível e nome da fase na HUD (29/11/2026).
 - ✅ **Fases mistas**: primeira fase de plataforma 2D, "Trilha até o Lago", entre a Vila e o Lago, com o progresso (vida/XP/tempo) passando entre as cenas (29/11/2026).
+- ✅ **Nave dos Arrays**: fase estilo Space Invaders / Atari entre os Laços e o Castelo, ensinando arrays e matrizes (30/11/2026).
 - 🔜 Mais fases de plataforma (ex.: "Ponte dos Laços" antes do Castelo), com inimigos novos (formiga `null`, abelha que voa em laço).
 - 🔜 Sons de pulo, pisão e coleta na fase de plataforma.
 - 🔜 Cada fase mudar de verdade o cenário (cores, decoração) e os inimigos.

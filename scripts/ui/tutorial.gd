@@ -107,7 +107,7 @@ var _ultimo_giro: Vector2
 var _bugs_treino: Array[Node] = []
 
 @onready var principal: Node = get_parent()
-@onready var jogador: Node3D = get_parent().get_node("Jogador")
+@onready var jogador: Node3D = get_parent().get_node_or_null("Jogador") as Node3D
 
 # Partes da interface (criadas em _montar_interface)
 var _raiz: Control
@@ -282,7 +282,8 @@ func _encerrar(concluido: bool) -> void:
 	rodando = false
 	passo = -1
 	marcar_visto("concluido" if concluido else "pulado")
-	jogador.ataque.process_mode = Node.PROCESS_MODE_INHERIT
+	if jogador != null and jogador.get("ataque") != null:
+		jogador.ataque.process_mode = Node.PROCESS_MODE_INHERIT
 	for bug in _bugs_treino:
 		if is_instance_valid(bug):
 			bug.queue_free()
@@ -572,5 +573,12 @@ func _ajustar_escala() -> void:
 
 
 func _ligar_sinais() -> void:
-	jogador.get_node("Chute").chutou.connect(_ao_chutar)
-	jogador.xp_mudou.connect(_ao_mudar_xp)
+	# Na Nave dos Arrays não tem Jogador 3D: os cartões da pausa ainda
+	# funcionam, só o tutorial guiado (que nasce bugs de treino) precisa dele.
+	if jogador == null:
+		return
+	var chute := jogador.get_node_or_null("Chute")
+	if chute and chute.has_signal("chutou"):
+		chute.chutou.connect(_ao_chutar)
+	if jogador.has_signal("xp_mudou"):
+		jogador.xp_mudou.connect(_ao_mudar_xp)

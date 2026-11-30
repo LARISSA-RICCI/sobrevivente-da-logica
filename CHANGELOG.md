@@ -7,6 +7,14 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Unreleased]
 
+### Adicionado
+- **Fase 4: Nave dos Arrays** (30/11/2026, pedido da Larissa): um *Space Invaders* em pixel art, no estilo Atari, entre os Laços e o Castelo. Ensina **arrays e matrizes**.
+  - A Lex pilota uma navezinha (ela aparece no cockpit) e atira nos bugs que descem em uma grade 5×8. Cada invasor tem o índice `bugs[linha][coluna]`. No começo, um cartão explica: *um array guarda vários valores em fila; os bugs estão em uma matriz*. Ao acertar, aparece `bugs[2][4] = null`.
+  - **Controles:** A/D ou setas para os lados; **Espaço** ou **clique esquerdo** para atirar (ação `atirar`). No celular: setas, botão **Atirar** e arrasto. **Esc** / **P** / **II** abrem a pausa com Tutorial.
+  - 3 ondas cada vez mais rápidas, barreiras de blocos `{ }` que se quebram, um *bug bônus* (disco) de vez em quando, pontos na HUD e a mesma barra de vida (34 de dano por tiro; em 0, Fim de jogo). Ao limpar as 3 ondas, a partida volta para a arena já no Castelo, com vida/XP/nível.
+  - Visual: paleta curta, pixels quadradões, céu com estrelas em parallax e *scanlines* leves.
+  - Arte gerada em `scripts/ferramentas/gerar_nave.py`. Código: `scripts/nave/fase_nave.gd`, `estrelas.gd`. Atalho: `?fase=nave` / `--fase=nave`. Teste: `testar_nave.gd`. Prints: `docs/imagens/nave-arrays.png` e `nave-arrays-celular.png`.
+
 ### Alterado
 - **Capa com o vídeo de apresentação da Lex** (30/11/2026, a pedido da Larissa): a tela de título deixou de ser o avatar ampliado e passou a usar o vídeo de apresentação (42 s, em loop).
   - O vídeo entra **inteiro**, em quadrado, sem esticar (modo "contain"). Nas laterais (16:9 e 20:9) fica uma versão desfocada e escurecida do pôr do sol.

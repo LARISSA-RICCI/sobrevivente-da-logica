@@ -1,6 +1,6 @@
 extends CanvasLayer
 # ---------------------------------------------------------------------------
-# MENU DE PAUSA (arena 3D): Esc ou P pausa o jogo e mostra "Continuar" e
+# MENU DE PAUSA (arena 3D e Nave dos Arrays): Esc ou P pausa o jogo e mostra "Continuar" e
 # "Tutorial". No canto de cima, à direita, tem um botãozinho "II" (bom no
 # celular, que não tem Esc) que faz a mesma coisa.
 #
@@ -27,9 +27,7 @@ const COR_DESTAQUE := Color(0.94, 0.54, 0.14, 1)
 var aberto: bool = false
 
 @onready var principal: Node = get_parent()
-@onready var jogador: Node = get_parent().get_node("Jogador")
 @onready var tutorial: CanvasLayer = get_parent().get_node("Tutorial")
-@onready var gerenciador: Node = get_parent().get_node("GerenciadorFases")
 
 var _botao_pausa: Button
 var _painel: Control
@@ -45,9 +43,20 @@ func _ready() -> void:
 
 # Pode pausar agora? (veja a lista lá em cima)
 func pode_pausar() -> bool:
-	return not aberto and not get_tree().paused and not tutorial.rodando \
-		and not tutorial.em_cartoes and not jogador.esta_morto() \
-		and not gerenciador.ocupado()
+	if aberto or get_tree().paused or tutorial.rodando or tutorial.em_cartoes:
+		return false
+	var jogador := principal.get_node_or_null("Jogador")
+	if jogador and jogador.has_method("esta_morto") and jogador.esta_morto():
+		return false
+	var gerenciador := principal.get_node_or_null("GerenciadorFases")
+	if gerenciador and gerenciador.has_method("ocupado") and gerenciador.ocupado():
+		return false
+	# Fase com cena própria (ex.: Nave dos Arrays) expõe ocupado/esta_morto no raiz.
+	if principal.has_method("ocupado") and principal.ocupado():
+		return false
+	if principal.has_method("esta_morto") and principal.esta_morto():
+		return false
+	return true
 
 
 func abrir() -> void:

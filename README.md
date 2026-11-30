@@ -66,6 +66,23 @@ Corra e pule até o portal `return;`. Bata nos blocos `{ }` por baixo para ganha
 
 **Para ir direto para ela:** abra **https://larissa-ricci.github.io/sobrevivente-da-logica/?fase=trilha**, rode `godot --path . -- --fase=trilha` no computador, ou aperte **F9** durante a arena.
 
+### 🚀 Fase Nave dos Arrays (estilo Space Invaders / Atari)
+
+| No PC | No celular deitado (botões de toque) |
+| --- | --- |
+| ![fase Nave dos Arrays: a Lex numa nave atirando numa grade de bugs com índices [linha][coluna], barreiras de código e um céu estrelado](docs/imagens/nave-arrays.png) | ![a mesma fase no celular, com setas, botão Atirar e o menu de pausa](docs/imagens/nave-arrays-celular.png) |
+
+Depois dos **Laços** e antes do **Castelo**, a Lex entra numa **navezinha** (ela aparece no cockpit: cabelo cacheado, fone azul e blusa roxa) e atira nos bugs que descem em formação, no estilo *Space Invaders*. A fase ensina **arrays e matrizes**: cada invasor tem o índice `bugs[linha][coluna]` escrito embaixo, e no começo aparece um cartão: *“um array guarda vários valores em fila; os bugs estão em uma matriz”*. Quando um bug cai, aparece `bugs[2][4] = null`.
+
+- **3 ondas**, cada uma mais rápida. Limpar as 3 volta para a arena já no Castelo, com a mesma vida, XP e nível.
+- Tem **barreiras** feitas de blocos `{ }` que vão quebrando, e de vez em quando um **bug bônus** (disco) atravessa o céu.
+- A vida é a mesma barra da HUD. Levar um tiro tira 34 de vida; em 0 aparece o **Fim de jogo**.
+- Visual de Atari: paleta curta, pixels quadradões, céu com estrelas em parallax e um véu bem leve de *scanlines*.
+
+**Controles:** A/D ou setas para ir para os lados; **Espaço** ou **clique esquerdo** para atirar. No celular: setas à esquerda, botão **Atirar** à direita, ou **arraste** o dedo para mover a nave. **Esc** ou **P** (e o botão **II**) abrem a pausa com Tutorial, igual na arena.
+
+**Para ir direto para ela:** abra **https://larissa-ricci.github.io/sobrevivente-da-logica/?fase=nave**, rode `godot --path . -- --fase=nave` no computador, ou aperte **F9** na fase dos Laços.
+
 Quanto mais tempo você sobrevive, mais difícil fica. 🐛
 
 ## 🎓 Tutorial da primeira partida
@@ -100,8 +117,10 @@ O jogo abre com uma **tela de título**: o **vídeo de apresentação da Lex** r
 | Título | Fase 1: Vila das Variáveis | Trilha até o Lago (plataforma) |
 | --- | --- | --- |
 | ![título](docs/imagens/telas/0_titulo.png) | ![fase 1](docs/imagens/telas/1_vila.png) | ![trilha](docs/imagens/telas/2_trilha.png) |
-| **Fase 2: Lago Loop** | **Fase 3: Laços FOR vs WHILE** | **Final: Castelo** |
-| ![fase 2](docs/imagens/telas/3_lago.png) | ![fase 3](docs/imagens/telas/4_lacos.png) | ![final](docs/imagens/telas/5_castelo.png) |
+| **Fase 2: Lago Loop** | **Fase 3: Laços FOR vs WHILE** | **Fase 4: Nave dos Arrays** |
+| ![fase 2](docs/imagens/telas/3_lago.png) | ![fase 3](docs/imagens/telas/4_lacos.png) | ![nave](docs/imagens/telas/5_nave.png) |
+| **Final: Castelo** |  |  |
+| ![final](docs/imagens/telas/5_castelo.png) |  |  |
 
 Para mudar textos, imagens ou quando cada fase começa, edite só `scripts/mundo/dados_fases.gd`.
 
@@ -126,6 +145,7 @@ O mundo é dividido em áreas inspiradas em conceitos de lógica de programaçã
 - **Arena das Operações**
 - **Bifurcação Condicional** (se / senão)
 - **Lago / Templo dos Laços**
+- **Nave dos Arrays** (vetores e matrizes, estilo Space Invaders)
 - **Portão de Entrada / Saída**
 - **Castelo do Objetivo Final**
 
@@ -139,7 +159,8 @@ Os chefes serão o **FOR** (guerreiro) e o **WHILE** (mago). Veja os planos em [
 - **Chute (arena 3D):** aperte **F** ou o **botão direito do mouse** (no celular, o botão roxo **Chutar**, embaixo à direita, ao lado do Pular). Ele acerta os bugs a até **2,5 m** dela: tira **3 de vida** (o bug comum cai num chute) e empurra o bug para longe. Recarga de **0,5 s**, com o texto *CHUTE!* e uma barrinha de recarga.
 - **Zona segura (laguinho da Vila):** no meio do lago tem um deck de madeira. Ande na água rasa até ele (as pedrinhas mostram o caminho). Os bugs que entram na água afundam e não soltam XP. Para ir direto à Vila: `?fase=vila` no link ou `godot --path . -- --fase=vila`.
 - **Pergaminhos (Vila das Variáveis):** pegue os 4 (INT, FLOAT, STRING, BOOLEAN) para terminar a fase. O card fecha com **clique**, **toque** ou **Enter**. A setinha da HUD aponta para o mais próximo (o escondido atrás da barraca só entra na seta depois dos outros, ou quando você chega perto).
-- **Pausa:** **Esc** ou **P** (no celular, o botão **II** no canto de cima, à direita): Continuar ou Tutorial.
+- **Pausa:** **Esc** ou **P** (no celular, o botão **II** no canto de cima, à direita): Continuar ou Tutorial. Também funciona na Nave dos Arrays.
+- **Nave dos Arrays:** A/D ou setas para mover; **Espaço** ou **clique esquerdo** para atirar. No celular, setas + botão **Atirar**, ou arraste o dedo. Para ir direto: `?fase=nave` ou `godot --path . -- --fase=nave`.
 - **Tutorial:** **Enter** = próximo passo; **Esc** = pular. Na tela de título, **T** ou o botão **Tutorial**. Para rever: `?tutorial=1` no link ou `-- --tutorial` no computador (veja [Tutorial](#-tutorial-da-primeira-partida)).
 - **Cenas de história:** **Enter** / **espaço** / clique = próximo quadro; **Esc** ou **Pular** = pular a cena. Para rever: `?historia=1` ou `-- --historia` (veja [História do Lago Loop](#-história-do-lago-loop)).
 - **Fase de plataforma:** setas ou A/D andam; **Espaço**, W ou ↑ pulam (segure para pular mais alto). No celular aparecem botões: esquerda e direita embaixo à esquerda, pular embaixo à direita.
@@ -174,7 +195,7 @@ Os chefes serão o **FOR** (guerreiro) e o **WHILE** (mago). Veja os planos em [
 | `scripts/mundo/dados_historias.gd` | Quadros e legendas das cenas de história (Lago Loop e pausa do Castelo) |
 | `cenas/ui/cena_historia.tscn` + `scripts/ui/cena_historia.gd` | Cutscene em quadros (pausa o jogo, avança com clique/Enter, botão Pular) |
 | `assets/historia/lago_loop/` | Artes da história do Lago Loop (e a dica da chave condicional) |
-| `scripts/mundo/gerenciador_fases.gd` | Mostra o título, as cenas de história e a tela de cada fase na hora certa e troca para as fases de plataforma (atalhos F9 e `?fase=`) |
+| `scripts/mundo/gerenciador_fases.gd` | Mostra o título, as cenas de história e a tela de cada fase na hora certa e troca para as fases com cena própria (Trilha e Nave dos Arrays; atalhos F9 e `?fase=`) |
 | `scripts/mundo/progresso.gd` | Guarda vida, XP, nível e tempo quando o jogo troca de cena (arena ↔ plataforma) |
 | `cenas/plataforma/` + `scripts/plataforma/` | **Fases de plataforma 3D vistas de lado**: `fase_plataforma.gd` (monta a fase 3D a partir do mapa de texto: blocos numa malha só, colisões, fundo em profundidade e câmera lateral), `trilha_ate_o_lago.gd` (o mapa), jogadora (CharacterBody3D travada no plano X/Y), joaninha, bloco `{ }`, gemas/chaves, checkpoint e portal |
 | `assets/sprites/plataforma/` | Pixel art da fase de plataforma (tiles, `tiles_3d.png` com os topos dos blocos, personagem pequena, joaninha, camadas do fundo, botões de toque) |
@@ -185,7 +206,7 @@ Os chefes serão o **FOR** (guerreiro) e o **WHILE** (mago). Veja os planos em [
 | `assets/sprites/cenario/`, `inimigos/`, `itens/` | Sprites pixel art do cenário, do Bug, do projétil, da gema e dos ícones da HUD |
 | `assets/texturas/` | Texturas do chão e o céu panorâmico do pôr do sol |
 | `assets/tema_pixel.tres` + `assets/fontes/` | Tema da interface: **Press Start 2P** nos títulos (SIL OFL, `OFL-PressStart2P.txt`) e **Pixel Operator** nos textos corridos (CC0, `CC0-PixelOperator.txt`). Tamanhos da grade, sem suavização, com contorno e sombra. Prints de antes e depois em `docs/imagens/tipografia-antes-*.png` e `tipografia-depois-*.png`. |
-| `scripts/ferramentas/` | Ferramentas: **gerar toda a pixel art do cenário** (`gerar_pixel_art.py`), os pergaminhos (`gerar_pergaminhos.py`), recortar os sprites da personagem (`recortar_personagem.py`) e as artes das telas (`recortar_telas_de_fase.py`) e tirar screenshots (`capturar_tela.gd`, `capturar_telas_de_fase.gd`, `capturar_plataforma.gd`) |
+| `scripts/ferramentas/` | Ferramentas: **gerar toda a pixel art do cenário** (`gerar_pixel_art.py`), os pergaminhos (`gerar_pergaminhos.py`), recortar os sprites da personagem (`recortar_personagem.py`) e as artes das telas (`recortar_telas_de_fase.py`) a arte da Nave dos Arrays (`gerar_nave.py`) e tirar screenshots (`capturar_tela.gd`, `capturar_telas_de_fase.gd`, `capturar_plataforma.gd`, `capturar_nave.gd`) |
 
 ### 🌳 Como mudar a pixel art do cenário
 
@@ -230,11 +251,13 @@ Toda a arte do cenário (árvores, barracas, casas, chão, céu, Bug...) é **de
 5. Na Vila, pegue os **4 pergaminhos** (o contador no canto mostra 0/4) para ir à Trilha. Se o relógio chegar a 1 minuto ou você chegar ao nível 4 antes, a HUD avisa para coletar os que faltam. Para testar rápido, use `?fase=trilha` ou F9.
 6. Deixe a vida acabar para ver a tela de **Fim de jogo** e clique em **Jogar de novo**.
 7. **Fase de plataforma:** aperte **F9** na arena (ou use `?fase=trilha` no link) e chegue ao portal: o jogo volta para a arena já na Fase 2 (Lago Loop), com o mesmo nível. Antes da tela da fase, roda a cena de história (se ainda não foi vista).
+7b. **Nave dos Arrays:** `?fase=nave` no link ou `godot --path . -- --fase=nave`. Derrube as 3 ondas para ir ao Castelo. No celular, teste o botão **Atirar** e o arrasto.
 8. **Teste automático da plataforma 3D**: `godot --headless --fixed-fps 60 --path . --script res://scripts/ferramentas/testar_plataforma.gd` (com `--fixed-fps 60` roda em ~1 s). Ele confere a altura do pulo (igual à do 2D), a plataforma fina `=` (atravessa por baixo e fica em cima), o buraco (tira vida e volta para o checkpoint) e um robô joga a fase até o portal e volta para a arena. Tem que aparecer `TESTE PASSOU`. Print: `xvfb-run godot --path . --script res://scripts/ferramentas/capturar_plataforma.gd -- docs/imagens/plataforma-3d.png 48` (o último número é onde a Lex aparece, em blocos).
 8b. **Teste automático dos pergaminhos da Vila**: `godot --headless --path . --script res://scripts/ferramentas/testar_pergaminhos.gd`. Tem que aparecer `TESTE PERGAMINHOS PASSOU`.
 8c. **Teste automático da Vila nova**: `godot --headless --path . --script res://scripts/ferramentas/testar_vila_nova.gd` (tamanho da arena, colisão das casas, spawner fora das casas, computadores com dica). Tem que aparecer `TESTE VILA NOVA PASSOU`. Para tirar uma foto da Vila de um ponto de vista livre: `godot --path . --script res://scripts/ferramentas/capturar_vila.gd -- docs/imagens/vila-nova.png 0,6.8,6 0,0,-22 62 0,-0.5`.
 8d. **Teste automático do pulo e do pisão na arena**: `godot --headless --fixed-fps 60 --path . --script res://scripts/ferramentas/testar_pulo.gd`. Tem que aparecer `TESTE PULO PASSOU`. Print: `xvfb-run godot --path . --script res://scripts/ferramentas/capturar_pulo_chute.gd -- pulo docs/imagens/pulo-lex.png`.
 8e. **Teste automático do chute**: `godot --headless --path . --script res://scripts/ferramentas/testar_chute.gd`. Tem que aparecer `TESTE CHUTE PASSOU`. Print: `xvfb-run godot --path . --script res://scripts/ferramentas/capturar_pulo_chute.gd -- chute docs/imagens/chute-lex.png`.
+8f. **Teste automático da Nave dos Arrays**: `godot --headless --fixed-fps 60 --path . --script res://scripts/ferramentas/testar_nave.gd`. Ele confere o movimento da nave, o tiro que derruba um invasor, a troca de onda e a volta para o Castelo, e que levar um tiro tira vida (em 0 aparece o Fim de jogo). Tem que aparecer `TESTE PASSOU`. Print: `xvfb-run godot --path . --script res://scripts/ferramentas/capturar_nave.gd -- docs/imagens/nave-arrays.png`.
 9. Para testar o toque no PC: exporte para Web e use o "modo celular" das ferramentas de desenvolvedor do navegador (F12).
 
 ## ▶️ Como rodar

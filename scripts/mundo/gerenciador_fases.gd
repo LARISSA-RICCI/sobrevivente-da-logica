@@ -24,14 +24,16 @@ extends Node
 #      (IF/ELSE), chegada ao castelo no fim do Lago, e uma pausa/revisão
 #      antes do Castelo. Cada uma aparece uma vez (ver dados_historias.gd).
 #
-#   3. Fase de PLATAFORMA ("tipo": "plataforma"): guarda vida/XP/tempo no
-#      Progresso e troca para a cena dela (3D vista de lado). Quando ela volta (portal do fim),
-#      este script devolve os números e já começa a fase seguinte.
+#   3. Fase com CENA PRÓPRIA ("tipo": "plataforma" ou "nave"): guarda
+#      vida/XP/tempo no Progresso e troca para a cena dela. Quando ela
+#      volta (portal da Trilha, ou 3 ondas da Nave dos Arrays), este
+#      script devolve os números e já começa a fase seguinte.
 #
 # Os textos, imagens e marcos de cada fase ficam em scripts/mundo/dados_fases.gd.
 #
 # ATALHOS DE TESTE (para ir direto a uma fase, sem esperar):
-#   - F9 durante a arena: pula para a próxima fase de plataforma.
+#   - F9 durante a arena: pula para a próxima fase com cena própria
+#     (plataforma ou nave).
 #   - No navegador: coloque ?fase=trilha no fim do link.
 #   - No computador: godot --path . -- --fase=trilha
 # ---------------------------------------------------------------------------
@@ -119,8 +121,8 @@ func _ir_para_fase(indice: int) -> void:
 	if mostrar_telas:
 		await _mostrar_historia(dados)
 		await tela_de_fase.mostrar(dados)
-	if dados.get("tipo", "arena") == "plataforma":
-		# guarda tudo e troca para a cena da plataforma (ela volta sozinha no fim)
+	if _e_cena_apartada(dados):
+		# guarda tudo e troca para a cena (ela volta sozinha no fim)
 		Progresso.guardar(jogador, principal.tempo_decorrido, indice + 1)
 		get_tree().paused = false
 		get_tree().change_scene_to_file(dados["cena"])
@@ -173,9 +175,16 @@ func ocupado() -> bool:
 func _unhandled_input(evento: InputEvent) -> void:
 	if evento is InputEventKey and evento.pressed and evento.keycode == KEY_F9 and not _ocupado:
 		for i in range(fase_atual + 1, DadosFases.FASES.size()):
-			if DadosFases.FASES[i].get("tipo", "arena") == "plataforma":
+			if _e_cena_apartada(DadosFases.FASES[i]):
 				_ir_para_fase(i)
 				return
+
+
+# Fase com cena própria (sai da arena e depois volta). Hoje: plataforma
+# (Trilha) e nave (Nave dos Arrays).
+func _e_cena_apartada(dados: Dictionary) -> bool:
+	var tipo: String = str(dados.get("tipo", "arena"))
+	return tipo != "arena" and dados.get("cena", "") != ""
 
 
 # Lê o atalho "fase=..." do link (navegador) ou da linha de comando.
@@ -189,9 +198,12 @@ func _fase_pedida() -> int:
 		if arg.begins_with("--fase="):
 			texto = arg.trim_prefix("--fase=")
 	if OS.has_feature("web"):
-		var busca = JavaScriptBridge.eval("window.location.search", true)
-		if busca is String and "fase=" in busca:
-			texto = busca.split("fase=")[1].split("&")[0]
+		# str(): no HTML5 o eval às vezes não devolve um String nativo.
+		var busca := str(JavaScriptBridge.eval("window.location.search", true))
+		if "fase=" not in busca:
+			busca = str(JavaScriptBridge.eval("window.location.href", true))
+		if "fase=" in busca:
+			texto = busca.split("fase=")[1].split("&")[0].split("#")[0]
 	if texto == "":
 		return -1
 	return DadosFases.indice_de(texto)

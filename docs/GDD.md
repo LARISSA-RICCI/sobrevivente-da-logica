@@ -81,13 +81,19 @@ O ataque é **automático**: o projétil sai sozinho em direção ao inimigo mai
 | 1.5 | **Trilha até o Lago** (plataforma 2D) | Sequência: um passo depois do outro | montada com a própria arte da fase | 60 s ou nível 4 |
 | 2 | Lago das Operações | + − × ÷ (baús 4+2, 6−1, 3×2) | barco e baús no pôr do sol | logo depois da Trilha |
 | 3 | Laços de Repetição | FOR (guerreiro) vs WHILE (mago) | cartão FOR vs WHILE | 120 s ou nível 7 |
-| Final | Castelo do Objetivo Final | Algoritmo | barco indo ao castelo à noite | 180 s ou nível 10 |
+| 4 | **Nave dos Arrays** (Space Invaders 2D) | Arrays e matrizes | gerada (`gerar_nave.py`) | 180 s ou nível 10 (depois dos Laços) |
+| Final | Castelo do Objetivo Final | Algoritmo | barco indo ao castelo à noite | logo depois das 3 ondas da Nave |
 
 Os dados ficam em `scripts/mundo/dados_fases.gd`. A arte de cada tela cobre a tela inteira (modo "cover"); o campo `foco` escolhe que parte da arte fica no centro e `filtro` escolhe entre `"suave"` e `"pixel"`. Hoje a fase muda a tela de abertura e o nome na HUD; a arena e os inimigos ainda são os mesmos.
 
 ### Fases de plataforma 2D (desde 29/11/2026)
 
 Entre as arenas entram fases curtas de plataforma, vistas de lado (`"tipo": "plataforma"` em `dados_fases.gd`). Quando chega a vez dela, o jogo guarda vida, XP, nível e tempo (`Progresso`), abre a cena 2D e, no portal do fim (`return;`), volta para a arena já na fase seguinte.
+
+### Nave dos Arrays (desde 30/11/2026)
+
+Entre os Laços e o Castelo entra um minigame 2D no estilo *Space Invaders* (`"tipo": "nave"`). O fluxo é o mesmo da Trilha: `Progresso` guarda vida/XP/tempo, a cena `cenas/nave/nave_dos_arrays.tscn` roda, e ao limpar 3 ondas o jogo volta para a arena já no Castelo. O conceito é **array/matriz**: a grade de invasores é `bugs[linha][coluna]`.
+
 
 | Elemento | Como funciona |
 | --- | --- |
