@@ -1,45 +1,66 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/itens/icone_coracao.png" id="2_coracao"]
+[ext_resource type="Texture2D" path="res://assets/sprites/itens/icone_gema.png" id="3_gema"]
 
 [node name="Hud" type="CanvasLayer"]
 process_mode = 3
 layer = 10
 script = ExtResource("1_script")
 
+; Ícones em pixel art (coração = vida, gema = XP), ampliados 2x sem borrar.
+[node name="IconeVida" type="TextureRect" parent="."]
+texture_filter = 1
+offset_left = 14.0
+offset_top = 10.0
+offset_right = 40.0
+offset_bottom = 32.0
+texture = ExtResource("2_coracao")
+expand_mode = 1
+
 [node name="RotuloVida" type="Label" parent="."]
-offset_left = 16.0
-offset_top = 8.0
+offset_left = 46.0
+offset_top = 6.0
 offset_right = 320.0
-offset_bottom = 36.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+offset_bottom = 34.0
+theme_override_colors/font_outline_color = Color(0.15, 0.086, 0.12, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 20
 text = "Vida 100/100"
 
 [node name="BarraVida" type="ProgressBar" parent="."]
-offset_left = 16.0
+offset_left = 14.0
 offset_top = 38.0
-offset_right = 256.0
-offset_bottom = 54.0
+offset_right = 274.0
+offset_bottom = 58.0
 value = 100.0
 show_percentage = false
 
+[node name="IconeXP" type="TextureRect" parent="."]
+texture_filter = 1
+offset_left = 18.0
+offset_top = 64.0
+offset_right = 36.0
+offset_bottom = 88.0
+texture = ExtResource("3_gema")
+expand_mode = 1
+
 [node name="RotuloNivel" type="Label" parent="."]
-offset_left = 16.0
-offset_top = 58.0
+offset_left = 46.0
+offset_top = 62.0
 offset_right = 320.0
-offset_bottom = 86.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+offset_bottom = 90.0
+theme_override_colors/font_outline_color = Color(0.15, 0.086, 0.12, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 20
 text = "Nível 1"
 
 [node name="BarraXP" type="ProgressBar" parent="."]
-offset_left = 16.0
-offset_top = 88.0
-offset_right = 256.0
-offset_bottom = 100.0
+offset_left = 14.0
+offset_top = 92.0
+offset_right = 274.0
+offset_bottom = 108.0
 show_percentage = false
 
 [node name="RotuloTempo" type="Label" parent="."]
@@ -51,9 +72,9 @@ offset_top = 8.0
 offset_right = 100.0
 offset_bottom = 44.0
 grow_horizontal = 2
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0.15, 0.086, 0.12, 1)
 theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 30
 text = "00:00"
 horizontal_alignment = 1
 
@@ -65,12 +86,12 @@ anchor_right = 0.5
 offset_left = -260.0
 offset_top = 44.0
 offset_right = 260.0
-offset_bottom = 70.0
+offset_bottom = 72.0
 grow_horizontal = 2
 theme_override_colors/font_color = Color(1, 0.82, 0.4, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0.15, 0.086, 0.12, 1)
 theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 20
 horizontal_alignment = 1
 
 [node name="RotuloDica" type="Label" parent="."]
@@ -79,16 +100,16 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -400.0
-offset_top = -40.0
-offset_right = 400.0
+offset_left = -560.0
+offset_top = -42.0
+offset_right = 560.0
 offset_bottom = -12.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_colors/font_color = Color(1, 1, 1, 0.85)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0.15, 0.086, 0.12, 1)
 theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 20
 text = "WASD/setas: andar  ·  clique + mouse: girar a câmera  ·  Esc: soltar o mouse"
 horizontal_alignment = 1
 
@@ -108,7 +129,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 0.65)
+color = Color(0.15, 0.086, 0.2, 0.75)
 
 [node name="Centro" type="CenterContainer" parent="FimDeJogo"]
 layout_mode = 1
@@ -124,17 +145,18 @@ theme_override_constants/separation = 20
 
 [node name="RotuloTitulo" type="Label" parent="FimDeJogo/Centro/Caixa"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 48
+theme_override_colors/font_color = Color(1, 0.82, 0.4, 1)
+theme_override_font_sizes/font_size = 50
 text = "Fim de jogo!"
 horizontal_alignment = 1
 
 [node name="RotuloResumo" type="Label" parent="FimDeJogo/Centro/Caixa"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 30
 text = "Você sobreviveu 00:00"
 horizontal_alignment = 1
 
 [node name="BotaoReiniciar" type="Button" parent="FimDeJogo/Centro/Caixa"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 30
 text = "Jogar de novo"

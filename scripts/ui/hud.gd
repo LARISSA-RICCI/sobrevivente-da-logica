@@ -33,12 +33,19 @@ func _ready() -> void:
 	tween.tween_property(rotulo_dica, "modulate:a", 0.0, 1.5)
 
 
-# Deixa a barra com a cor desejada e um fundo escuro.
+# Barra no estilo pixel art: quadradona (sem cantos redondos) e com
+# contorno escuro grosso, igual ao contorno dos sprites.
+const COR_CONTORNO := Color("26161f")
+
 func _pintar_barra(barra: ProgressBar, cor: Color) -> void:
 	var preenchimento := StyleBoxFlat.new()
 	preenchimento.bg_color = cor
+	preenchimento.border_color = COR_CONTORNO
+	preenchimento.set_border_width_all(3)
 	var fundo := StyleBoxFlat.new()
-	fundo.bg_color = Color(0, 0, 0, 0.6)
+	fundo.bg_color = Color("3a2238")
+	fundo.border_color = COR_CONTORNO
+	fundo.set_border_width_all(3)
 	barra.add_theme_stylebox_override("fill", preenchimento)
 	barra.add_theme_stylebox_override("background", fundo)
 
