@@ -98,7 +98,7 @@ offset_bottom = -10.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_colors/font_color = Color(1, 1, 1, 0.92)
-text = "WASD/setas: andar  ·  clique + mouse: girar a câmera  ·  Esc ou P: pausa (solta o mouse) e Tutorial"
+text = "WASD/setas: andar  ·  Espaço: pular  ·  F / botão direito: chutar  ·  clique + mouse: girar  ·  Esc ou P: pausa e Tutorial"
 horizontal_alignment = 1
 
 [node name="FimDeJogo" type="Control" parent="."]

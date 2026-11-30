@@ -9,6 +9,9 @@ extends TouchScreenButton
 
 
 func _ready() -> void:
+	# O chute usa este grupo para escurecer o botão durante a recarga.
+	if action == "chutar":
+		add_to_group("botao_chutar")
 	_posicionar()
 	get_viewport().size_changed.connect(_posicionar)
 

@@ -31,10 +31,13 @@ func _ready() -> void:
 	botao_reiniciar.pressed.connect(_reiniciar)
 	# No celular/tablet, mostra a dica dos controles de toque.
 	if DisplayServer.is_touchscreen_available():
-		rotulo_dica.text = "Esquerda da tela: andar  ·  Direita: girar a câmera  ·  II: pausa e Tutorial"
+		rotulo_dica.text = "Esquerda: andar  ·  Direita: girar a câmera  ·  Botões: Pular e Chutar  ·  II: pausa e Tutorial"
 	# A dica some devagarinho depois de 10 segundos.
 	_agendar_sumico_da_dica(10.0)
 	_montar_pergaminhos()
+	# A HUD não pode "comer" o botão direito (chute) nem o clique da câmera:
+	# labels e barras ignoram o mouse; só a tela de fim de jogo captura cliques.
+	_ignorar_mouse_na_hud()
 
 
 # Barra no estilo pixel art: quadradona (sem cantos redondos) e com
@@ -195,3 +198,19 @@ func atualizar_seta_pergaminho(ponto_tela: Vector2, mostrar: bool) -> void:
 			dir = ponto_tela - rect.size * 0.5
 		_seta_pergaminho.rotation = dir.angle() + PI / 2.0   # textura aponta para cima
 		_seta_pergaminho.position = alvo - Vector2(16, 16)
+
+# Labels, barras e ícones da HUD não devem bloquear o clique (o chute é o
+# botão direito do mouse; a dica embaixo da tela cobria quase a largura toda).
+func _ignorar_mouse_na_hud() -> void:
+	for n in get_children():
+		if n == fim_de_jogo:
+			continue
+		_ignorar_mouse(n)
+
+
+func _ignorar_mouse(n: Node) -> void:
+	if n is Control:
+		n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for c in n.get_children():
+		_ignorar_mouse(c)
+

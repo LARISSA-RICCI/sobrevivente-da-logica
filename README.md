@@ -8,7 +8,7 @@
 
 **👉 https://larissa-ricci.github.io/sobrevivente-da-logica/**
 
-Abra o link no PC ou no celular (de preferência com o celular deitado). No PC: WASD/setas para andar e mouse para girar a câmera. No celular: joystick na esquerda da tela e toque para passar as telas de fase. O primeiro carregamento baixa uns 40 MB, então pode demorar um pouco.
+Abra o link no PC ou no celular (de preferência com o celular deitado). No PC: WASD/setas para andar, Espaço para pular, F ou botão direito para chutar, e mouse para girar a câmera. No celular: joystick na esquerda da tela e toque para passar as telas de fase. O primeiro carregamento baixa uns 40 MB, então pode demorar um pouco.
 
 ## 💡 O que é o jogo?
 
@@ -125,10 +125,10 @@ Os chefes serão o **FOR** (guerreiro) e o **WHILE** (mago). Veja os planos em [
 
 ## 🕹️ Controles
 
-- **Teclado e mouse:** WASD ou setas para andar (sempre na direção para onde a câmera olha). **Clique** na tela para prender o mouse e **mexa o mouse** para girar a câmera. **Esc** solta o mouse.
-- **Celular / tablet:** metade **esquerda** da tela = joystick para andar; metade **direita** = arraste o dedo para girar a câmera.
+- **Teclado e mouse:** WASD ou setas para andar (sempre na direção para onde a câmera olha). **Espaço** pula (uns 1,35 m; pise nos bugs para derrubá-los). **Clique** na tela para prender o mouse e **mexa o mouse** para girar a câmera. **Esc** solta o mouse.
+- **Celular / tablet:** metade **esquerda** da tela = joystick para andar; metade **direita** = arraste o dedo para girar a câmera. Embaixo à direita ficam os botões **Pular** e **Chutar**.
 - O ataque é automático!
-- **Chute (arena 3D):** aperte **F** ou o **botão direito do mouse** (no celular, o botão roxo **Chutar**, embaixo à direita). Ele acerta os bugs a até **1,5 m** dela: tira **2 de vida** e empurra o bug para longe. Recarga de **0,5 s** entre um chute e outro.
+- **Chute (arena 3D):** aperte **F** ou o **botão direito do mouse** (no celular, o botão roxo **Chutar**, embaixo à direita, ao lado do Pular). Ele acerta os bugs a até **2,5 m** dela: tira **3 de vida** (o bug comum cai num chute) e empurra o bug para longe. Recarga de **0,5 s**, com o texto *CHUTE!* e uma barrinha de recarga.
 - **Zona segura (laguinho da Vila):** no meio do lago tem um deck de madeira. Ande na água rasa até ele (as pedrinhas mostram o caminho). Os bugs que entram na água afundam e não soltam XP. Para ir direto à Vila: `?fase=vila` no link ou `godot --path . -- --fase=vila`.
 - **Pergaminhos (Vila das Variáveis):** pegue os 4 (INT, FLOAT, STRING, BOOLEAN) para terminar a fase. O card fecha com **clique**, **toque** ou **Enter**. A setinha da HUD aponta para o mais próximo (o escondido atrás da barraca só entra na seta depois dos outros, ou quando você chega perto).
 - **Pausa:** **Esc** ou **P** (no celular, o botão **II** no canto de cima, à direita): Continuar ou Tutorial.
@@ -216,7 +216,7 @@ Toda a arte do cenário (árvores, barracas, casas, chão, céu, Bug...) é **de
 ## 🧪 Como testar
 
 1. Abra o projeto no Godot e aperte **F5**. Aparece a tela de título e depois a da Fase 1: aperte uma tecla (ou clique) para continuar.
-2. Ande com **WASD**: com **W** você vê as costas dela; com **A**/**D** aparece o lado; com **S** ela vem para a câmera e aparece a frente.
+2. Ande com **WASD**: com **W** você vê as costas dela; com **A**/**D** aparece o lado; com **S** ela vem para a câmera e aparece a frente. **Espaço** pula; **F** ou o botão direito chuta os bugs (ou pise neles no pulo).
 3. Clique na tela e mexa o mouse: a câmera gira em volta dela. **Esc** solta o mouse.
 4. Espere os bugs chegarem: os tiros (diamantes azuis) saem sozinhos; pegue as gemas de XP.
 5. Na Vila, pegue os **4 pergaminhos** (o contador no canto mostra 0/4) para ir à Trilha. Se o relógio chegar a 1 minuto ou você chegar ao nível 4 antes, a HUD avisa para coletar os que faltam. Para testar rápido, use `?fase=trilha` ou F9.
@@ -225,6 +225,8 @@ Toda a arte do cenário (árvores, barracas, casas, chão, céu, Bug...) é **de
 8. **Teste automático da plataforma 3D**: `godot --headless --fixed-fps 60 --path . --script res://scripts/ferramentas/testar_plataforma.gd` (com `--fixed-fps 60` roda em ~1 s). Ele confere a altura do pulo (igual à do 2D), a plataforma fina `=` (atravessa por baixo e fica em cima), o buraco (tira vida e volta para o checkpoint) e um robô joga a fase até o portal e volta para a arena. Tem que aparecer `TESTE PASSOU`. Print: `xvfb-run godot --path . --script res://scripts/ferramentas/capturar_plataforma.gd -- docs/imagens/plataforma-3d.png 48` (o último número é onde a Lex aparece, em blocos).
 8b. **Teste automático dos pergaminhos da Vila**: `godot --headless --path . --script res://scripts/ferramentas/testar_pergaminhos.gd`. Tem que aparecer `TESTE PERGAMINHOS PASSOU`.
 8c. **Teste automático da Vila nova**: `godot --headless --path . --script res://scripts/ferramentas/testar_vila_nova.gd` (tamanho da arena, colisão das casas, spawner fora das casas, computadores com dica). Tem que aparecer `TESTE VILA NOVA PASSOU`. Para tirar uma foto da Vila de um ponto de vista livre: `godot --path . --script res://scripts/ferramentas/capturar_vila.gd -- docs/imagens/vila-nova.png 0,6.8,6 0,0,-22 62 0,-0.5`.
+8d. **Teste automático do pulo e do pisão na arena**: `godot --headless --fixed-fps 60 --path . --script res://scripts/ferramentas/testar_pulo.gd`. Tem que aparecer `TESTE PULO PASSOU`. Print: `xvfb-run godot --path . --script res://scripts/ferramentas/capturar_pulo_chute.gd -- pulo docs/imagens/pulo-lex.png`.
+8e. **Teste automático do chute**: `godot --headless --path . --script res://scripts/ferramentas/testar_chute.gd`. Tem que aparecer `TESTE CHUTE PASSOU`. Print: `xvfb-run godot --path . --script res://scripts/ferramentas/capturar_pulo_chute.gd -- chute docs/imagens/chute-lex.png`.
 9. Para testar o toque no PC: exporte para Web e use o "modo celular" das ferramentas de desenvolvedor do navegador (F12).
 
 ## ▶️ Como rodar

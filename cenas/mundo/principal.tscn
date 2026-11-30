@@ -1,10 +1,11 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/menu_pausa.gd" id="26_pausa"]
 [ext_resource type="Script" path="res://scripts/ui/tutorial.gd" id="22_tutorial"]
 [ext_resource type="PackedScene" path="res://cenas/mundo/gema_xp.tscn" id="23_gema"]
 [ext_resource type="Script" path="res://scripts/ui/botao_chutar.gd" id="20_botao_chutar"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/botao_chutar.png" id="21_tex_chutar"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/botao_pular.png" id="27_tex_pular"]
 [ext_resource type="Script" path="res://scripts/mundo/principal.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://cenas/mundo/arena.tscn" id="2_arena"]
 [ext_resource type="PackedScene" path="res://cenas/jogador/jogador.tscn" id="3_jogador"]
@@ -45,6 +46,17 @@ texture_normal = ExtResource("21_tex_chutar")
 action = "chutar"
 visibility_mode = 1
 script = ExtResource("20_botao_chutar")
+
+; Botão de pulo da arena (só em tela de toque), ao lado esquerdo do Chutar.
+[node name="BotaoPular" type="TouchScreenButton" parent="CamadaControles"]
+modulate = Color(1, 1, 1, 0.85)
+texture_filter = 1
+scale = Vector2(2, 2)
+texture_normal = ExtResource("27_tex_pular")
+action = "pular_arena"
+visibility_mode = 1
+script = ExtResource("20_botao_chutar")
+margem = Vector2(188, 40)
 
 [node name="Hud" parent="." instance=ExtResource("7_hud")]
 

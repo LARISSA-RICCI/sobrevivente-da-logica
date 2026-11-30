@@ -49,10 +49,10 @@ const PASSOS := [
 	{
 		"id": "andar",
 		"titulo": "1/5  ANDAR",
-		"teclado": "Use W A S D ou as setas para andar.\nEla anda para onde a câmera está olhando.",
-		"toque": "Encoste o dedo no lado ESQUERDO da tela e arraste:\né o joystick. Dê uma voltinha!",
-		"teclas": ["W", "A", "S", "D", "|ou", "↑", "←", "↓", "→"],
-		"icones": ["res://assets/sprites/ui/tutorial/joystick.png", "|lado esquerdo"],
+		"teclado": "Use W A S D ou as setas para andar.\nEspaço: pular (pise nos bugs!). Ela anda para onde a câmera olha.",
+		"toque": "Encoste o dedo no lado ESQUERDO da tela e arraste:\né o joystick. O botão Pular (embaixo à direita) faz ela pular.",
+		"teclas": ["W", "A", "S", "D", "|ou", "↑", "←", "↓", "→", "|e", "Espaço"],
+		"icones": ["res://assets/sprites/ui/tutorial/joystick.png", "|lado esquerdo", "res://assets/sprites/ui/botao_pular.png"],
 	},
 	{
 		"id": "camera",
@@ -75,8 +75,8 @@ const PASSOS := [
 	{
 		"id": "chute",
 		"titulo": "4/5  CHUTE",
-		"teclado": "Bug bem pertinho? Chute! Aperte F ou o botão direito do mouse.\nEle leva 2 de dano e voa longe. (Espere o bug chegar.)",
-		"toque": "Bug bem pertinho? Chute! Toque no botão Chutar\n(embaixo, à direita). Ele leva 2 de dano e voa longe.",
+		"teclado": "Bug pertinho? Chute! Aperte F ou o botão direito do mouse.\nEle leva 3 de dano (some num chute) e voa longe.",
+		"toque": "Bug pertinho? Chute! Toque no botão Chutar\n(embaixo, à direita, ao lado do Pular). Ele some num chute.",
 		"teclas": ["F", "|ou", "|botão direito"],
 		"icones": ["res://assets/sprites/ui/botao_chutar.png"],
 		"cartao_teclado": "Bug bem pertinho? Chute! Aperte F ou o botão direito do mouse.\nEle leva 2 de dano e voa longe.",

@@ -360,6 +360,12 @@ def botao(tipo, tam=64):
             d.line([(c + 15, c + dy - 3), (c + 20, c + dy - 5)], fill=branco, width=2)
         t = texto_pixel("Chutar", 8, (255, 255, 255), estilo="corpo")
         img.alpha_composite(t, (c - t.width // 2, c + 7))
+    elif tipo == "pular_arena":
+        # setinha para cima + a palavra Pular (botão da arena 3D, ao lado do Chutar)
+        d.polygon([(c, c - 18), (c - 14, c - 2), (c + 14, c - 2)], fill=branco)
+        retangulo(d, c - 6, c - 2, c + 6, c + 8, branco)
+        t = texto_pixel("Pular", 8, (255, 255, 255), estilo="corpo")
+        img.alpha_composite(t, (c - t.width // 2, c + 10))
     else:
         d.polygon([(c, c - 16), (c - 14, c + 2), (c + 14, c + 2)], fill=branco)
         retangulo(d, c - 6, c + 2, c + 6, c + 14, (255, 255, 255))
@@ -454,6 +460,7 @@ def main():
         salvar(botao(t), *P, "botao_%s.png" % t)
     # botão de chute da arena 3D (mesmo estilo dos botões da plataforma)
     salvar(botao("chutar"), "assets", "sprites", "ui", "botao_chutar.png")
+    salvar(botao("pular_arena"), "assets", "sprites", "ui", "botao_pular.png")
     # decoração (tamanhos menores, na escala da fase 2D)
     salvar(arbusto(FOLHA, 31), *P, "arbusto.png")
     salvar(arbusto(FOLHA_CLARA, 32, enfeite=(cor("#ff5a8a"), cor("#ffd0e0"))), *P, "arbusto_flores.png")

@@ -78,3 +78,24 @@ func _escolher_vista() -> String:
 # Qual vista está aparecendo agora (útil para testes e para a HUD).
 func vista_atual() -> String:
 	return _vista
+
+
+# Poses rápidas de squash/stretch (o pulo e o chute chamam).
+func pose_pulo() -> void:
+	var tw := create_tween()
+	tw.tween_property(self, "scale", Vector3(0.86, 1.24, 0.86), 0.08)
+	tw.tween_property(self, "scale", Vector3(0.95, 1.08, 0.95), 0.12)
+
+
+func pose_chao() -> void:
+	var tw := create_tween()
+	tw.tween_property(self, "scale", Vector3(1.22, 0.74, 1.22), 0.06)
+	tw.tween_property(self, "scale", Vector3.ONE, 0.12)
+
+
+func pose_chute() -> void:
+	var tw := create_tween()
+	tw.tween_property(self, "scale", Vector3(1.22, 0.80, 1.22), 0.05)
+	tw.tween_property(self, "scale", Vector3(0.86, 1.20, 0.86), 0.08)
+	tw.tween_property(self, "scale", Vector3.ONE, 0.14)
+

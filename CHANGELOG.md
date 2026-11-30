@@ -7,7 +7,19 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Unreleased]
 
+### Adicionado
+- **Pulo e pisão na arena 3D** (30/11/2026, a pedido da Larissa): na Vila (e nas outras arenas) a Lex **não pulava** — o pulo existia só nas fases de plataforma, e a tecla Espaço estava no mesmo mapeamento que o W (andar para frente).
+  - Pulo com a ação nova **`pular_arena`** (só o **Espaço**). O W e a seta para cima continuam só andando. Nas fases de plataforma o pulo segue na ação `pular` (Espaço, W ou ↑).
+  - Altura de uns **1,35 m**, com gravidade, sem pulo duplo. Funciona também na água rasa e no deck do laguinho.
+  - **Pisão:** caindo em cima de um bug, ele leva **3 de dano** (o bug comum cai) e ela dá um pulinho, com faísca e o texto *PISÃO!*.
+  - No celular, botão de toque **Pular** ao lado do **Chutar** (embaixo à direita).
+  - Teste: `scripts/ferramentas/testar_pulo.gd`. Print: `docs/imagens/pulo-lex.png`.
+
 ### Alterado
+- **Chute da arena mais visível e mais útil** (30/11/2026): o alcance foi de 1,5 m para **2,5 m** e o dano de 2 para **3** (um chute derruba o bug comum). A Lex se agacha e avança, sai um arco de faíscas, o texto *CHUTE!* flutua no acerto e uma barrinha (ou o botão escurecido, no celular) mostra a recarga de 0,5 s.
+  - A dica da HUD embaixo da tela (e outros textos da interface) deixou de “comer” o botão direito do mouse (`mouse_filter` ignore).
+  - O tutorial e a dica da HUD agora ensinam **Espaço: pular**.
+  - Teste atualizado: `testar_chute.gd`. Print: `docs/imagens/chute-lex.png`.
 - **Fases de plataforma agora são 3D vistas de lado (2.5D, estilo plataforma antigo)** (30/11/2026, a pedido da Larissa). A Trilha até o Lago foi convertida, com o **mesmo mapa**, as mesmas gemas, chaves, blocos `{ }`, joaninhas, checkpoints e portal, e o mesmo fluxo (tela da fase antes; no portal, volta para a arena já no Lago Loop com vida, XP e nível).
   - **Mundo 3D:** chão com 3 m de fundo (topo de grama, frente e laterais de terra), tijolos e blocos `{ }` como cubos, plataformas `=` como pontes finas. Todos os blocos viram **uma malha só** (1 desenho na placa de vídeo), com a textura pixel art em filtro *nearest* e uma "luz" simples pintada em cada face (topo mais claro, lateral mais escura), sem sombras em tempo real: fica leve no navegador e no celular.
   - **Fundo em profundidade:** nuvens, montanhas, colinas e árvores ficam em painéis a 36 m, 59 m, 119 m e 223 m da câmera, e o parallax sai da própria perspectiva (mesma velocidade do parallax 2D antigo). Enfeites (árvores, arbustos, flores, tufos, a placa "Lago") ficam espalhados na profundidade da trilha, na frente e atrás da Lex.
