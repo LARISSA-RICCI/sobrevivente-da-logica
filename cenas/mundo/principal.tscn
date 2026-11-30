@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/mundo/principal.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://cenas/mundo/arena.tscn" id="2_arena"]
@@ -9,27 +9,28 @@
 [ext_resource type="PackedScene" path="res://cenas/ui/hud.tscn" id="7_hud"]
 [ext_resource type="PackedScene" path="res://cenas/ui/tela_de_fase.tscn" id="8_tela_fase"]
 [ext_resource type="Script" path="res://scripts/mundo/gerenciador_fases.gd" id="9_fases"]
+[ext_resource type="Texture2D" path="res://assets/texturas/ceu/ceu_por_do_sol.png" id="10_ceu"]
 
-; Céu "procedural" (gerado pelo Godot): cores pastel para o clima cozy.
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_ceu"]
-sky_top_color = Color(0.42, 0.66, 0.95, 1)
-sky_horizon_color = Color(0.93, 0.85, 0.95, 1)
-ground_bottom_color = Color(0.35, 0.5, 0.35, 1)
-ground_horizon_color = Color(0.93, 0.85, 0.95, 1)
+; Céu em pixel art: uma imagem panorâmica (360°) do pôr do sol, com
+; montanhas, floresta e o castelo no horizonte. "filter = false" deixa os
+; pixels nítidos. (Imagem gerada por scripts/ferramentas/gerar_pixel_art.py.)
+[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_ceu"]
+panorama = ExtResource("10_ceu")
+filter = false
 
 [sub_resource type="Sky" id="Sky_ceu"]
-sky_material = SubResource("ProceduralSkyMaterial_ceu")
+sky_material = SubResource("PanoramaSkyMaterial_ceu")
 
-; Ambiente: céu, luz ambiente (que vem do céu) e névoa suave ao longe.
+; Ambiente: céu e uma névoa quentinha (cor de pôr do sol) ao longe, que
+; "junta" o chão com o horizonte. Não tem sol nem luz: tudo é pixel art
+; "unshaded", com as cores iguais às da arte.
 [sub_resource type="Environment" id="Environment_mundo"]
 background_mode = 2
 sky = SubResource("Sky_ceu")
-ambient_light_source = 2
-ambient_light_color = Color(0.75, 0.78, 0.95, 1)
-ambient_light_energy = 0.45
+ambient_light_source = 1
 fog_enabled = true
-fog_light_color = Color(0.88, 0.86, 0.97, 1)
-fog_density = 0.006
+fog_light_color = Color(1, 0.7, 0.52, 1)
+fog_density = 0.0065
 fog_sky_affect = 0.0
 
 [node name="Principal" type="Node3D"]
@@ -37,14 +38,6 @@ script = ExtResource("1_script")
 
 [node name="Ambiente" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_mundo")
-
-; O "sol": luz direcional inclinada, com sombras.
-[node name="Sol" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.866025, -0.383022, 0.321394, 0, 0.642788, 0.766044, -0.5, -0.663414, 0.556670, 0, 10, 0)
-light_color = Color(1, 0.96, 0.88, 1)
-light_energy = 0.9
-shadow_enabled = true
-directional_shadow_max_distance = 40.0
 
 [node name="Arena" parent="." instance=ExtResource("2_arena")]
 

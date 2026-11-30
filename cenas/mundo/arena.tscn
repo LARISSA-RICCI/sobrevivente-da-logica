@@ -1,15 +1,32 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/mundo/arena.gd" id="1_script"]
-[ext_resource type="Shader" path="res://assets/shaders/chao_grade.gdshader" id="2_shader"]
+[ext_resource type="Shader" path="res://assets/shaders/chao_pixel.gdshader" id="2_shader"]
+[ext_resource type="Texture2D" path="res://assets/texturas/chao/grama.png" id="3_grama"]
+[ext_resource type="Texture2D" path="res://assets/texturas/chao/grama_clara.png" id="4_grama_clara"]
+[ext_resource type="Texture2D" path="res://assets/texturas/chao/paralelepipedo.png" id="5_pedras"]
+[ext_resource type="Texture2D" path="res://assets/texturas/chao/terra.png" id="6_terra"]
+[ext_resource type="Texture2D" path="res://assets/texturas/chao/mapa_chao.png" id="7_mapa"]
 
+; Chão em pixel art (veja assets/shaders/chao_pixel.gdshader).
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_chao"]
 render_priority = 0
 shader = ExtResource("2_shader")
+shader_parameter/pixel = 0.02
+shader_parameter/tamanho_textura = 128.0
+shader_parameter/tamanho_mapa = 128.0
+shader_parameter/contorno_pedra = Color(0.32, 0.2, 0.15, 1)
+shader_parameter/contorno_terra = Color(0.13, 0.38, 0.2, 1)
+shader_parameter/grama = ExtResource("3_grama")
+shader_parameter/grama_clara = ExtResource("4_grama_clara")
+shader_parameter/pedras = ExtResource("5_pedras")
+shader_parameter/terra = ExtResource("6_terra")
+shader_parameter/mapa = ExtResource("7_mapa")
 
+; O chão visível é bem maior que a arena para ir até o horizonte.
 [sub_resource type="PlaneMesh" id="PlaneMesh_chao"]
 material = SubResource("ShaderMaterial_chao")
-size = Vector2(120, 120)
+size = Vector2(400, 400)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_chao"]
 size = Vector3(120, 1, 120)
@@ -28,6 +45,7 @@ script = ExtResource("1_script")
 [node name="Chao" type="StaticBody3D" parent="."]
 
 [node name="Visual" type="MeshInstance3D" parent="Chao"]
+cast_shadow = 0
 mesh = SubResource("PlaneMesh_chao")
 
 [node name="Colisao" type="CollisionShape3D" parent="Chao"]
