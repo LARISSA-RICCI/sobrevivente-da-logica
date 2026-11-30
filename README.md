@@ -63,10 +63,22 @@ O jogo abre com uma **tela de título** (o avatar da Larissa) e cada fase começ
 | Título | Fase 1: Vila das Variáveis | Trilha até o Lago (plataforma) |
 | --- | --- | --- |
 | ![título](docs/imagens/telas/0_titulo.png) | ![fase 1](docs/imagens/telas/1_vila.png) | ![trilha](docs/imagens/telas/2_trilha.png) |
-| **Fase 2: Lago das Operações** | **Fase 3: Laços FOR vs WHILE** | **Final: Castelo** |
+| **Fase 2: Lago Loop** | **Fase 3: Laços FOR vs WHILE** | **Final: Castelo** |
 | ![fase 2](docs/imagens/telas/3_lago.png) | ![fase 3](docs/imagens/telas/4_lacos.png) | ![final](docs/imagens/telas/5_castelo.png) |
 
 Para mudar textos, imagens ou quando cada fase começa, edite só `scripts/mundo/dados_fases.gd`.
+
+## 📖 História do Lago Loop
+
+Antes de algumas telas de fase, aparece uma **cena de história em quadros** (estilo HQ), com as artes da Larissa. O jogo pausa. Clique, toque, **Enter** ou **espaço** avançam; **Pular** (ou **Esc**) encerra.
+
+- Ao chegar no **Lago Loop**: a Lex segue a placa, encontra o pescador, ganha a *chave condicional* e aprende **IF/ELSE**.
+- Ao sair do Lago: ela atravessa o lago à noite e chega ao portão do castelo.
+- Antes do **Castelo**: uma pausa para refletir (o texto já está na arte) e um cartão com o resumo — variáveis, operadores e IF/ELSE.
+
+Cada cena aparece **uma vez**. **Para rever:** `?historia=1` no link ou `-- --historia` no computador. Detalhes em [`docs/historia_lago_loop.md`](docs/historia_lago_loop.md).
+
+![A Lex de costas na vila, com a placa Lago Loop e a legenda da cutscene](docs/imagens/historia-lago-loop.png)
 
 ## 🗺️ Tema
 
@@ -89,6 +101,7 @@ Os chefes serão o **FOR** (guerreiro) e o **WHILE** (mago). Veja os planos em [
 - O ataque é automático!
 - **Chute (arena 3D):** aperte **F** ou o **botão direito do mouse** (no celular, o botão roxo **Chutar**, embaixo à direita). Ele acerta os bugs a até **1,5 m** dela: tira **2 de vida** e empurra o bug para longe. Recarga de **0,5 s** entre um chute e outro.
 - **Tutorial:** **Enter** = próximo passo; **Esc** = pular. Para rever: `?tutorial=1` no link ou `-- --tutorial` no computador (veja [Tutorial](#-tutorial-da-primeira-partida)).
+- **Cenas de história:** **Enter** / **espaço** / clique = próximo quadro; **Esc** ou **Pular** = pular a cena. Para rever: `?historia=1` ou `-- --historia` (veja [História do Lago Loop](#-história-do-lago-loop)).
 - **Fase de plataforma:** setas ou A/D andam; **Espaço**, W ou ↑ pulam (segure para pular mais alto). No celular aparecem botões: esquerda e direita embaixo à esquerda, pular embaixo à direita.
 
 ## 🚀 Como abrir no Godot 4
@@ -114,7 +127,10 @@ Os chefes serão o **FOR** (guerreiro) e o **WHILE** (mago). Veja os planos em [
 | `assets/referencias/` | A arte original aprovada (o Godot ignora esta pasta) |
 | `cenas/inimigos/` + `scripts/inimigos/bug.gd` | O inimigo Bug |
 | `scripts/mundo/dados_fases.gd` | **Os dados de cada fase** (nome, conceito, texto, arte, dicas e quando começa) |
-| `scripts/mundo/gerenciador_fases.gd` | Mostra o título e a tela de cada fase na hora certa e troca para as fases de plataforma (atalhos F9 e `?fase=`) |
+| `scripts/mundo/dados_historias.gd` | Quadros e legendas das cenas de história (Lago Loop e pausa do Castelo) |
+| `cenas/ui/cena_historia.tscn` + `scripts/ui/cena_historia.gd` | Cutscene em quadros (pausa o jogo, avança com clique/Enter, botão Pular) |
+| `assets/historia/lago_loop/` | Artes da história do Lago Loop (e a dica da chave condicional) |
+| `scripts/mundo/gerenciador_fases.gd` | Mostra o título, as cenas de história e a tela de cada fase na hora certa e troca para as fases de plataforma (atalhos F9 e `?fase=`) |
 | `scripts/mundo/progresso.gd` | Guarda vida, XP, nível e tempo quando o jogo troca de cena (arena ↔ plataforma) |
 | `cenas/plataforma/` + `scripts/plataforma/` | **Fases de plataforma 2D**: `fase_plataforma.gd` (monta a fase a partir do mapa de texto), `trilha_ate_o_lago.gd` (o mapa), jogadora 2D, joaninha, bloco `{ }`, gemas/chaves, checkpoint e portal |
 | `assets/sprites/plataforma/` | Pixel art da fase 2D (tiles, personagem pequena, joaninha, parallax, botões de toque) |
@@ -168,7 +184,7 @@ Toda a arte do cenário (árvores, barracas, casas, chão, céu, Bug...) é **de
 4. Espere os bugs chegarem: os tiros (diamantes azuis) saem sozinhos; pegue as gemas de XP.
 5. Sobreviva 1 minuto (ou chegue ao nível 4) para ver a tela da Fase 2. Para testar rápido, diminua o `comeca_no_tempo` em `scripts/mundo/dados_fases.gd`.
 6. Deixe a vida acabar para ver a tela de **Fim de jogo** e clique em **Jogar de novo**.
-7. **Fase de plataforma:** aperte **F9** na arena (ou use `?fase=trilha` no link) e chegue ao portal: o jogo volta para a arena já na Fase 2 (Lago), com o mesmo nível.
+7. **Fase de plataforma:** aperte **F9** na arena (ou use `?fase=trilha` no link) e chegue ao portal: o jogo volta para a arena já na Fase 2 (Lago Loop), com o mesmo nível. Antes da tela da fase, roda a cena de história (se ainda não foi vista).
 8. **Teste automático da plataforma** (um robô joga a fase até o fim): `godot --headless --path . --script res://scripts/ferramentas/testar_plataforma.gd`. Tem que aparecer `TESTE PASSOU`.
 9. Para testar o toque no PC: exporte para Web e use o "modo celular" das ferramentas de desenvolvedor do navegador (F12).
 

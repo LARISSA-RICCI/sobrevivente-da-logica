@@ -16,6 +16,15 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   - Prints de antes e depois: `docs/imagens/tipografia-antes-*.png` e `docs/imagens/tipografia-depois-*.png`.
 
 ### Adicionado
+- **Cenas de história do Lago Loop** (29/11/2026, artes da Larissa): cutscene em quadros (estilo HQ) que pausa o jogo, avança com clique/toque/Enter/espaço e tem botão **Pular** (ou Esc).
+  - Ao chegar no Lago: 4 quadros (a placa, o lago, a chave condicional e a lição do IF/ELSE). Os balões já desenhados nas artes 03 e 04 não são repetidos por cima.
+  - Ao sair do Lago (antes dos Laços): 2 quadros da travessia noturna até o portão do castelo.
+  - Antes do Castelo: o quadro "já está ficando tarde..." (texto na própria arte) e um cartão com o resumo do que foi aprendido (variáveis, operadores e IF/ELSE).
+  - Cada cena aparece **uma vez** (`user://configuracoes.cfg`, seção `[historia]`). Para rever: `?historia=1` ou `-- --historia`.
+  - A fase 2 passa a se chamar **Lago Loop** e ensina IF/ELSE; a chave condicional aparece como dica na tela da fase.
+  - `cenas/ui/cena_historia.tscn`, `scripts/ui/cena_historia.gd`, `scripts/mundo/dados_historias.gd`, artes em `assets/historia/lago_loop/`. Notas do vídeo e ideias de mecânica em `docs/historia_lago_loop.md` e `docs/ideias_design.md`.
+  - Testes: `scripts/ferramentas/testar_historia.gd` e `capturar_historia.gd`.
+
 - **Tutorial na primeira partida** (29/11/2026): aparece logo depois da tela da Fase 1 (Vila). São 5 passos curtos (andar, girar a câmera, ataque automático, chute e gemas de XP) e cada um avança sozinho quando ela faz a ação; **Próximo** / Enter também avança.
   - Os textos e ícones mudam conforme o aparelho (teclado ou toque). No celular a caixa fica 1,35x maior.
   - **Pular tutorial** está sempre visível no canto de cima, à direita; **Esc** também pula.

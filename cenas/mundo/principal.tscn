@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/tutorial.gd" id="22_tutorial"]
 [ext_resource type="PackedScene" path="res://cenas/mundo/gema_xp.tscn" id="23_gema"]
@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://cenas/inimigos/bug.tscn" id="6_bug"]
 [ext_resource type="PackedScene" path="res://cenas/ui/hud.tscn" id="7_hud"]
 [ext_resource type="PackedScene" path="res://cenas/ui/tela_de_fase.tscn" id="8_tela_fase"]
+[ext_resource type="PackedScene" path="res://cenas/ui/cena_historia.tscn" id="24_historia"]
 [ext_resource type="Script" path="res://scripts/mundo/gerenciador_fases.gd" id="9_fases"]
 [ext_resource type="Texture2D" path="res://assets/texturas/ceu/ceu_por_do_sol.png" id="10_ceu"]
 
@@ -70,6 +71,9 @@ script = ExtResource("20_botao_chutar")
 
 ; Tela de fase (título, abertura de cada fase). Começa escondida.
 [node name="TelaDeFase" parent="." instance=ExtResource("8_tela_fase")]
+
+; Cenas de história em quadros (abertura/fim do Lago e pausa do Castelo).
+[node name="CenaHistoria" parent="." instance=ExtResource("24_historia")]
 
 ; Tutorial da primeira partida (5 passos; some depois de visto ou pulado).
 [node name="Tutorial" type="CanvasLayer" parent="."]

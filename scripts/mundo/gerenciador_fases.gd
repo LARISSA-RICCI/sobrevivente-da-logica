@@ -13,6 +13,11 @@ extends Node
 #      roda o tutorial (scripts/ui/tutorial.gd). Enquanto ele roda, nenhuma
 #      fase nova começa (_ocupado = true) e o relógio não anda.
 #
+#   2c. HISTÓRIAS: antes da tela de algumas fases, roda uma cutscene em
+#      quadros (cenas/ui/cena_historia.tscn). Hoje: abertura do Lago Loop
+#      (IF/ELSE), chegada ao castelo no fim do Lago, e uma pausa/revisão
+#      antes do Castelo. Cada uma aparece uma vez (ver dados_historias.gd).
+#
 #   3. Fase de PLATAFORMA ("tipo": "plataforma"): guarda vida/XP/tempo no
 #      Progresso e troca para a cena 2D. Quando ela volta (portal do fim),
 #      este script devolve os números e já começa a fase seguinte.
@@ -41,6 +46,7 @@ var _ocupado: bool = false     # true enquanto uma tela está aberta
 @onready var jogador: Node = get_parent().get_node("Jogador")
 @onready var tela_de_fase: CanvasLayer = get_parent().get_node("TelaDeFase")
 @onready var tutorial: CanvasLayer = get_parent().get_node("Tutorial")
+@onready var cena_historia: CanvasLayer = get_parent().get_node("CenaHistoria")
 
 
 func _ready() -> void:
@@ -94,6 +100,7 @@ func _ir_para_fase(indice: int) -> void:
 	var dados: Dictionary = DadosFases.FASES[indice]
 	fase_mudou.emit(indice, dados)
 	if mostrar_telas:
+		await _mostrar_historia(dados)
 		await tela_de_fase.mostrar(dados)
 	if dados.get("tipo", "arena") == "plataforma":
 		# guarda tudo e troca para a cena 2D (ela volta sozinha no fim)
@@ -105,6 +112,19 @@ func _ir_para_fase(indice: int) -> void:
 	if indice == 0 and _tutorial_agora():
 		await tutorial.comecar()
 	_ocupado = false
+
+
+# Cenas de história (cutscene em quadros) que rodam UMA vez, antes da
+# tela da fase. Se as telas estão desligadas (ferramentas de print), as
+# histórias também são puladas.
+func _mostrar_historia(dados: Dictionary) -> void:
+	var id_fase: String = dados.get("id", "")
+	if id_fase == "lago":
+		await cena_historia.mostrar_se_preciso("lago_inicio", DadosHistorias.LAGO_INICIO)
+	elif id_fase == "lacos":
+		await cena_historia.mostrar_se_preciso("lago_fim", DadosHistorias.LAGO_FIM)
+	elif id_fase == "castelo":
+		await cena_historia.mostrar_se_preciso("pausa_castelo", DadosHistorias.PAUSA_CASTELO)
 
 
 # O tutorial roda só na Fase 1 da primeira vez (ou se pediram para rever
