@@ -49,6 +49,7 @@ Há dois jeitos de jogar, que se alternam na mesma partida:
 
 - **Arenas 3D**, com a câmera atrás da Lex, bugs vindo de vários lados, tiro automático, pulo, chute e pisão.
 - **Fases de plataforma vistas de lado**, também em 3D (blocos com volume e fundo com profundidade), em que a Lex corre e pula até um portal.
+- **A Nave dos Arrays**, um minigame 2D no estilo *Space Invaders*, entre os Laços e o Castelo. (No dia 30/11, às 11h16, a autora pediu para o visual dessa fase ficar 3D como o resto do jogo; a conversão está em andamento. O jeito de jogar não muda.)
 
 O primeiro “mundo” do jogo — a Jornada da Lógica — já está no ar, nesta ordem:
 
@@ -56,9 +57,10 @@ O primeiro “mundo” do jogo — a Jornada da Lógica — já está no ar, nes
 2. **Trilha até o Lago** (plataforma) — sequência
 3. **Lago Loop** (arena) — IF/ELSE
 4. **Laços de Repetição** (arena) — FOR versus WHILE
-5. **Castelo do Objetivo Final** (arena) — algoritmo, juntando tudo
+5. **Nave dos Arrays** (minigame, hoje em 2D) — arrays e matrizes
+6. **Castelo do Objetivo Final** (arena) — algoritmo, juntando tudo
 
-A Vila já tem objetivo próprio (coletar pergaminhos), ilha segura, cenário grande e tutorial. A Trilha é uma fase de plataforma completa. O Lago tem cutscenes com as artes da autora. As fases de Laços e do Castelo já abrem com tela e nome próprios, mas ainda reaproveitam o cenário da Vila: o visual exclusivo de cada uma e os chefes ainda não foram implementados.
+A Vila já tem objetivo próprio (coletar pergaminhos), ilha segura, cenário grande e tutorial. A Trilha é uma fase de plataforma completa. O Lago tem cutscenes com as artes da autora. A Nave dos Arrays já está no jogo, com 3 ondas e um cartão que ensina arrays. As fases de Laços e do Castelo já abrem com tela e nome próprios, mas ainda reaproveitam o cenário da Vila: o visual exclusivo de cada uma e os chefes ainda não foram implementados.
 
 ### A personagem: Lex
 
@@ -211,9 +213,17 @@ A tela de título usava o avatar da Lex ampliado e ficou estourada, feia. A auto
 
 *Capa atual do jogo, com o vídeo de apresentação ao fundo.*
 
+### 30/11/2026, no fim da manhã — A Nave dos Arrays
+
+Às **10h33**, a autora teve a ideia de uma **fase estelar**: a Lex numa nave que atira, no estilo dos jogos antigos de Atari. Entre as opções, ela escolheu o ritmo de *Space Invaders* e gostou do nome **Nave dos Arrays**.
+
+A fase entrou no jogo no mesmo dia (`3fafe6a`, 11h09): um minigame 2D entre os Laços e o Castelo, com uma grade `bugs[linha][coluna]`, 3 ondas, barreiras `{ }` e um bug bônus. O atalho é `?fase=nave`.
+
+**Oitava interrupção (11h16).** Pouco depois de a fase ir para o GitHub, a autora pediu para o **visual** ficar **3D**, no mesmo padrão do resto do jogo, **sem trocar o jeito de jogar** (continuar no estilo *Space Invaders*). Essa conversão está **em andamento**. Os prints deste documento ainda são da versão 2D.
+
 ### O que essa linha do tempo mostra
 
-Em três dias o jogo saiu de um protótipo 2D visto de cima para um 3D em pixel art, com fases mistas, tutorial, história, objetivo na Vila, publicação na Web e a capa com o próprio vídeo da personagem. Quase toda virada veio de um teste da autora: ela jogava, apontava o que estava feio, faltando ou confuso, e o rumo mudava. O histórico Git guarda essas decisões, uma por uma.
+Em três dias o jogo saiu de um protótipo 2D visto de cima para um 3D em pixel art, com fases mistas, tutorial, história, objetivo na Vila, a Nave dos Arrays, publicação na Web e a capa com o próprio vídeo da personagem. Quase toda virada veio de um teste da autora: ela jogava, apontava o que estava feio, faltando ou confuso, e o rumo mudava. O histórico Git guarda essas decisões, uma por uma.
 
 ---
 
@@ -221,7 +231,7 @@ Em três dias o jogo saiu de um protótipo 2D visto de cima para um 3D em pixel 
 
 A ordem abaixo é a ordem real do jogo, lida de `scripts/mundo/dados_fases.gd`. Cada fase tem o conceito que ensina, o que a pessoa jogadora faz, o cenário, o roteiro (quando existe), como aquela fase foi construída e as mudanças de rumo no caminho.
 
-Para pular direto a uma fase no navegador, acrescente `?fase=vila`, `?fase=trilha`, `?fase=lago`, `?fase=lacos` ou `?fase=castelo` no link. No computador: `godot --path . -- --fase=trilha` (ou outro id).
+Para pular direto a uma fase no navegador, acrescente `?fase=vila`, `?fase=trilha`, `?fase=lago`, `?fase=lacos`, `?fase=nave` ou `?fase=castelo` no link. No computador: `godot --path . -- --fase=nave` (ou outro id). A tecla **F9**, na arena, pula para a próxima fase com cena própria: na Vila vai para a Trilha; nos Laços, para a Nave.
 
 ### 3.1 Tela de título (a capa)
 
@@ -293,7 +303,7 @@ A correção (`a16252c`, 30/11) fez o seguinte:
 - Durante a arena: botão **II** no canto de cima, à direita (embaixo do contador de pergaminhos, quando ele aparece), e as teclas Esc ou P.
 - Atalhos de teste: `?tutorial=1` no link ou `-- --tutorial` no computador.
 
-**O que ainda falta no tutorial / pausa.** No navegador, se o jogo prendeu o mouse, o primeiro Esc só solta o mouse; o **P** pausa direto. O menu de pausa existe na **arena 3D**, ainda não na fase de plataforma.
+**O que ainda falta no tutorial / pausa.** No navegador, se o jogo prendeu o mouse, o primeiro Esc só solta o mouse; o **P** pausa direto. O menu de pausa existe na **arena 3D** e na **Nave dos Arrays**; ainda não na fase de plataforma.
 
 ![Menu de pausa da arena, com os botões Continuar e Tutorial.](imagens/tutorial-pausa.png)
 
@@ -496,7 +506,67 @@ As ideias que ainda não saíram do papel para esta fase: redemoinhos como “ca
 
 Não há cutscene própria desta fase, além da saída do Lago, que roda imediatamente antes da tela dos Laços.
 
-### 3.7 Fase final — Castelo do Objetivo Final
+### 3.7 Fase 4 — Nave dos Arrays
+
+- **Id de teste:** `nave` (também dá para apertar **F9** durante a fase dos Laços)
+- **Tipo:** minigame 2D no estilo *Space Invaders* / Atari (`"tipo": "nave"` em `dados_fases.gd`). A conversão do visual para 3D, pedida pela autora às 11h16 do dia 30/11, está em andamento; o jeito de jogar permanece este.
+- **Conceito:** arrays e matrizes
+- **Texto da tela de fase:** “Um array guarda vários valores em fila, cada um com um índice: bugs[0], bugs[1], bugs[2]... Os invasores estão em uma matriz (um array de arrays): bugs[linha][coluna]. Derrube as 3 ondas para seguir em frente!”
+- **Arte da tela:** `assets/telas_de_fase/fase_nave_dos_arrays.png` (gerada por `scripts/ferramentas/gerar_nave.py`)
+- **Quando começa:** quando a fase dos Laços chega a 180 segundos de partida ou ao nível 10, o que vier primeiro. Ao limpar as 3 ondas, a Lex volta para a arena já no **Castelo**, com a mesma vida, o mesmo XP e o mesmo nível.
+
+#### O que se joga
+
+A Lex pilota uma navezinha na parte de baixo da tela. Ela aparece no cockpit: cabelo cacheado, fone azul e blusa roxa. Anda só para os lados e atira nos bugs que descem em formação, como num *Space Invaders*. Só sai **um tiro por vez**, no estilo Atari: o próximo dispara quando o anterior some.
+
+Os invasores formam uma **matriz de 5 linhas por 8 colunas** (40 bugs). Cada um leva o índice escrito embaixo, no formato `[linha][coluna]`. O da ponta esquerda, em cima, é o `bugs[0][0]`. Quando um tiro acerta, aparece o texto flutuante `bugs[2][4] = null` (com a linha e a coluna daquele bug) e os pontos daquela linha (30, 30, 20, 20 ou 10, de cima para baixo). Cada invasor dá 1 de XP.
+
+Há **3 ondas**, cada uma mais rápida do que a anterior (o passo da formação e os tiros dos bugs aceleram; a formação também fica mais rápida conforme restam menos bugs). Ao zerar uma onda, aparece “Matriz zerada!” e a seguinte começa. Limpar as três mostra “Nave concluída! Arrays zerados — seguimos para o Castelo!” e devolve a partida à arena.
+
+Outros elementos:
+
+- **Barreiras:** quatro muralhas feitas de blocos `{ }`, no formato de chaves. Cada tiro (da Lex ou dos bugs) quebra um tijolinho, e a barreira vai se erodindo.
+- **Bug bônus:** de vez em quando um disco atravessa o céu, com o rótulo “BÔNUS”. Acertar vale 100 pontos e 5 de XP, com o texto “BUG BÔNUS!”.
+- **Vida:** é a **mesma barra** da HUD da partida. Levar um tiro tira **34 de vida** (depois a nave fica 1,5 s sem tomar dano de novo). Em 0 aparece o **Fim de jogo**; “Jogar de novo” recomeça a partida do início, não só esta fase.
+- **Derrota também** se a formação descer até a altura da nave: “Os bugs chegaram na nave!”.
+- Só o invasor da frente de cada coluna atira de volta.
+
+**Controles.** No computador: **A/D** ou **setas** para os lados; **Espaço** ou **clique esquerdo** para atirar (ação `atirar`). No celular: setas à esquerda, botão **Atirar** à direita, ou **arraste** o dedo para mover a nave. **Esc**, **P** ou o botão **II** abrem o menu de pausa com Tutorial, igual na arena.
+
+**Visual de hoje (2D).** Paleta curta, pixels quadradões, céu escuro com estrelas em *parallax* e um véu leve de *scanlines*, no clima dos fliperamas e do Atari. Os sprites e a tela da fase saem de `gerar_nave.py`. O código está em `scripts/nave/fase_nave.gd` e `estrelas.gd`. A cena é `cenas/nave/nave_dos_arrays.tscn`.
+
+![A Nave dos Arrays no computador: a Lex atira numa grade de bugs com índices [linha][coluna].](imagens/nave-arrays.png)
+
+*A fase no PC, ainda na versão 2D (a conversão do visual para 3D está em andamento).*
+
+![A mesma fase no celular, com setas, botão Atirar e o menu de pausa.](imagens/nave-arrays-celular.png)
+
+*A Nave no enquadramento de celular.*
+
+#### Roteiro e o que a fase ensina
+
+Não há cutscene em quadros. O “roteiro” é o próprio minigame, aberto por um **cartão de introdução** (título **ARRAYS**), que aparece antes da primeira onda. O texto, no código, é este:
+
+> Um array guarda vários valores em fila.  
+> Cada um tem um índice: bugs[0], bugs[1], bugs[2]...  
+>  
+> Os bugs estão em uma MATRIZ (um array de arrays):  
+> bugs[linha][coluna]  
+>  
+> O da ponta esquerda, em cima, é o bugs[0][0].  
+> Derrube as 3 ondas para seguir em frente!
+
+O cartão fecha com o botão **Entendi! (Enter)**, com Enter, espaço, Esc, um clique ou um toque. Aí começa a onda 1, com o aviso “atire nos bugs[linha][coluna]!”.
+
+#### Como a Nave foi construída
+
+A ideia nasceu no dia 30/11, às **10h33** (America/Sao_Paulo): a autora pediu uma **fase estelar**, com a Lex numa nave que dá tiro, no estilo Atari. Entre os caminhos possíveis, ela escolheu o de *Space Invaders* e gostou do nome **Nave dos Arrays**.
+
+A fase foi implementada de verdade no mesmo dia e entrou na branch no commit `3fafe6a` (11h09): tipo `"nave"` no gerenciador (o mesmo fluxo da Trilha: guarda vida, XP e tempo em `Progresso` e, no fim, volta à arena já na fase seguinte), cartão de arrays, matriz 5×8, 3 ondas, barreiras, bug bônus, pausa com Tutorial e os atalhos `?fase=nave` / `--fase=nave`. O teste automático `testar_nave.gd` confere o movimento, um tiro que zera um invasor, a troca de ondas até a volta ao Castelo e a perda de vida.
+
+**Mudança de rumo (11h16).** Depois de ver a fase, a autora pediu para o visual ficar **3D como o resto do jogo**, mantendo o gameplay de *Space Invaders*. Essa conversão está **em andamento**. Por isso os prints acima ainda são da versão 2D.
+
+### 3.8 Fase final — Castelo do Objetivo Final
 
 - **Id de teste:** `castelo`
 - **Tipo:** arena 3D (reaproveita o cenário da Vila)
@@ -504,7 +574,7 @@ Não há cutscene própria desta fase, além da saída do Lago, que roda imediat
 - **Texto da tela de fase:** “Um algoritmo é uma sequência de passos para resolver um problema. Variáveis, operações e laços juntos: agora é com você!”
 - **Arte da tela:** `assets/telas_de_fase/fase_castelo_final.png` (barco indo ao castelo à noite, arte da autora)
 - **Dica na tela:** `pergaminho_algoritmo.png`
-- **Quando começa:** aos 180 segundos de partida ou no nível 10, o que vier primeiro
+- **Quando começa:** logo depois das 3 ondas da Nave dos Arrays (os 180 segundos ou o nível 10, que antes abriam o Castelo, agora abrem primeiro a Nave)
 
 **O que existe hoje.** A tela de abertura, o pergaminho de algoritmo como dica, o nome na HUD e a arena padrão. Ainda não há um cenário próprio de castelo à noite, nem um desafio final que junte todas as mecânicas novas.
 
@@ -587,13 +657,13 @@ A tipografia atual é o par **Press Start 2P** (títulos) e **Pixel Operator** (
 
 ### 4.7 Gerenciador de fases e progresso
 
-O cérebro da progressão é `scripts/mundo/gerenciador_fases.gd`, com todos os textos e imagens em `dados_fases.gd`. Ele mostra a capa, as cutscenes, as telas de fase e o tutorial na hora certa, e troca a cena quando chega uma fase de plataforma. A vida, o XP, o nível e o tempo ficam em `Progresso`, para atravessar a Trilha e voltar à arena sem resetar a partida.
+O cérebro da progressão é `scripts/mundo/gerenciador_fases.gd`, com todos os textos e imagens em `dados_fases.gd`. Ele mostra a capa, as cutscenes, as telas de fase e o tutorial na hora certa, e troca a cena quando chega uma fase com cena própria: a **Trilha** (`tipo: plataforma`) ou a **Nave dos Arrays** (`tipo: nave`). A vida, o XP, o nível e o tempo ficam em `Progresso`, para atravessar essas fases e voltar à arena sem resetar a partida.
 
 Atalhos de teste aceitos pelo gerenciador:
 
 - no link: `?fase=…`, `?tutorial=1`, `?historia=1`
 - no computador: `-- --fase=…`, `-- --tutorial`, `-- --historia`
-- tecla **F9** na arena, para ir à Trilha
+- tecla **F9** na arena, para ir à próxima fase com cena própria (Trilha, a partir da Vila; Nave dos Arrays, a partir dos Laços)
 
 ### 4.8 Publicação automática na Web
 
@@ -605,7 +675,7 @@ Para exportar no computador: no Godot, *Projeto → Exportar → Web*. Os arquiv
 
 ### 4.9 Testes automáticos
 
-Há uma bateria de scripts em `scripts/ferramentas/`, rodados com o Godot em modo *headless* (sem abrir a janela). Eles existem para conferir de verdade o pulo, o chute, a ilha, os pergaminhos, o tutorial, a história e a Trilha, inclusive com um “robô” que joga até o portal.
+Há uma bateria de scripts em `scripts/ferramentas/`, rodados com o Godot em modo *headless* (sem abrir a janela). Eles existem para conferir de verdade o pulo, o chute, a ilha, os pergaminhos, o tutorial, a história, a Trilha e a Nave, inclusive com um “robô” que joga até o portal ou até o fim das ondas.
 
 | Script | O que confere |
 | --- | --- |
@@ -617,6 +687,7 @@ Há uma bateria de scripts em `scripts/ferramentas/`, rodados com o Godot em mod
 | `testar_plataforma.gd` | Pulo da Trilha, plataforma fina, buraco/checkpoint e o robô até o portal |
 | `testar_historia.gd` | As cutscenes do Lago Loop |
 | `testar_vila_nova.gd` | O mapa novo da Vila (tamanho, lago, elementos principais) |
+| `testar_nave.gd` | Movimento da nave, um tiro que zera um invasor, as 3 ondas e a volta ao Castelo, e a perda de vida |
 
 Também há ferramentas de captura de tela (`capturar_*.gd`) usadas para gerar os prints em `docs/imagens/`.
 
@@ -641,6 +712,8 @@ Quase tudo que o jogo tem de “cara” começa numa arte da autora, ou no estil
 | Série do Lago Loop (7 quadros + dica da chave) | Cutscenes e dica da tela do Lago, em `assets/historia/lago_loop/` |
 | Vídeo de apresentação da Lex (takes originais) | Capa do jogo (`assets/video/apresentacao_lex.ogv`), a partir do roteiro em `docs/roteiro_abertura.md` |
 | Imagem de referência da vila ao pôr do sol (enviada pela autora) | Base da reforma da Vila em 30/11 (praça, barracas listradas, casas enxaimel, flores, lago maior, montanhas) |
+
+A tela e os sprites da **Nave dos Arrays** (nave da Lex, invasores, barreiras de chaves, tiros, disco bônus e a arte da tela de fase) também são pixel art gerada por código, em `scripts/ferramentas/gerar_nave.py`, no clima retrô da fase.
 
 O cenário da arena (chão, céu, árvores, casas, barracas, flores, Bug, projétil, gema, ícones) é pixel art gerada por código (`scripts/ferramentas/gerar_pixel_art.py` e geradores vizinhos), seguindo as regras do estilo dela: contorno escuro, cores quentes e saturadas, luz de cima e da esquerda. Os objetos de tecnologia (chaves `{ }`, monitores, servidores) nasceram inspirados num vídeo da autora; na Vila nova, os monitores e servidores antigos saíram da praça e entraram os computadores retrô com dica de código.
 
@@ -685,6 +758,7 @@ Abra [https://larissa-ricci.github.io/sobrevivente-da-logica/](https://larissa-r
 | Trilha | `?fase=trilha` | `-- --fase=trilha` ou F9 na arena |
 | Lago (com história, se ainda não foi vista ou se pediu para rever) | `?fase=lago` | `-- --fase=lago` |
 | Laços | `?fase=lacos` | `-- --fase=lacos` |
+| Nave dos Arrays | `?fase=nave` | `-- --fase=nave` ou F9 nos Laços |
 | Castelo | `?fase=castelo` | `-- --fase=castelo` |
 | Rever o tutorial | `?tutorial=1` | `-- --tutorial` |
 | Rever as histórias | `?historia=1` | `-- --historia` |
@@ -705,6 +779,7 @@ godot --headless --path . --script res://scripts/ferramentas/testar_tutorial.gd
 godot --headless --path . --script res://scripts/ferramentas/testar_ilha_segura.gd
 godot --headless --path . --script res://scripts/ferramentas/testar_pergaminhos.gd
 godot --headless --path . --script res://scripts/ferramentas/testar_historia.gd
+godot --headless --fixed-fps 60 --path . --script res://scripts/ferramentas/testar_nave.gd
 ```
 
 Se estiver tudo certo, o terminal imprime uma mensagem do tipo `TESTE PASSOU`.
@@ -727,18 +802,13 @@ Nada desta seção está pronto no código, salvo quando o texto disser o contr�
 - **Chefes FOR e WHILE**, e inimigos novos (formiga `null`, abelha que voa em laço, Bug Veloz, Bug Tanque…).
 - **Mecânica jogável de IF/ELSE no Lago** (água calma ou agitada, redemoinhos, chave condicional como item, baús com contas).
 - **Upgrades ao subir de nível**, em forma de cartas-conceito (Variável, Laço, Condicional, Função, Array…), já descritos no GDD e ainda não programados.
-- **Menu de pausa na fase de plataforma.**
+- **Menu de pausa na fase de plataforma.** (Na Nave dos Arrays a pausa já existe.)
+- **Visual 3D da Nave dos Arrays.** A fase já está no jogo, com o gameplay de *Space Invaders*; às 11h16 do dia 30/11 a autora pediu para o visual ficar 3D como o resto do jogo. Essa conversão está em andamento.
 - **Bugs que enroscam nas casas** da Vila (eles ainda andam em linha reta).
 - **Tipografia do título:** o Ó de LÓGICA na fonte Press Start 2P.
 - **Confirmação do nome completo** da Lex, para legendas e créditos.
 - **Teste prolongado num celular de verdade**, e mais tarde exportação para Android, iOS e PC.
 - **Merge das PRs.** Só acontece com o ok da autora. Até lá, o jogo ao vivo é o da branch `feature/3d-terceira-pessoa`.
-
-### Fase espacial “Nave dos Arrays” (em desenvolvimento)
-
-A autora pediu uma fase no estilo *Space Invaders* / Atari: a Lex numa nave, embaixo da tela, atirando nos bugs que descem em fileiras. A ideia é ensinar **arrays** (os bugs numa grade com índices como `[0][1]`, com um cartão no começo explicando o que é um array). O nome provisório é **Nave dos Arrays**. O lugar pensado na progressão é depois de Laços e antes do Castelo, com um atalho `?fase=nave` para testar.
-
-Esta fase estava em desenvolvimento em paralelo enquanto este documento era escrito e **ainda não constava** da branch `feature/3d-terceira-pessoa` no momento em que o texto foi fechado (último commit considerado: `eae303e`, a capa com o vídeo). Se ela já tiver sido publicada quando a pessoa leitora for conferir, o lugar para olhar é o CHANGELOG e o `dados_fases.gd`.
 
 ### Proposta de Mundos 2 e 3 (ainda sem código)
 
@@ -813,12 +883,13 @@ Tudo o que está aqui pode ser conferido nestes lugares do repositório e do Git
 - Jogadora e combate: `scripts/jogador/jogador.gd`, `chute.gd`, `ataque_automatico.gd`, `camera_ombro.gd`
 - Tutorial e pausa: `scripts/ui/tutorial.gd`, `menu_pausa.gd`, `hud.gd`, `tela_de_fase.gd`, `cena_historia.gd`
 - Plataforma: `scripts/plataforma/fase_plataforma.gd`, `trilha_ate_o_lago.gd`, `jogadora_plataforma.gd`
+- Nave dos Arrays: `scripts/nave/fase_nave.gd`, `estrelas.gd`, `scripts/ferramentas/gerar_nave.py`, `testar_nave.gd`
 - Documentos do próprio projeto: `README.md`, `CHANGELOG.md`, `docs/GDD.md`, `docs/ROADMAP.md`, `docs/roteiro_abertura.md`, `docs/historia_lago_loop.md`, `docs/ideias_design.md`, `docs/fases_novas.md`
 - Histórico Git das branches `feature/3d-terceira-pessoa` e `feature/estrutura-base`, e as pull requests [nº 1](https://github.com/LARISSA-RICCI/sobrevivente-da-logica/pull/1) e [nº 2](https://github.com/LARISSA-RICCI/sobrevivente-da-logica/pull/2)
 - Prints em `docs/imagens/`
 - Publicação: `.github/workflows/publicar-web.yml`
 
-Último commit considerado neste texto: **`eae303e`** (30/11/2026, 08h28, America/Sao_Paulo) — “Troca a capa pelo vídeo de apresentação da Lex”. Se a branch tiver andado depois disso, o CHANGELOG e o `git log` são o complemento natural deste documento.
+Último commit considerado neste texto, para a fase em si: **`3fafe6a`** (30/11/2026, 11h09, America/Sao_Paulo) — “Adiciona a fase Nave dos Arrays no estilo Space Invaders”. No mesmo dia, às 11h16, a autora pediu a conversão do visual dessa fase para 3D; isso ainda estava em andamento quando o documento foi atualizado. Se a branch tiver andado depois disso, o CHANGELOG e o `git log` são o complemento natural deste documento.
 
 ---
 
