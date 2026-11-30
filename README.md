@@ -10,6 +10,10 @@
 
 Abra o link no PC ou no celular (de preferência com o celular deitado). No PC: WASD/setas para andar, Espaço para pular, F ou botão direito para chutar, e mouse para girar a câmera. No celular: joystick na esquerda da tela e toque para passar as telas de fase. O primeiro carregamento baixa uns 50 MB, então pode demorar um pouco.
 
+## 📄 Documentação
+
+O documento completo do jogo — fase por fase e criação por criação, com a linha do tempo das decisões, os roteiros e o que ainda falta — está em [docs/documento_do_jogo.md](docs/documento_do_jogo.md). Também há versão em [PDF](docs/documento_do_jogo.pdf) e em [Word](docs/documento_do_jogo.docx).
+
 ## 💡 O que é o jogo?
 
 Você controla a protagonista (uma programadora de cabelo cacheado volumoso, óculos, headphone azul e blusa roxa com o símbolo `</>`), vendo ela **de costas**, com a câmera logo atrás (terceira pessoa). Ela **ataca sozinha** e o seu trabalho é **se mover** para desviar dos *bugs* que vêm de todos os lados, coletar XP e ficar mais forte.
