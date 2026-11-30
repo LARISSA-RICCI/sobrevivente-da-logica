@@ -7,7 +7,7 @@ extends Node
 
 @export var cena_inimigo: PackedScene        # qual inimigo criar
 @export var distancia_spawn: float = 18.0    # raio do anel, em metros
-@export var limite_arena: float = 46.0       # não cria bugs fora da arena
+@export var limite_arena: float = MapaVila.LIMITE_SPAWN  # não cria bugs fora da arena (66 m)
 @export var intervalo_inicial: float = 1.2   # segundos entre ondas no começo
 @export var intervalo_minimo: float = 0.25   # o mais rápido que pode ficar
 @export var max_inimigos: int = 120          # limite para o jogo não travar
@@ -53,9 +53,10 @@ func _criar_inimigo() -> void:
 	get_parent().add_child(inimigo)
 
 
-# Sorteia um ponto no anel em volta da jogadora, dentro da arena e FORA
-# do laguinho (água e deck). Se cair dentro, tenta de novo; no fim empurra
-# o ponto para a beira de fora.
+# Sorteia um ponto no anel em volta da jogadora, dentro da arena, FORA
+# do lago (água e deck) e FORA das casas, barracas e do poço (mapa_vila.gd).
+# Se cair num lugar proibido, tenta de novo; no fim empurra o ponto para a
+# beira de fora do lago (e, se ainda cair numa casa, tenta mais longe).
 func _posicao_spawn() -> Vector3:
 	var posicao := Vector3.ZERO
 	for tentativa in 12:
@@ -68,9 +69,15 @@ func _posicao_spawn() -> Vector3:
 		posicao.x = clampf(posicao.x, -limite_arena, limite_arena)
 		posicao.z = clampf(posicao.z, -limite_arena, limite_arena)
 		posicao.y = 0.0
-		if not ZonaSegura.proibida_para_spawn(posicao):
+		if not ZonaSegura.proibida_para_spawn(posicao) and not MapaVila.dentro_de_construcao(posicao):
 			return posicao
-	return ZonaSegura.empurrar_para_fora(posicao)
+	posicao = ZonaSegura.empurrar_para_fora(posicao)
+	var passo := 0
+	while MapaVila.dentro_de_construcao(posicao) and passo < 12:
+		# anda para longe da construção (em direção à jogadora) até achar chão livre
+		posicao = posicao.move_toward(Vector3(_jogador.global_position.x, 0.0, _jogador.global_position.z), 1.5)
+		passo += 1
+	return posicao
 
 
 func _esta_na_vila() -> bool:

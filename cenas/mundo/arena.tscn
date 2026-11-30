@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/mundo/arena.gd" id="1_script"]
 [ext_resource type="Shader" path="res://assets/shaders/chao_pixel.gdshader" id="2_shader"]
@@ -7,16 +7,20 @@
 [ext_resource type="Texture2D" path="res://assets/texturas/chao/paralelepipedo.png" id="5_pedras"]
 [ext_resource type="Texture2D" path="res://assets/texturas/chao/terra.png" id="6_terra"]
 [ext_resource type="Texture2D" path="res://assets/texturas/chao/mapa_chao.png" id="7_mapa"]
+[ext_resource type="Texture2D" path="res://assets/texturas/ceu/ceu_por_do_sol.png" id="8_ceu"]
 
 ; Chão em pixel art (veja assets/shaders/chao_pixel.gdshader).
+; O mapa cobre 192 m x 192 m (a arena tem 140 m x 140 m).
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_chao"]
 render_priority = 0
 shader = ExtResource("2_shader")
 shader_parameter/pixel = 0.02
 shader_parameter/tamanho_textura = 128.0
-shader_parameter/tamanho_mapa = 128.0
+shader_parameter/tamanho_mapa = 192.0
 shader_parameter/contorno_pedra = Color(0.32, 0.2, 0.15, 1)
-shader_parameter/contorno_terra = Color(0.13, 0.38, 0.2, 1)
+shader_parameter/grama_escura = Color(0.16, 0.42, 0.2, 1)
+shader_parameter/luz = Color(1, 0.93, 0.85, 1)
+shader_parameter/variacao = 0.16
 shader_parameter/grama = ExtResource("3_grama")
 shader_parameter/grama_clara = ExtResource("4_grama_clara")
 shader_parameter/pedras = ExtResource("5_pedras")
@@ -29,17 +33,52 @@ material = SubResource("ShaderMaterial_chao")
 size = Vector2(400, 400)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_chao"]
-size = Vector3(120, 1, 120)
+size = Vector3(180, 1, 180)
 
-; Parede invisível: uma caixa comprida em cada lado da arena.
+; Parede invisível: uma caixa comprida em cada lado da arena (±69,5 m).
 [sub_resource type="BoxShape3D" id="BoxShape3D_parede_x"]
-size = Vector3(100, 6, 1)
+size = Vector3(140, 6, 1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_parede_z"]
-size = Vector3(1, 6, 100)
+size = Vector3(1, 6, 140)
+
+; Céu em pixel art: uma imagem panorâmica (360°) do pôr do sol, com
+; montanhas e o castelo no horizonte. "filter = false" deixa os pixels
+; nítidos. Fica AQUI (e não em principal.tscn) para o editor do Godot
+; também mostrar o pôr do sol quando a Larissa abre a cena da arena.
+[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_ceu"]
+panorama = ExtResource("8_ceu")
+filter = false
+
+[sub_resource type="Sky" id="Sky_ceu"]
+sky_material = SubResource("PanoramaSkyMaterial_ceu")
+
+; Ambiente: céu e uma névoa quente (rosa-alaranjada de pôr do sol) ao longe,
+; que "junta" o chão com o horizonte. As artes são "unshaded" (cores iguais
+; às da arte) e recebem um tom quente fixo (LUZ_POR_DO_SOL em arena.gd).
+[sub_resource type="Environment" id="Environment_mundo"]
+background_mode = 2
+sky = SubResource("Sky_ceu")
+ambient_light_source = 3
+ambient_light_color = Color(1, 0.8, 0.7, 1)
+fog_enabled = true
+fog_light_color = Color(1, 0.66, 0.58, 1)
+fog_density = 0.0075
+fog_sky_affect = 0.0
 
 [node name="Arena" type="Node3D"]
 script = ExtResource("1_script")
+
+[node name="Ambiente" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_mundo")
+
+; Sol baixo do fim de tarde (quente, vindo do oeste). As artes não usam
+; luz, mas o editor e qualquer objeto "shaded" ficam com clima de pôr do sol.
+[node name="SolPorDoSol" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.422618262, 0.339508873, -0.840313947, 0.0, 0.927183855, 0.374606593, 0.906307787, 0.158315587, -0.391844829, 0, 20, 0)
+light_color = Color(1, 0.72, 0.5, 1)
+light_energy = 0.9
+shadow_enabled = false
 
 ; Chão: StaticBody3D = corpo parado (não se mexe), camada 1 (mundo).
 [node name="Chao" type="StaticBody3D" parent="."]
@@ -55,17 +94,17 @@ shape = SubResource("BoxShape3D_chao")
 [node name="Paredes" type="StaticBody3D" parent="."]
 
 [node name="Norte" type="CollisionShape3D" parent="Paredes"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -49)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -69.5)
 shape = SubResource("BoxShape3D_parede_x")
 
 [node name="Sul" type="CollisionShape3D" parent="Paredes"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 49)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 69.5)
 shape = SubResource("BoxShape3D_parede_x")
 
 [node name="Leste" type="CollisionShape3D" parent="Paredes"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49, 3, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69.5, 3, 0)
 shape = SubResource("BoxShape3D_parede_z")
 
 [node name="Oeste" type="CollisionShape3D" parent="Paredes"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49, 3, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -69.5, 3, 0)
 shape = SubResource("BoxShape3D_parede_z")

@@ -17,6 +17,7 @@ uniform vec4 agua : source_color = vec4(0.2, 0.56, 0.86, 1.0);
 uniform vec4 agua_clara : source_color = vec4(0.55, 0.86, 1.0, 1.0);
 uniform vec4 espuma : source_color = vec4(0.88, 0.97, 1.0, 1.0);
 uniform vec4 contorno : source_color = vec4(0.15, 0.086, 0.12, 1.0);
+uniform float limiar_brilho = 1.55;         // maior = menos brilhos na água
 
 void fragment() {
 	// "Encaixa" a posição na grade de pixels.
@@ -37,7 +38,7 @@ void fragment() {
 		}
 		// brilhos: listrinhas que se mexem com o tempo
 		float onda = sin(p.x * 2.3 + p.y * 0.7 + TIME * 1.4) + sin(p.y * 3.1 - TIME * 0.9);
-		if (onda > 1.55) {
+		if (onda > limiar_brilho) {
 			cor = agua_clara.rgb;
 		}
 	}

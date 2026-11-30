@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/tutorial.gd" id="22_tutorial"]
 [ext_resource type="PackedScene" path="res://cenas/mundo/gema_xp.tscn" id="23_gema"]
@@ -15,35 +15,12 @@
 [ext_resource type="PackedScene" path="res://cenas/ui/cena_historia.tscn" id="24_historia"]
 [ext_resource type="Script" path="res://scripts/mundo/gerenciador_fases.gd" id="9_fases"]
 [ext_resource type="Script" path="res://scripts/mundo/gerenciador_pergaminhos.gd" id="25_pergaminhos"]
-[ext_resource type="Texture2D" path="res://assets/texturas/ceu/ceu_por_do_sol.png" id="10_ceu"]
 
-; Céu em pixel art: uma imagem panorâmica (360°) do pôr do sol, com
-; montanhas, floresta e o castelo no horizonte. "filter = false" deixa os
-; pixels nítidos. (Imagem gerada por scripts/ferramentas/gerar_pixel_art.py.)
-[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_ceu"]
-panorama = ExtResource("10_ceu")
-filter = false
-
-[sub_resource type="Sky" id="Sky_ceu"]
-sky_material = SubResource("PanoramaSkyMaterial_ceu")
-
-; Ambiente: céu e uma névoa quentinha (cor de pôr do sol) ao longe, que
-; "junta" o chão com o horizonte. Não tem sol nem luz: tudo é pixel art
-; "unshaded", com as cores iguais às da arte.
-[sub_resource type="Environment" id="Environment_mundo"]
-background_mode = 2
-sky = SubResource("Sky_ceu")
-ambient_light_source = 1
-fog_enabled = true
-fog_light_color = Color(1, 0.7, 0.52, 1)
-fog_density = 0.0065
-fog_sky_affect = 0.0
+; O céu, a névoa de pôr do sol e o sol ficam DENTRO de arena.tscn (nó
+; "Ambiente"), para o editor também mostrar o clima da Vila.
 
 [node name="Principal" type="Node3D"]
 script = ExtResource("1_script")
-
-[node name="Ambiente" type="WorldEnvironment" parent="."]
-environment = SubResource("Environment_mundo")
 
 [node name="Arena" parent="." instance=ExtResource("2_arena")]
 

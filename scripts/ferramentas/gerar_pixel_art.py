@@ -1681,7 +1681,7 @@ def main():
     salvar(terra(23), *T, "chao", "terra.png", mipmaps=True)
     salvar(mapa_do_chao(), *T, "chao", "mapa_chao.png")
     salvar(ceu(), *T, "ceu", "ceu_por_do_sol.png")
-    print("Pronto!")
+    print("Pronto! Agora rode também scripts/ferramentas/gerar_vila_nova.py (Vila nova: barracas listradas, terra e mapa do chão).")
 
 
 if __name__ == "__main__":
