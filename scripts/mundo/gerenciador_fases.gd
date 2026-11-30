@@ -24,7 +24,7 @@ extends Node
 #      antes do Castelo. Cada uma aparece uma vez (ver dados_historias.gd).
 #
 #   3. Fase de PLATAFORMA ("tipo": "plataforma"): guarda vida/XP/tempo no
-#      Progresso e troca para a cena 2D. Quando ela volta (portal do fim),
+#      Progresso e troca para a cena dela (3D vista de lado). Quando ela volta (portal do fim),
 #      este script devolve os números e já começa a fase seguinte.
 #
 # Os textos, imagens e marcos de cada fase ficam em scripts/mundo/dados_fases.gd.
@@ -116,7 +116,7 @@ func _ir_para_fase(indice: int) -> void:
 		await _mostrar_historia(dados)
 		await tela_de_fase.mostrar(dados)
 	if dados.get("tipo", "arena") == "plataforma":
-		# guarda tudo e troca para a cena 2D (ela volta sozinha no fim)
+		# guarda tudo e troca para a cena da plataforma (ela volta sozinha no fim)
 		Progresso.guardar(jogador, principal.tempo_decorrido, indice + 1)
 		get_tree().paused = false
 		get_tree().change_scene_to_file(dados["cena"])

@@ -20,11 +20,12 @@ extends RefCounted
 #   "comeca_no_nivel" -> ...OU quando a jogadora chega a este nível (o que vier primeiro)
 #   "id"              -> apelido curto (usado no atalho de teste ?fase=trilha)
 #   "tipo"            -> "arena" (padrão: a arena 3D com a câmera atrás dela)
-#                        ou "plataforma" (fase 2D de lado, numa cena própria)
+#                        ou "plataforma" (fase 3D vista de lado, numa cena própria)
 #   "cena"            -> (só plataforma) a cena .tscn da fase
 #
 # FASES MISTAS (decisão de 29/11/2026, a pedido da Larissa): a partida
-# alterna arenas 3D e fases de plataforma 2D. Quando chega a vez de uma
+# alterna arenas 3D e fases de plataforma vistas de lado (3D "2.5D"
+# desde 30/11/2026: todas usam o gerador scripts/plataforma/fase_plataforma.gd). Quando chega a vez de uma
 # fase "plataforma", o jogo guarda vida/XP/tempo (Progresso), abre a cena
 # dela e, no fim (portal), volta para a arena já na fase SEGUINTE.
 #

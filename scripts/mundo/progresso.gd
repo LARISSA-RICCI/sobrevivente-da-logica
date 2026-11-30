@@ -2,7 +2,7 @@ class_name Progresso
 extends RefCounted
 # ---------------------------------------------------------------------------
 # PROGRESSO DA PARTIDA: guarda vida, XP, nível e tempo quando o jogo TROCA
-# DE CENA (arena 3D -> fase de plataforma 2D -> arena 3D de novo).
+# DE CENA (arena 3D -> fase de plataforma de lado -> arena 3D de novo).
 #
 # Por que precisa disso? Quando o Godot troca de cena, tudo da cena antiga
 # é apagado, inclusive a jogadora e os números dela. Variáveis "static"
@@ -11,7 +11,7 @@ extends RefCounted
 # Quem usa:
 #   - gerenciador_fases.gd: guarda tudo antes de ir para a plataforma e
 #     devolve para a jogadora 3D quando volta.
-#   - fase_plataforma.gd: lê e muda vida/XP durante a fase 2D.
+#   - fase_plataforma.gd: lê e muda vida/XP durante a fase de plataforma.
 # ---------------------------------------------------------------------------
 
 static var ativo: bool = false         # true = estamos no meio de uma partida "viajando"

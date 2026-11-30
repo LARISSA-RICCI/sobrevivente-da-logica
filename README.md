@@ -18,7 +18,7 @@ Você controla a protagonista (uma programadora de cabelo cacheado volumoso, óc
 >
 > 🎨 No mesmo dia a personagem virou **pixel art estilo Doom (2.5D)**: o mundo é 3D, mas ela é uma imagem 2D (a arte aprovada pela Larissa) que sempre vira para a câmera e troca entre **costas, lado e frente** conforme o ângulo.
 >
-> 🏞️ **Fases mistas (29/11/2026):** além das arenas com a câmera atrás dela, agora tem **fases de plataforma 2D, de lado**. A primeira é a **Trilha até o Lago**, entre a Vila e o Lago. A arena também ficou bem mais cheia: bosques, canteiros, cogumelos, cercas, laguinho, borboletas e colinas no horizonte.
+> 🏞️ **Fases mistas (29/11/2026):** além das arenas com a câmera atrás dela, agora tem **fases de plataforma vistas de lado**. A primeira é a **Trilha até o Lago**, entre a Vila e o Lago. Desde 30/11/2026 elas são **3D vistas de lado (2.5D, estilo plataforma antigo)**: blocos com profundidade, montanhas e árvores lá longe, e a Lex correndo e pulando só para os lados. A arena também ficou bem mais cheia: bosques, canteiros, cogumelos, cercas, laguinho, borboletas e colinas no horizonte.
 >
 > 🌅 E, depois de jogar pelo link, a Larissa pediu **o cenário todo no mesmo estilo dela**: agora chão, céu de pôr do sol, árvores, a Vila das Variáveis, os objetos de tecnologia, o Bug e a HUD são **pixel art 16-bit colorida com contorno escuro**, como nos desenhos dela.
 
@@ -36,15 +36,17 @@ No laguinho da Vila tem uma **zona segura**: um deck de madeira no meio da água
 
 O objetivo da **Vila das Variáveis** é **coletar os 4 pergaminhos** de tipos de dados (INT, FLOAT, STRING e BOOLEAN). Eles flutuam pela vila; uma setinha na HUD aponta para o mais próximo, e o contador mostra **Pergaminhos 0/4**. Ao pegar um, o jogo pausa e um card explica aquele tipo. A fase acaba quando você pega os quatro (sobreviver 60 s ou chegar no nível 4, sozinho, não termina mais a Vila: a HUD pede os que faltam). Um dos pergaminhos está **escondido** atrás de uma barraca — explore! Tem também um pergaminho bônus (CONSTANTE) que dá XP, mas não é obrigatório.
 
-### 🏞️ Fase de plataforma: Trilha até o Lago
+### 🏞️ Fase de plataforma: Trilha até o Lago (3D vista de lado)
 
-| No PC | No celular (botões de toque) |
+| No PC | No celular (botões de toque, pelo link) |
 | --- | --- |
-| ![fase de plataforma com blocos de código, joaninha, degraus e parallax colorido](docs/imagens/fase-plataforma.png) | ![fase de plataforma no celular com botões de esquerda, direita e pular](docs/imagens/fase-plataforma-celular.png) |
+| ![fase de plataforma 3D vista de lado: blocos de grama com topo e laterais, blocos de código, plataformas azuis, buraco e montanhas ao fundo](docs/imagens/plataforma-3d.png) | ![a mesma fase no celular com botões de esquerda, direita e pular](docs/imagens/plataforma-3d-celular.png) |
+
+O mundo é **3D de verdade**: o chão é uma trilha de blocos com 3 m de fundo (dá para ver o topo de grama e as laterais de terra), os tijolos e os blocos `{ }` são cubos, e o fundo (árvores, colinas, montanhas e nuvens) fica em painéis **bem longe**, então ele anda mais devagar sozinho, por causa da perspectiva. A Lex continua presa no "trilho" (só esquerda, direita e pulo), com o **mesmo pulo** do 2D (coyote time, buffer de pulo e altura variável), e tem uma sombrinha embaixo para ajudar a mirar o pouso.
 
 Corra e pule até o portal `return;`. Bata nos blocos `{ }` por baixo para ganhar XP, pegue as gemas e as 3 chaves de código e pise nas joaninhas. Se cair num buraco, você volta para a última bandeirinha. A vida, o XP e o nível continuam na arena seguinte.
 
-**Para ir direto para ela:** abra **https://larissa-ricci.github.io/sobrevivente-da-logica/?fase=trilha**, ou aperte **F9** durante a arena.
+**Para ir direto para ela:** abra **https://larissa-ricci.github.io/sobrevivente-da-logica/?fase=trilha**, rode `godot --path . -- --fase=trilha` no computador, ou aperte **F9** durante a arena.
 
 Quanto mais tempo você sobrevive, mais difícil fica. 🐛
 
@@ -143,8 +145,8 @@ Os chefes serão o **FOR** (guerreiro) e o **WHILE** (mago). Veja os planos em [
 | `assets/historia/lago_loop/` | Artes da história do Lago Loop (e a dica da chave condicional) |
 | `scripts/mundo/gerenciador_fases.gd` | Mostra o título, as cenas de história e a tela de cada fase na hora certa e troca para as fases de plataforma (atalhos F9 e `?fase=`) |
 | `scripts/mundo/progresso.gd` | Guarda vida, XP, nível e tempo quando o jogo troca de cena (arena ↔ plataforma) |
-| `cenas/plataforma/` + `scripts/plataforma/` | **Fases de plataforma 2D**: `fase_plataforma.gd` (monta a fase a partir do mapa de texto), `trilha_ate_o_lago.gd` (o mapa), jogadora 2D, joaninha, bloco `{ }`, gemas/chaves, checkpoint e portal |
-| `assets/sprites/plataforma/` | Pixel art da fase 2D (tiles, personagem pequena, joaninha, parallax, botões de toque) |
+| `cenas/plataforma/` + `scripts/plataforma/` | **Fases de plataforma 3D vistas de lado**: `fase_plataforma.gd` (monta a fase 3D a partir do mapa de texto: blocos numa malha só, colisões, fundo em profundidade e câmera lateral), `trilha_ate_o_lago.gd` (o mapa), jogadora (CharacterBody3D travada no plano X/Y), joaninha, bloco `{ }`, gemas/chaves, checkpoint e portal |
+| `assets/sprites/plataforma/` | Pixel art da fase de plataforma (tiles, `tiles_3d.png` com os topos dos blocos, personagem pequena, joaninha, camadas do fundo, botões de toque) |
 | `cenas/ui/tela_de_fase.tscn` + `scripts/ui/tela_de_fase.gd` | A tela de fase (arte, textos, fade, "toque para continuar") |
 | `assets/telas_de_fase/` | As artes da Larissa já recortadas (telas, pergaminhos, miniaturas) |
 | `cenas/ui/` + `scripts/ui/` | HUD (vida, XP, tempo, fim de jogo) e joystick virtual |
@@ -165,10 +167,11 @@ Toda a arte do cenário (árvores, barracas, casas, chão, céu, Bug...) é **de
 
 ### 🏞️ Como criar ou mudar uma fase de plataforma
 
-1. O mapa da Trilha fica em `scripts/plataforma/trilha_ate_o_lago.gd`. Cada letra é um quadradinho de 32 px: `#` chão, `=` plataforma, `B` bloco `{ }`, `T` tijolo, `G` gema, `K` chave, `J` joaninha, `C` checkpoint, `P` início, `F` portal. Letras minúsculas são enfeites. A legenda completa fica no começo de `fase_plataforma.gd`. Todas as linhas precisam ter o mesmo tamanho.
+1. O mapa da Trilha fica em `scripts/plataforma/trilha_ate_o_lago.gd`. Cada letra é um bloco de 1 m no mundo 3D (32 px da arte): `#` chão, `=` plataforma, `B` bloco `{ }`, `T` tijolo, `G` gema, `K` chave, `J` joaninha, `C` checkpoint, `P` início, `F` portal. Letras minúsculas são enfeites. A legenda completa fica no começo de `fase_plataforma.gd`. Todas as linhas precisam ter o mesmo tamanho.
 2. Para uma fase **nova**: copie `trilha_ate_o_lago.gd` e `cenas/plataforma/trilha_ate_o_lago.tscn` com outro nome, troque o script na cena e coloque a fase na lista de `scripts/mundo/dados_fases.gd` com `"tipo": "plataforma"` e `"cena": "res://cenas/plataforma/<nova>.tscn"`.
 3. Teste rápido: `?fase=<id>` no link, `godot --path . -- --fase=<id>`, ou F6 com a cena aberta no editor.
-4. A arte 2D sai de `python3 scripts/ferramentas/gerar_plataforma.py`.
+4. A pixel art sai de `python3 scripts/ferramentas/gerar_plataforma.py`; os topos dos blocos 3D (`tiles_3d.png`) saem de `python3 scripts/ferramentas/gerar_plataforma_3d.py`.
+5. Todas as fases com `"tipo": "plataforma"` usam o mesmo gerador 3D (`fase_plataforma.gd`), então uma fase nova já nasce em 3D só com o mapa.
 
 ### 🎨 Como trocar ou ajustar a arte da personagem
 
@@ -196,7 +199,7 @@ Toda a arte do cenário (árvores, barracas, casas, chão, céu, Bug...) é **de
 5. Na Vila, pegue os **4 pergaminhos** (o contador no canto mostra 0/4) para ir à Trilha. Se o relógio chegar a 1 minuto ou você chegar ao nível 4 antes, a HUD avisa para coletar os que faltam. Para testar rápido, use `?fase=trilha` ou F9.
 6. Deixe a vida acabar para ver a tela de **Fim de jogo** e clique em **Jogar de novo**.
 7. **Fase de plataforma:** aperte **F9** na arena (ou use `?fase=trilha` no link) e chegue ao portal: o jogo volta para a arena já na Fase 2 (Lago Loop), com o mesmo nível. Antes da tela da fase, roda a cena de história (se ainda não foi vista).
-8. **Teste automático da plataforma** (um robô joga a fase até o fim): `godot --headless --path . --script res://scripts/ferramentas/testar_plataforma.gd`. Tem que aparecer `TESTE PASSOU`.
+8. **Teste automático da plataforma 3D**: `godot --headless --fixed-fps 60 --path . --script res://scripts/ferramentas/testar_plataforma.gd` (com `--fixed-fps 60` roda em ~1 s). Ele confere a altura do pulo (igual à do 2D), a plataforma fina `=` (atravessa por baixo e fica em cima), o buraco (tira vida e volta para o checkpoint) e um robô joga a fase até o portal e volta para a arena. Tem que aparecer `TESTE PASSOU`. Print: `xvfb-run godot --path . --script res://scripts/ferramentas/capturar_plataforma.gd -- docs/imagens/plataforma-3d.png 48` (o último número é onde a Lex aparece, em blocos).
 8b. **Teste automático dos pergaminhos da Vila**: `godot --headless --path . --script res://scripts/ferramentas/testar_pergaminhos.gd`. Tem que aparecer `TESTE PERGAMINHOS PASSOU`.
 9. Para testar o toque no PC: exporte para Web e use o "modo celular" das ferramentas de desenvolvedor do navegador (F12).
 

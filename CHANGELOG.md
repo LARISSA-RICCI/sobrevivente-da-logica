@@ -7,6 +7,17 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Unreleased]
 
+### Alterado
+- **Fases de plataforma agora são 3D vistas de lado (2.5D, estilo plataforma antigo)** (30/11/2026, a pedido da Larissa). A Trilha até o Lago foi convertida, com o **mesmo mapa**, as mesmas gemas, chaves, blocos `{ }`, joaninhas, checkpoints e portal, e o mesmo fluxo (tela da fase antes; no portal, volta para a arena já no Lago Loop com vida, XP e nível).
+  - **Mundo 3D:** chão com 3 m de fundo (topo de grama, frente e laterais de terra), tijolos e blocos `{ }` como cubos, plataformas `=` como pontes finas. Todos os blocos viram **uma malha só** (1 desenho na placa de vídeo), com a textura pixel art em filtro *nearest* e uma "luz" simples pintada em cada face (topo mais claro, lateral mais escura), sem sombras em tempo real: fica leve no navegador e no celular.
+  - **Fundo em profundidade:** nuvens, montanhas, colinas e árvores ficam em painéis a 36 m, 59 m, 119 m e 223 m da câmera, e o parallax sai da própria perspectiva (mesma velocidade do parallax 2D antigo). Enfeites (árvores, arbustos, flores, tufos, a placa "Lago") ficam espalhados na profundidade da trilha, na frente e atrás da Lex.
+  - **Jogadora:** `CharacterBody3D` travada no plano X/Y, com os **mesmos números** do 2D convertidos para metros (32 px = 1 m): mesma velocidade, gravidade, altura de pulo (~3,5 blocos), coyote time, buffer de pulo e altura variável. A Lex é a mesma folha de pixel art (parada, andando, pulando, caindo) em `Sprite3D`, virando para o lado em que anda, com sombra no chão.
+  - **Plataformas finas `=`:** como o 3D do Godot não tem colisão "de mão única", a jogadora só enxerga essas plataformas quando está caindo e por cima delas.
+  - **Câmera:** perspectiva com lente fechada (35°), a ~18 m, olhando 9° de cima, seguindo suave com zona morta na vertical e sem passar das pontas do mapa.
+  - **Controles iguais:** setas/A/D, Espaço/W/↑ e os botões de toque.
+  - As cenas e os scripts 2D foram **substituídos** (os mesmos arquivos agora são 3D); a versão 2D continua no histórico do Git.
+  - Teste novo: `scripts/ferramentas/testar_plataforma.gd` (pulo, plataforma fina, buraco/checkpoint e robô até o portal). Print: `docs/imagens/plataforma-3d.png` e `docs/imagens/plataforma-3d-celular.png`. Atlas novo: `assets/sprites/plataforma/tiles_3d.png` (`gerar_plataforma_3d.py`).
+
 ### Adicionado
 - **Pergaminhos de tipos de variáveis como objetivo da Vila** (30/11/2026, a pedido da Larissa): a Fase 1 termina quando ela coleta os 4 pergaminhos (INT, FLOAT, STRING e BOOLEAN), não mais aos 60 s ou no nível 4.
   - Cada um é um Sprite3D em pixel art que flutua, gira e brilha. Ao pegar, o jogo pausa e mostra um card curto com a fonte do jogo (ex.: `INT: número inteiro. vidas = 3`). Fecha com clique, toque ou Enter.

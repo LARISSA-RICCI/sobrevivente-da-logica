@@ -1,8 +1,9 @@
 [gd_scene load_steps=2 format=3]
 
-; Fase de plataforma 2D. Tudo (tiles, inimigos, fundo, HUD) é montado pelo
-; script a partir do mapa de texto em trilha_ate_o_lago.gd.
+; Fase de plataforma 3D vista de lado (2.5D). Tudo (blocos 3D, inimigos,
+; fundo com profundidade, câmera, HUD) é montado pelo script
+; a partir do mapa de texto em trilha_ate_o_lago.gd.
 [ext_resource type="Script" path="res://scripts/plataforma/trilha_ate_o_lago.gd" id="1_fase"]
 
-[node name="TrilhaAteOLago" type="Node2D"]
+[node name="TrilhaAteOLago" type="Node3D"]
 script = ExtResource("1_fase")
