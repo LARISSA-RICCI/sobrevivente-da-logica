@@ -35,6 +35,11 @@ func _process(delta: float) -> void:
 
 	# A cada 40 segundos entra mais 1 inimigo por onda.
 	var quantidade := 1 + int(_tempo / 40.0)
+	# Vila, depois do tutorial: os primeiros ~20 s são mais calmos
+	# (ondas mais espaçadas, 1 bug por vez), para ela olhar os pergaminhos.
+	if _tempo < 20.0 and _esta_na_vila():
+		_contagem = maxf(_contagem, intervalo_inicial * 2.0)
+		quantidade = 1
 	for i in quantidade:
 		if get_tree().get_nodes_in_group("inimigos").size() >= max_inimigos:
 			return
@@ -66,3 +71,8 @@ func _posicao_spawn() -> Vector3:
 		if not ZonaSegura.proibida_para_spawn(posicao):
 			return posicao
 	return ZonaSegura.empurrar_para_fora(posicao)
+
+
+func _esta_na_vila() -> bool:
+	var fases := get_parent().get_node_or_null("GerenciadorFases")
+	return fases != null and fases.fase_atual == 0

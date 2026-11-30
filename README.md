@@ -29,10 +29,12 @@ Você controla a protagonista (uma programadora de cabelo cacheado volumoso, óc
 | ![campo com árvores, trilhas e bugs](docs/imagens/cenario-pixel-campo.png) | ![no celular com o joystick](docs/imagens/prototipo-pixel-celular.png) |
 | **Arena cheia: a Vila das Variáveis** | **Arena cheia: o laguinho** |
 | ![vila com casas, barracas, cercas, canteiros e colinas no horizonte](docs/imagens/cenario-cheio-vila.png) | ![laguinho com água animada, cerca, borboletas e montanhas](docs/imagens/cenario-cheio-lago.png) |
-| **Zona segura: o deck no meio do lago** | |
-| ![deck de madeira no laguinho da Vila, com pedrinhas até a ilha](docs/imagens/ilha-segura.png) | |
+| **Zona segura: o deck no meio do lago** | **Pergaminhos da Vila** |
+| ![deck de madeira no laguinho da Vila, com pedrinhas até a ilha](docs/imagens/ilha-segura.png) | ![pergaminho de INT flutuando na entrada da Vila, com o contador na HUD](docs/imagens/pergaminhos-vila.png) |
 
 No laguinho da Vila tem uma **zona segura**: um deck de madeira no meio da água. Você chega andando na água rasa, seguindo as pedrinhas. Os bugs que entram na água **afundam e somem**, e **não soltam gema de XP** (para não virar uma fazendinha de pontos). Quando você se aproxima, a HUD avisa. O mesmo lago aparece nas outras arenas 3D (o cenário da Vila é reaproveitado).
+
+O objetivo da **Vila das Variáveis** é **coletar os 4 pergaminhos** de tipos de dados (INT, FLOAT, STRING e BOOLEAN). Eles flutuam pela vila; uma setinha na HUD aponta para o mais próximo, e o contador mostra **Pergaminhos 0/4**. Ao pegar um, o jogo pausa e um card explica aquele tipo. A fase acaba quando você pega os quatro (sobreviver 60 s ou chegar no nível 4, sozinho, não termina mais a Vila: a HUD pede os que faltam). Um dos pergaminhos está **escondido** atrás de uma barraca — explore! Tem também um pergaminho bônus (CONSTANTE) que dá XP, mas não é obrigatório.
 
 ### 🏞️ Fase de plataforma: Trilha até o Lago
 
@@ -105,6 +107,7 @@ Os chefes serão o **FOR** (guerreiro) e o **WHILE** (mago). Veja os planos em [
 - O ataque é automático!
 - **Chute (arena 3D):** aperte **F** ou o **botão direito do mouse** (no celular, o botão roxo **Chutar**, embaixo à direita). Ele acerta os bugs a até **1,5 m** dela: tira **2 de vida** e empurra o bug para longe. Recarga de **0,5 s** entre um chute e outro.
 - **Zona segura (laguinho da Vila):** no meio do lago tem um deck de madeira. Ande na água rasa até ele (as pedrinhas mostram o caminho). Os bugs que entram na água afundam e não soltam XP. Para ir direto à Vila: `?fase=vila` no link ou `godot --path . -- --fase=vila`.
+- **Pergaminhos (Vila das Variáveis):** pegue os 4 (INT, FLOAT, STRING, BOOLEAN) para terminar a fase. O card fecha com **clique**, **toque** ou **Enter**. A setinha da HUD aponta para o mais próximo (o escondido atrás da barraca só entra na seta depois dos outros, ou quando você chega perto).
 - **Tutorial:** **Enter** = próximo passo; **Esc** = pular. Para rever: `?tutorial=1` no link ou `-- --tutorial` no computador (veja [Tutorial](#-tutorial-da-primeira-partida)).
 - **Cenas de história:** **Enter** / **espaço** / clique = próximo quadro; **Esc** ou **Pular** = pular a cena. Para rever: `?historia=1` ou `-- --historia` (veja [História do Lago Loop](#-história-do-lago-loop)).
 - **Fase de plataforma:** setas ou A/D andam; **Espaço**, W ou ↑ pulam (segure para pular mais alto). No celular aparecem botões: esquerda e direita embaixo à esquerda, pular embaixo à direita.
@@ -126,6 +129,8 @@ Os chefes serão o **FOR** (guerreiro) e o **WHILE** (mago). Veja os planos em [
 | `cenas/mundo/principal.tscn` | A cena do jogo: junta arena, jogadora, spawner, céu, névoa e HUD |
 | `cenas/mundo/arena.tscn` + `scripts/mundo/arena.gd` | Chão pixel art, paredes invisíveis e todos os sprites do cenário (árvores, Vila das Variáveis, tecnologia) |
 | `scripts/mundo/zona_segura.gd` | Medidas do laguinho e do deck (zona segura): quem está na água, no deck, ou é lugar proibido para o spawner |
+| `scripts/mundo/dados_pergaminhos.gd` + `pergaminho.gd` + `gerenciador_pergaminhos.gd` | Pergaminhos coletáveis da Vila (posições, cards, objetivo da fase 1) |
+| `scripts/ui/card_pergaminho.gd` | Card didático que pausa o jogo ao pegar um pergaminho |
 | `cenas/jogador/jogador.tscn` + `scripts/jogador/jogador.gd` | Movimento, vida, XP e nível da protagonista |
 | `scripts/jogador/camera_ombro.gd` | Câmera em terceira pessoa (mouse e toque) |
 | `cenas/jogador/modelo_personagem.tscn` + `scripts/jogador/modelo_personagem.gd` | **Só a aparência** da personagem: o sprite pixel art (billboard) que escolhe costas/lado/frente, e a sombra |
@@ -147,7 +152,7 @@ Os chefes serão o **FOR** (guerreiro) e o **WHILE** (mago). Veja os planos em [
 | `assets/sprites/cenario/`, `inimigos/`, `itens/` | Sprites pixel art do cenário, do Bug, do projétil, da gema e dos ícones da HUD |
 | `assets/texturas/` | Texturas do chão e o céu panorâmico do pôr do sol |
 | `assets/tema_pixel.tres` + `assets/fontes/` | Tema da interface: **Press Start 2P** nos títulos (SIL OFL, `OFL-PressStart2P.txt`) e **Pixel Operator** nos textos corridos (CC0, `CC0-PixelOperator.txt`). Tamanhos da grade, sem suavização, com contorno e sombra. Prints de antes e depois em `docs/imagens/tipografia-antes-*.png` e `tipografia-depois-*.png`. |
-| `scripts/ferramentas/` | Ferramentas: **gerar toda a pixel art do cenário** (`gerar_pixel_art.py`), recortar os sprites da personagem (`recortar_personagem.py`) e as artes das telas (`recortar_telas_de_fase.py`) e tirar screenshots (`capturar_tela.gd`, `capturar_telas_de_fase.gd`, `capturar_plataforma.gd`) |
+| `scripts/ferramentas/` | Ferramentas: **gerar toda a pixel art do cenário** (`gerar_pixel_art.py`), os pergaminhos (`gerar_pergaminhos.py`), recortar os sprites da personagem (`recortar_personagem.py`) e as artes das telas (`recortar_telas_de_fase.py`) e tirar screenshots (`capturar_tela.gd`, `capturar_telas_de_fase.gd`, `capturar_plataforma.gd`) |
 
 ### 🌳 Como mudar a pixel art do cenário
 
@@ -188,10 +193,11 @@ Toda a arte do cenário (árvores, barracas, casas, chão, céu, Bug...) é **de
 2. Ande com **WASD**: com **W** você vê as costas dela; com **A**/**D** aparece o lado; com **S** ela vem para a câmera e aparece a frente.
 3. Clique na tela e mexa o mouse: a câmera gira em volta dela. **Esc** solta o mouse.
 4. Espere os bugs chegarem: os tiros (diamantes azuis) saem sozinhos; pegue as gemas de XP.
-5. Sobreviva 1 minuto (ou chegue ao nível 4) para ver a tela da Fase 2. Para testar rápido, diminua o `comeca_no_tempo` em `scripts/mundo/dados_fases.gd`.
+5. Na Vila, pegue os **4 pergaminhos** (o contador no canto mostra 0/4) para ir à Trilha. Se o relógio chegar a 1 minuto ou você chegar ao nível 4 antes, a HUD avisa para coletar os que faltam. Para testar rápido, use `?fase=trilha` ou F9.
 6. Deixe a vida acabar para ver a tela de **Fim de jogo** e clique em **Jogar de novo**.
 7. **Fase de plataforma:** aperte **F9** na arena (ou use `?fase=trilha` no link) e chegue ao portal: o jogo volta para a arena já na Fase 2 (Lago Loop), com o mesmo nível. Antes da tela da fase, roda a cena de história (se ainda não foi vista).
 8. **Teste automático da plataforma** (um robô joga a fase até o fim): `godot --headless --path . --script res://scripts/ferramentas/testar_plataforma.gd`. Tem que aparecer `TESTE PASSOU`.
+8b. **Teste automático dos pergaminhos da Vila**: `godot --headless --path . --script res://scripts/ferramentas/testar_pergaminhos.gd`. Tem que aparecer `TESTE PERGAMINHOS PASSOU`.
 9. Para testar o toque no PC: exporte para Web e use o "modo celular" das ferramentas de desenvolvedor do navegador (F12).
 
 ## ▶️ Como rodar

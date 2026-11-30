@@ -12,17 +12,31 @@ Ideias para as próximas versões do **Sobrevivente da Lógica**. Anotado em 29/
 - O cenário da Vila é reaproveitado nas outras arenas 3D (Lago, Laços, Castelo), então a zona segura vale nessas fases também.
 - Código: `scripts/mundo/zona_segura.gd`, `arena.gd`, `spawner.gd`, `scripts/inimigos/bug.gd`. Teste: `scripts/ferramentas/testar_ilha_segura.gd`. Print: `docs/imagens/ilha-segura.png`.
 
-## 2. Objetivo na primeira fase
-- Em vez de só sobreviver 60 segundos, a meta é **coletar os pergaminhos** de tipos de dados:
-  INT, FLOAT e STRING/BOOLEAN.
-- A fase termina quando ela pega todos os pergaminhos. O tempo e o nível viram bônus ou plano B.
-- Cada pergaminho coletado mostra a explicação daquele tipo (os pergaminhos já existem em `assets/telas_de_fase/`).
+## 2. Objetivo na primeira fase — FEITO (30/11/2026)
+- A meta da **Vila das Variáveis** é **coletar os 4 pergaminhos** de tipos de dados:
+  INT, FLOAT, STRING e BOOLEAN (um por tipo, não STRING/BOOLEAN juntos: cada
+  tipo ganha o próprio card, igual às 4 barracas da vila e ao texto da fase).
+- A Vila **termina quando ela pega os 4**. Tempo (60 s) e nível 4 **não**
+  encerram mais a fase: se chegarem antes, a HUD avisa *“Colete os pergaminhos que faltam!”*.
+- Ao pegar, o jogo **pausa** e mostra um card curto com a fonte do jogo
+  (ex.: `INT: número inteiro. vidas = 3`). Fecha com clique, toque ou Enter.
+- Só aparecem na fase da Vila (Lago, Laços e Castelo reaproveitam o cenário, mas sem os pergaminhos).
+- Tem um 5º pergaminho **bônus** (CONSTANTE), atrás das casas do oeste: não entra no 0/4 e dá 5 de XP.
+- Código: `scripts/mundo/dados_pergaminhos.gd`, `pergaminho.gd`, `gerenciador_pergaminhos.gd`,
+  `scripts/ui/card_pergaminho.gd`. Teste: `scripts/ferramentas/testar_pergaminhos.gd`.
+  Print: `docs/imagens/pergaminhos-vila.png`.
 
-## 3. A primeira fase com cara de primeira fase
-- Mais **guiada**: os pergaminhos ficam espalhados num caminho que guia o olhar
-  e dá motivo pra explorar, em vez de um campo aberto sem direção.
-- Começa mais calma (menos bugs, ondas mais espaçadas) e vai apertando aos poucos.
-- Pode ter setas, placas ou um brilho apontando para o próximo pergaminho.
+## 3. A primeira fase com cara de primeira fase — FEITO (30/11/2026)
+- Os 4 pergaminhos guiam um caminho: **INT** na entrada da vila (perto da placa),
+  **STRING** no caminho do laguinho, **FLOAT** no deck da ilha segura, e
+  **BOOLEAN escondido atrás da barraca BOOLEAN** (brilho e faíscas na borda;
+  a seta da HUD só aponta para ele depois dos outros 3, ou quando ela chega perto).
+  O card do BOOLEAN diz *“Explorar compensa!”*.
+- HUD: contador **Pergaminhos 0/4** e uma setinha discreta para o mais próximo.
+- Começo mais calmo: nos primeiros ~20 s da Vila (depois do tutorial) o spawner
+  fica mais lento (ondas no dobro do intervalo, 1 bug por vez).
+- Plaquinhas de madeira na vila: “Variável guarda um valor”, “INT FLOAT / STRING BOOL” e “Explore a vila!”.
+- O tutorial da primeira partida não quebra: os pergaminhos só ficam coletáveis depois que ele termina (ou é pulado).
 
 ## 4. Lago Loop: água calma ou agitada (IF/ELSE)
 - A história do Lago (cutscene já no jogo) ensina **IF/ELSE** com a metáfora da água:

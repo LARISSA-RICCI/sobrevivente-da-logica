@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/tutorial.gd" id="22_tutorial"]
 [ext_resource type="PackedScene" path="res://cenas/mundo/gema_xp.tscn" id="23_gema"]
@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://cenas/ui/tela_de_fase.tscn" id="8_tela_fase"]
 [ext_resource type="PackedScene" path="res://cenas/ui/cena_historia.tscn" id="24_historia"]
 [ext_resource type="Script" path="res://scripts/mundo/gerenciador_fases.gd" id="9_fases"]
+[ext_resource type="Script" path="res://scripts/mundo/gerenciador_pergaminhos.gd" id="25_pergaminhos"]
 [ext_resource type="Texture2D" path="res://assets/texturas/ceu/ceu_por_do_sol.png" id="10_ceu"]
 
 ; Céu em pixel art: uma imagem panorâmica (360°) do pôr do sol, com
@@ -84,3 +85,7 @@ cena_gema = ExtResource("23_gema")
 ; Decide quando cada fase começa (dados em scripts/mundo/dados_fases.gd).
 [node name="GerenciadorFases" type="Node" parent="."]
 script = ExtResource("9_fases")
+
+; Pergaminhos coletáveis: só nasceram na fase da Vila (ver o script).
+[node name="GerenciadorPergaminhos" type="Node" parent="."]
+script = ExtResource("25_pergaminhos")

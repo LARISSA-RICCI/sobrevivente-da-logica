@@ -9,6 +9,11 @@ extends Node
 #      chega no "comeca_no_tempo" OU no "comeca_no_nivel" da próxima fase,
 #      pausa o jogo e mostra a tela dela.
 #
+#   2a. VILA DAS VARIÁVEIS: a fase 1 NÃO acaba mais por tempo/nível. Ela
+#      termina quando a Lex pega os 4 pergaminhos obrigatórios. Se o tempo
+#      ou o nível da Trilha chegarem antes, a HUD avisa
+#      "Colete os pergaminhos que faltam!".
+#
 #   2b. TUTORIAL: na primeira partida, logo depois da tela da Fase 1,
 #      roda o tutorial (scripts/ui/tutorial.gd). Enquanto ele roda, nenhuma
 #      fase nova começa (_ocupado = true) e o relógio não anda.
@@ -41,6 +46,7 @@ static var titulo_ja_mostrado: bool = false
 
 var fase_atual: int = -1       # -1 = nenhuma fase começou ainda
 var _ocupado: bool = false     # true enquanto uma tela está aberta
+var _avisou_pergaminhos: bool = false
 
 @onready var principal: Node = get_parent()
 @onready var jogador: Node = get_parent().get_node("Jogador")
@@ -87,6 +93,13 @@ func _process(_delta: float) -> void:
 	var proxima := fase_atual + 1
 	if proxima >= DadosFases.FASES.size():
 		return   # já está na última fase
+	# Vila: só avança quando todos os pergaminhos obrigatórios foram pegos.
+	if fase_atual == 0 and _vila_espera_pergaminhos():
+		if _pergaminhos().todos_coletados() and not _pergaminhos().card_aberto():
+			_ir_para_fase(proxima)
+		else:
+			_avisar_pergaminhos_faltando(DadosFases.FASES[proxima])
+		return
 	var dados: Dictionary = DadosFases.FASES[proxima]
 	var chegou_no_tempo: bool = principal.tempo_decorrido >= dados["comeca_no_tempo"]
 	var chegou_no_nivel: bool = jogador.nivel >= dados["comeca_no_nivel"]
@@ -169,3 +182,27 @@ func _fase_pedida() -> int:
 	if texto == "":
 		return -1
 	return DadosFases.indice_de(texto)
+
+
+# ---------- pergaminhos da Vila (objetivo da fase 1) ----------
+
+func _pergaminhos() -> Node:
+	return principal.get_node_or_null("GerenciadorPergaminhos")
+
+
+func _vila_espera_pergaminhos() -> bool:
+	var g := _pergaminhos()
+	return g != null and g.has_method("todos_coletados")
+
+
+func _avisar_pergaminhos_faltando(proxima: Dictionary) -> void:
+	if _avisou_pergaminhos:
+		return
+	var chegou_no_tempo: bool = principal.tempo_decorrido >= proxima["comeca_no_tempo"]
+	var chegou_no_nivel: bool = jogador.nivel >= proxima["comeca_no_nivel"]
+	if not (chegou_no_tempo or chegou_no_nivel):
+		return
+	_avisou_pergaminhos = true
+	var hud: CanvasLayer = principal.get_node_or_null("Hud")
+	if hud and hud.has_method("mostrar_aviso"):
+		hud.mostrar_aviso(DadosPergaminhos.AVISO_FALTAM)

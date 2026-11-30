@@ -8,6 +8,17 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 ## [Unreleased]
 
 ### Adicionado
+- **Pergaminhos de tipos de variáveis como objetivo da Vila** (30/11/2026, a pedido da Larissa): a Fase 1 termina quando ela coleta os 4 pergaminhos (INT, FLOAT, STRING e BOOLEAN), não mais aos 60 s ou no nível 4.
+  - Cada um é um Sprite3D em pixel art que flutua, gira e brilha. Ao pegar, o jogo pausa e mostra um card curto com a fonte do jogo (ex.: `INT: número inteiro. vidas = 3`). Fecha com clique, toque ou Enter.
+  - A HUD ganha o contador **Pergaminhos 0/4** e uma setinha discreta apontando para o mais próximo.
+  - **Onde ficam:** INT na entrada da vila (perto da placa); STRING no caminho do laguinho; FLOAT no deck da ilha segura; BOOLEAN escondido atrás da barraca BOOLEAN, com brilho e faíscas na borda. A seta só aponta para o escondido depois dos outros 3 (ou quando ela chega a 10 m). O card dele diz *“Explorar compensa!”*.
+  - Se o tempo ou o nível da Trilha chegarem antes, a HUD avisa *“Colete os pergaminhos que faltam!”* e a fase continua.
+  - Só aparecem na fase da Vila (as outras arenas reaproveitam o cenário, mas sem os pergaminhos). Não atrapalham o tutorial: só ficam coletáveis depois que ele termina.
+  - Começo mais calmo: nos primeiros ~20 s da Vila (depois do tutorial) o spawner fica mais lento.
+  - Pergaminho **bônus CONSTANTE** atrás das casas do oeste: não entra no 0/4 e dá 5 de XP. Plaquinhas de dica na vila (“Variável guarda um valor”, tipos, “Explore a vila!”).
+  - Arte gerada em `scripts/ferramentas/gerar_pergaminhos.py`. Código: `dados_pergaminhos.gd`, `pergaminho.gd`, `gerenciador_pergaminhos.gd`, `card_pergaminho.gd`. Teste: `testar_pergaminhos.gd`. Print: `docs/imagens/pergaminhos-vila.png`.
+  - Para ir direto à Vila: `?fase=vila` no link ou `godot --path . -- --fase=vila`.
+
 - **Zona segura no laguinho da Vila** (29/11/2026, a pedido da Larissa): no meio do lago que já existia no cenário da Vila das Variáveis tem um **deck de madeira**, com pedrinhas guiando até ele.
   - A Lex anda na **água rasa** (não se afoga) e se esconde no deck.
   - Bugs que entram na água **afundam e somem** (descem, encolhem e ficam transparentes, com um respingo), **sem soltar gema de XP** (para não virar farm). Bugs de treino do tutorial (`dano = 0`) não afundam.

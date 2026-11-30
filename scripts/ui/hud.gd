@@ -19,6 +19,9 @@ extends CanvasLayer
 @onready var botao_reiniciar: Button = $FimDeJogo/Centro/Caixa/BotaoReiniciar
 
 var _tween_dica: Tween
+var _rotulo_pergaminhos: Label
+var _icone_pergaminho: TextureRect
+var _seta_pergaminho: TextureRect
 
 
 func _ready() -> void:
@@ -31,6 +34,7 @@ func _ready() -> void:
 		rotulo_dica.text = "Esquerda da tela: andar  ·  Direita da tela: arrastar para girar a câmera"
 	# A dica some devagarinho depois de 10 segundos.
 	_agendar_sumico_da_dica(10.0)
+	_montar_pergaminhos()
 
 
 # Barra no estilo pixel art: quadradona (sem cantos redondos) e com
@@ -101,3 +105,93 @@ func mostrar_fim_de_jogo(segundos: float, nivel: int) -> void:
 func _reiniciar() -> void:
 	get_tree().paused = false         # despausa o jogo
 	get_tree().reload_current_scene() # recarrega a cena: começa tudo de novo
+
+
+# ---------- pergaminhos da Vila ----------
+
+func _montar_pergaminhos() -> void:
+	_icone_pergaminho = TextureRect.new()
+	_icone_pergaminho.name = "IconePergaminho"
+	_icone_pergaminho.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_icone_pergaminho.texture = load("res://assets/sprites/itens/icone_pergaminho.png")
+	_icone_pergaminho.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_icone_pergaminho.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_icone_pergaminho.offset_left = 1280.0 - 270.0
+	_icone_pergaminho.offset_top = 10.0
+	_icone_pergaminho.offset_right = 1280.0 - 244.0
+	_icone_pergaminho.offset_bottom = 36.0
+	# Canto superior direito, acompanhando o tamanho da janela.
+	_icone_pergaminho.anchor_left = 1.0
+	_icone_pergaminho.anchor_right = 1.0
+	_icone_pergaminho.offset_left = -270.0
+	_icone_pergaminho.offset_right = -244.0
+	_icone_pergaminho.visible = false
+	add_child(_icone_pergaminho)
+
+	_rotulo_pergaminhos = Label.new()
+	_rotulo_pergaminhos.name = "RotuloPergaminhos"
+	_rotulo_pergaminhos.anchor_left = 1.0
+	_rotulo_pergaminhos.anchor_right = 1.0
+	_rotulo_pergaminhos.offset_left = -238.0
+	_rotulo_pergaminhos.offset_right = -16.0
+	_rotulo_pergaminhos.offset_top = 10.0
+	_rotulo_pergaminhos.offset_bottom = 36.0
+	_rotulo_pergaminhos.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_rotulo_pergaminhos.text = "Pergaminhos 0/4"
+	_rotulo_pergaminhos.visible = false
+	add_child(_rotulo_pergaminhos)
+
+	_seta_pergaminho = TextureRect.new()
+	_seta_pergaminho.name = "SetaPergaminho"
+	_seta_pergaminho.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_seta_pergaminho.texture = load("res://assets/sprites/ui/seta_pergaminho.png")
+	_seta_pergaminho.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_seta_pergaminho.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_seta_pergaminho.custom_minimum_size = Vector2(32, 32)
+	_seta_pergaminho.size = Vector2(32, 32)
+	_seta_pergaminho.pivot_offset = Vector2(16, 16)
+	_seta_pergaminho.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_seta_pergaminho.visible = false
+	_seta_pergaminho.modulate = Color(1, 1, 1, 0.9)
+	add_child(_seta_pergaminho)
+
+
+func mostrar_pergaminhos(mostrar: bool) -> void:
+	if _rotulo_pergaminhos:
+		_rotulo_pergaminhos.visible = mostrar
+	if _icone_pergaminho:
+		_icone_pergaminho.visible = mostrar
+	if not mostrar and _seta_pergaminho:
+		_seta_pergaminho.visible = false
+
+
+func atualizar_pergaminhos(coletados: int, total: int) -> void:
+	if _rotulo_pergaminhos:
+		_rotulo_pergaminhos.text = "Pergaminhos %d/%d" % [coletados, total]
+
+
+# A seta é um indicador discreto na borda da tela, apontando para o
+# pergaminho mais próximo (a textura aponta para CIMA; giramos em radianos).
+func atualizar_seta_pergaminho(ponto_tela: Vector2, mostrar: bool) -> void:
+	if _seta_pergaminho == null:
+		return
+	_seta_pergaminho.visible = mostrar
+	if not mostrar:
+		return
+	var rect := get_viewport().get_visible_rect()
+	var margem := 48.0
+	var area := rect.grow(-margem)
+	var alvo := ponto_tela
+	var no_centro := area.has_point(alvo)
+	if no_centro:
+		# No meio da tela: a seta fica um pouco acima do pergaminho.
+		_seta_pergaminho.rotation = 0.0
+		_seta_pergaminho.position = alvo - Vector2(16, 52)
+	else:
+		alvo.x = clampf(alvo.x, area.position.x, area.end.x)
+		alvo.y = clampf(alvo.y, area.position.y, area.end.y)
+		var dir := (ponto_tela - alvo)
+		if dir.length() < 0.01:
+			dir = ponto_tela - rect.size * 0.5
+		_seta_pergaminho.rotation = dir.angle() + PI / 2.0   # textura aponta para cima
+		_seta_pergaminho.position = alvo - Vector2(16, 16)

@@ -343,6 +343,11 @@ func _criar_vila_das_variaveis(pai: Node3D) -> void:
 			Vector3(3.0, 0, -4.5), Vector3(-3.2, 0, -10.5), Vector3(3.2, 0, -10.5)]:
 		_plantar("lampiao", p, 1.0, 0.5)
 	_sprite(vila, "placa_vila", Vector3(-3.8, 0, -8.5), 1.0, 1, 2.4)
+	# Plaquinhas com dicas curtas (pedido da Larissa): ajudam a ler o conceito
+	# e a explorar, sem atrapalhar o caminho.
+	_sprite(vila, "placa_dica_variavel", Vector3(4.8, 0, -8.8), 1.0, 1, 1.6)
+	_sprite(vila, "placa_dica_tipos", Vector3(-11.5, 0, -14.0), 1.0, 1, 1.6)
+	_sprite(vila, "placa_dica_explore", Vector3(14.2, 0, -14.2), 1.0, 1, 1.6)
 	# canteiros e cercas em volta da praça
 	for p in [Vector3(-8.0, 0, -13.5), Vector3(8.0, 0, -13.5), Vector3(-14.5, 0, -12.5),
 			Vector3(14.5, 0, -12.5)]:

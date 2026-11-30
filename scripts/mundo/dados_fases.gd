@@ -58,7 +58,7 @@ const FASES := [
 		"id": "vila",
 		"nome": "Fase 1: Vila das Variáveis",
 		"conceito": "Variáveis e tipos de dados",
-		"texto": "Uma variável é uma caixinha com nome que guarda um valor, tipo vidas = 3. Cada valor tem um TIPO: INT (inteiro), FLOAT (com vírgula), STRING (texto) e BOOLEAN (verdadeiro ou falso).",
+		"texto": "Uma variável é uma caixinha com nome que guarda um valor, tipo vidas = 3. Colete os 4 pergaminhos — INT, FLOAT, STRING e BOOLEAN — para aprender cada tipo e seguir em frente.",
 		"imagem": PASTA + "mini_vila_das_variaveis.png",
 		"foco": Vector2(0.5, 0.42),
 		"filtro": "pixel",
@@ -78,6 +78,9 @@ const FASES := [
 		"foco": Vector2(0.5, 0.5),
 		"filtro": "pixel",
 		"dicas": [],
+		# Na Vila, estes números NÃO encerram a fase (ela acaba ao coletar
+		# os 4 pergaminhos). Se o tempo ou o nível chegarem antes, a HUD
+		# avisa "Colete os pergaminhos que faltam!".
 		"comeca_no_tempo": 60.0,
 		"comeca_no_nivel": 4,
 	},
