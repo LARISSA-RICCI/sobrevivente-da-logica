@@ -925,6 +925,244 @@ def servidor(quadro, andares, w=60):
     return contornar(img)
 
 
+# ============================ MAIS DECORAÇÃO (cenário cheio) ============================
+
+def cerca(w=66, h=36):
+    """Pedaço de cerca de madeira (2 postes e 2 travessas). Fica 'de lado' no
+    mundo (não gira para a câmera), formando cercas compridas."""
+    img = nova(w, h)
+    d = ImageDraw.Draw(img)
+    for y0 in (10, 22):
+        retangulo(d, 1, y0, w - 2, y0 + 4, MADEIRA[3])
+        retangulo(d, 1, y0, w - 2, y0, MADEIRA[4])
+        retangulo(d, 1, y0 + 4, w - 2, y0 + 4, MADEIRA[1])
+    for x0 in (3, w - 11):
+        retangulo(d, x0, 4, x0 + 7, h - 2, MADEIRA[2])
+        retangulo(d, x0, 4, x0 + 1, h - 2, MADEIRA[4])
+        retangulo(d, x0 + 6, 4, x0 + 7, h - 2, MADEIRA[1])
+        d.polygon([(x0, 4), (x0 + 3.5, 0), (x0 + 7, 4)], fill=(*MADEIRA[3], 255))
+    return contornar(img)
+
+
+def canteiro(semente, w=100, h=34):
+    """Canteiro de flores com bordinha de madeira (cheio de cor)."""
+    rng = random.Random(semente)
+    img = nova(w, h)
+    d = ImageDraw.Draw(img)
+    retangulo(d, 2, h - 12, w - 3, h - 2, MADEIRA[2])
+    retangulo(d, 2, h - 12, w - 3, h - 11, MADEIRA[4])
+    retangulo(d, 2, h - 3, w - 3, h - 2, MADEIRA[0])
+    for x in range(2, w - 3, 12):
+        retangulo(d, x, h - 12, x, h - 2, MADEIRA[1])
+    a = np.array(img)
+    cores = [cor("#ff5a8a"), cor("#ffd166"), cor("#c77dff"), cor("#ffffff"), cor("#ff8a4a"), cor("#7ad7f0")]
+    # folhagem baixa
+    for x in range(4, w - 4):
+        for y in range(h - 18, h - 11):
+            if rng.random() < 0.75:
+                a[y, x] = (*FOLHA[rng.choice([1, 2, 2, 3])], 255)
+    for _ in range(26):
+        x = rng.randrange(6, w - 6); y = rng.randrange(4, h - 15)
+        c = rng.choice(cores)
+        claro = tuple(min(255, int(v * 1.2 + 40)) for v in c)
+        escuro = tuple(int(v * 0.65) for v in c)
+        for yy in range(y + 2, h - 12):
+            a[yy, x] = (*FOLHA[2], 255)
+        for dx, dy, cc in [(0, -1, claro), (-1, 0, claro), (1, 0, escuro), (0, 1, escuro)]:
+            a[y + dy, x + dx] = (*cc, 255)
+        a[y, x] = (255, 214, 64, 255)
+    return contornar(Image.fromarray(a))
+
+
+def cogumelo(chapeu, pintas, semente, w=44, h=42):
+    """Cogumelos de desenho PRÓPRIO: chapéu achatado (azul-petróleo ou roxo)
+    com pintinhas amarelas e caule creme. Em grupinho de 3."""
+    rng = random.Random(semente)
+    img = nova(w, h)
+    d = ImageDraw.Draw(img)
+    r = rampa_de(chapeu)
+    for cx, base, tam in [(12, h - 2, 0.7), (30, h - 2, 1.0), (21, h - 1, 0.55)]:
+        alt = int(22 * tam); larg = int(26 * tam)
+        retangulo(d, cx - int(3 * tam), base - alt, cx + int(3 * tam), base, BEGE[3])
+        retangulo(d, cx + int(2 * tam), base - alt, cx + int(3 * tam), base, BEGE[1])
+        topo = base - alt - int(10 * tam)
+        d.ellipse([cx - larg // 2, topo, cx + larg // 2, base - alt + int(4 * tam)], fill=(*r[2], 255))
+        d.ellipse([cx - larg // 2 + 1, topo + 1, cx + larg // 6, base - alt - int(2 * tam)], fill=(*r[3], 255))
+        retangulo(d, cx - larg // 2 + 2, base - alt + int(2 * tam), cx + larg // 2 - 2, base - alt + int(3 * tam), r[0])
+        for _ in range(int(5 * tam) + 1):
+            px_ = cx + rng.randrange(-larg // 3, larg // 3); py_ = topo + rng.randrange(2, max(3, int(8 * tam)))
+            d.rectangle([px_, py_, px_ + 1, py_ + 1], fill=(*pintas, 255))
+    return contornar(img)
+
+
+def placa_codigo(texto, w=70, h=58, seta=False):
+    """Plaquinha de madeira com um pedacinho de código (tema do jogo)."""
+    img = nova(w, h)
+    d = ImageDraw.Draw(img)
+    retangulo(d, w // 2 - 3, 20, w // 2 + 3, h - 2, MADEIRA[2])
+    retangulo(d, w // 2 - 3, 20, w // 2 - 2, h - 2, MADEIRA[4])
+    if seta:
+        d.polygon([(3, 4), (w - 14, 4), (w - 3, 13), (w - 14, 23), (3, 23)], fill=(*MADEIRA[3], 255))
+    else:
+        retangulo(d, 3, 3, w - 4, 24, MADEIRA[3])
+    retangulo(d, 3, 3, w - 4, 3, MADEIRA[4])
+    t = texto_pixel(texto, 10, cor("#fff2c8"))
+    img.alpha_composite(com_sombra(t, MADEIRA[0]), (max(4, (w - t.width - (8 if seta else 0)) // 2), 7))
+    return contornar(img)
+
+
+def toco(w=44, h=30):
+    img = nova(w, h)
+    d = ImageDraw.Draw(img)
+    retangulo(d, 8, 8, w - 9, h - 4, TRONCO[2])
+    retangulo(d, 8, 8, 12, h - 4, TRONCO[3])
+    retangulo(d, w - 13, 8, w - 9, h - 4, TRONCO[1])
+    d.polygon([(3, h - 1), (8, h - 9), (12, h - 1)], fill=(*TRONCO[2], 255))
+    d.polygon([(w - 4, h - 1), (w - 9, h - 9), (w - 13, h - 1)], fill=(*TRONCO[1], 255))
+    d.ellipse([8, 3, w - 9, 13], fill=(*MADEIRA[4], 255))
+    d.ellipse([13, 5, w - 14, 11], fill=(*MADEIRA[3], 255))
+    d.ellipse([18, 7, w - 19, 9], fill=(*MADEIRA[2], 255))
+    for x in (10, 30):     # musguinho
+        retangulo(d, x, h - 8, x + 3, h - 6, FOLHA[3])
+    return contornar(img)
+
+
+def pedrinhas(semente, w=42, h=20):
+    rng = random.Random(semente)
+    bolhas = [(10, 13, 7), (22, 12, 9), (33, 14, 6), (16, 16, 5)]
+    img, _ = esferas(w, h, [(x + rng.uniform(-1, 1), y, r) for x, y, r in bolhas], PEDRA,
+                     ruido=0.05, semente=semente, linhas_cachos=True, oclusao=0.2)
+    a = np.array(img); a[h - 2:, :, 3] = 0
+    return contornar(Image.fromarray(a))
+
+
+def taboa(semente, w=26, h=46):
+    """Taboa (planta da beira do lago)."""
+    rng = random.Random(semente)
+    img = nova(w, h)
+    d = ImageDraw.Draw(img)
+    for i in range(6):
+        x = 3 + i * 4 + rng.randrange(0, 2)
+        alt = rng.randrange(20, h - 4)
+        incl = rng.choice([-3, -2, 2, 3])
+        d.line([(x, h - 1), (x + incl, h - alt)], fill=(*FOLHA[2 + i % 2], 255), width=2)
+    for x, y in [(8, 6), (17, 10)]:
+        retangulo(d, x, y, x + 3, y + 11, TRONCO[1])
+        retangulo(d, x, y, x, y + 11, TRONCO[2])
+        d.line([(x + 1, y + 11), (x + 1, h - 1)], fill=(*FOLHA[1], 255))
+    return contornar(img)
+
+
+def vitoria_regia(w=28, h=28):
+    """Folha redonda vista de cima (fica deitada na água)."""
+    img = nova(w, h)
+    d = ImageDraw.Draw(img)
+    d.ellipse([2, 2, w - 3, h - 3], fill=(*FOLHA[2], 255))
+    d.ellipse([4, 3, w - 8, h - 9], fill=(*FOLHA[3], 255))
+    d.polygon([(w // 2, h // 2), (w - 2, h // 2 - 4), (w - 2, h // 2 + 3)], fill=(0, 0, 0, 0))
+    d.ellipse([7, 6, 12, 10], fill=(*cor("#ff8ac0"), 255))
+    d.point((9, 7), fill=(255, 230, 240, 255))
+    return contornar(img)
+
+
+def borboleta(cor_asa):
+    """Borboleta com 2 quadros (asa aberta e fechada), para as partículas."""
+    quadros = []
+    r = rampa_de(cor_asa)
+    for q in range(2):
+        img = nova(14, 12)
+        d = ImageDraw.Draw(img)
+        if q == 0:
+            d.ellipse([0, 1, 6, 7], fill=(*r[2], 255)); d.ellipse([7, 1, 13, 7], fill=(*r[2], 255))
+            d.ellipse([1, 6, 6, 10], fill=(*r[1], 255)); d.ellipse([7, 6, 12, 10], fill=(*r[1], 255))
+            d.point([(2, 3), (11, 3)], fill=(*r[4], 255))
+        else:
+            d.ellipse([4, 0, 6, 8], fill=(*r[2], 255)); d.ellipse([7, 0, 9, 8], fill=(*r[2], 255))
+        retangulo(d, 6, 2, 7, 10, CONTORNO)
+        quadros.append(contornar(img, diagonais=False))
+    return folha_de_quadros(quadros)
+
+
+def faisca():
+    """Pontinho de luz (pólen/vaga-lume) para as partículas."""
+    img = nova(7, 7)
+    d = ImageDraw.Draw(img)
+    d.point([(3, 0), (3, 6), (0, 3), (6, 3)], fill=(255, 236, 160, 200))
+    retangulo(d, 2, 2, 4, 4, cor("#ffe27a"))
+    d.point((3, 3), fill=(255, 255, 255, 255))
+    return img
+
+
+def faixa_colinas(semente, w, h, rampa_col, picos, flores=True, montanha=False):
+    """Faixa que dá a volta no horizonte (repete sem emenda).
+
+    Colinas arredondadas, uma na frente da outra, com contorno escuro em cima,
+    listrinhas e florzinhas. 'montanha' = picos pontudos (camada de longe).
+    """
+    rng = random.Random(semente)
+    a = np.zeros((h, w, 4), np.uint8)
+    b = bayer(h, w)
+    for camada in range(2):
+        topo = np.full(w, h, float)
+        n = picos + camada * 2
+        for k in range(n):
+            cx = (k + rng.uniform(0.1, 0.9)) * w / n
+            larg = w / n * rng.uniform(1.3, 1.9)
+            alt = h * (0.4 + 0.35 * rng.random()) * (0.8 if camada else 1.0)
+            for x in range(w):
+                for desloc in (-w, 0, w):
+                    dx = (x + desloc - cx) / (larg / 2)
+                    if abs(dx) < 1:
+                        y = h - alt * (1 - abs(dx)) if montanha else h - alt * math.sqrt(1 - dx * dx)
+                        topo[x] = min(topo[x], y)
+        topo_viz = np.minimum(np.roll(topo, 1), np.roll(topo, -1))
+        tons = rampa_col if camada == 0 else [tuple(min(255, int(v * 1.12 + 14)) for v in c) for c in rampa_col]
+        for x in range(w):
+            t0 = int(topo[x])
+            for y in range(max(0, t0), h):
+                prof = (y - t0)
+                n_ = 3 if prof < 3 else 2 if prof < 10 else 1 if prof < 24 else 0
+                if (x // 6 + y // 6) % 2 == 0 and n_ == 2 and not montanha:
+                    n_ = 1 if b[y, x] < 0.3 else 2      # listrinhas das colinas
+                if montanha and x % 23 < 11 and prof > 6:
+                    n_ = max(0, n_ - 1)                  # lado da sombra
+                a[y, x] = (*tons[n_], 255)
+            if 0 <= t0 < h:
+                # contorno contínuo mesmo nas encostas íngremes
+                fim = int(max(t0, min(h - 1, max(np.roll(topo, 1)[x], np.roll(topo, -1)[x]) - 1)))
+                a[t0:fim + 1, x] = (*CONTORNO, 255)
+                if t0 + 1 < h:
+                    a[t0 + 1, x] = (*tons[3], 255)
+    if flores:
+        cores = [cor("#ffffff"), cor("#ffd166"), cor("#ff8ac0")]
+        for _ in range(w // 3):
+            x = rng.randrange(w); y = rng.randrange(h // 3, h - 2)
+            if a[y, x, 3] and a[y - 1, x, 3]:
+                a[y, x, :3] = rng.choice(cores)
+    return Image.fromarray(a)
+
+
+def faixa_nuvens(semente, w=1024, h=80):
+    rng = random.Random(semente)
+    a = np.zeros((h, w, 4), np.uint8)
+    for _ in range(14):
+        cx = rng.randrange(w); cy = rng.randrange(18, h - 14)
+        comp = rng.randrange(60, 150)
+        for i in range(3):
+            ox = cx + rng.randrange(-comp // 4, comp // 4); oy = cy - i * 6
+            cl = comp - i * comp // 3
+            altura = 14 - i * 3
+            for y in range(oy - altura // 2, oy + altura // 2):
+                f = (y - (oy - altura // 2)) / altura
+                meia = cl / 2 * math.sqrt(max(0, 1 - (1 - f) ** 2 * 0.7))
+                for x in range(int(ox - meia), int(ox + meia)):
+                    c = cor("#fff4e8") if f < 0.4 else cor("#ffd8c8") if f < 0.8 else cor("#f0a8b0")
+                    if 0 <= y < h:
+                        a[y, x % w] = (*c, 255)
+    img = contornar(Image.fromarray(a), cor("#b8607a"), diagonais=False)
+    return img
+
+
 # ============================ PERSONAGENS E ITENS ============================
 
 def bug(quadro, w=60, h=52):
@@ -1166,6 +1404,9 @@ def mapa_do_chao(tam=256, metros=128.0):
         trilha = (np.abs(perp) < 1.5) & (t > 4) & (t < comp)
         terra_ = np.maximum(terra_, trilha.astype(float))
     terra_ = np.where(pedra_ > 0.5, 0, terra_)
+    # laguinho em (16, 30): em volta fica só grama
+    lago = ((X - 16) / 9.5) ** 2 + ((Z - 30) / 8.0) ** 2 < 1.0
+    terra_ = np.where(lago, 0, terra_)
     clara = ruido_ciclico(tam, 12, np.random.default_rng(3))
     # Contraste alto: as manchas de grama clara ficam com borda bem definida
     # (senão a borda "chuvisca" numa faixa larga).
@@ -1352,6 +1593,27 @@ def main():
     salvar(folha_de_quadros([servidor(0, 2), servidor(1, 2)]), *C, "servidor_2.png")
     salvar(folha_de_quadros([servidor(0, 3), servidor(1, 3)]), *C, "servidor_3.png")
     salvar(sombra_bolha(), "assets", "sprites", "sombra.png")
+    print("Mais decoração (cenário cheio)...")
+    salvar(cerca(), *C, "cerca.png")
+    salvar(canteiro(30), *C, "canteiro_1.png")
+    salvar(canteiro(31), *C, "canteiro_2.png")
+    salvar(cogumelo(cor("#2ab0b0"), cor("#ffe066"), 32), *C, "cogumelos_azuis.png")
+    salvar(cogumelo(cor("#9a4ad8"), cor("#ffd0f0"), 33), *C, "cogumelos_roxos.png")
+    salvar(placa_codigo("x = 10"), *C, "placa_x10.png")
+    salvar(placa_codigo("if (bug)"), *C, "placa_if.png")
+    salvar(placa_codigo("while ()"), *C, "placa_while.png")
+    salvar(placa_codigo("Lago", seta=True), *C, "placa_lago.png")
+    salvar(placa_codigo("Vila", seta=True), *C, "placa_vila_seta.png")
+    salvar(toco(), *C, "toco.png")
+    salvar(pedrinhas(34), *C, "pedrinhas.png")
+    salvar(taboa(35), *C, "taboa.png")
+    salvar(vitoria_regia(), *C, "vitoria_regia.png")
+    salvar(borboleta(cor("#ff9a3a")), *C, "borboleta_laranja.png")
+    salvar(borboleta(cor("#5ab0ff")), *C, "borboleta_azul.png")
+    salvar(faisca(), *C, "faisca.png")
+    salvar(faixa_colinas(40, 512, 90, rampa("#1f6a3a", "#2f9a44", "#5cc44a", "#9ae05a"), 5), "assets", "texturas", "ceu", "colinas_perto.png")
+    salvar(faixa_colinas(41, 512, 120, rampa("#4a5a8a", "#5e74a8", "#7a92c4", "#a8bce0"), 4, flores=False, montanha=True), "assets", "texturas", "ceu", "montanhas_longe.png")
+    salvar(faixa_nuvens(42), "assets", "texturas", "ceu", "nuvens.png")
     print("Personagens e itens...")
     salvar(folha_de_quadros([bug(i) for i in range(4)]), "assets", "sprites", "inimigos", "bug.png")
     salvar(folha_de_quadros([projetil(0), projetil(1)]), "assets", "sprites", "itens", "projetil.png")
