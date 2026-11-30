@@ -13,12 +13,15 @@ extends SceneTree
 # O quarto valor (opcional) gira a câmera em graus, para fotografar o
 # cenário de outro ângulo. Use "nada" na ação para não segurar tecla:
 #   ... -- docs/imagens/cenario-lado.png 4 nada 120
+# O quinto valor (opcional) coloca a jogadora em outro lugar ("x,z"):
+#   ... -- docs/imagens/lago.png 4 nada 0 10,40
 # ---------------------------------------------------------------------------
 
 var _arquivo := "docs/imagens/prototipo-3d.png"
 var _espera := 6.0
 var _acao := "mover_cima"
 var _giro := 0.0
+var _lugar := ""
 
 
 func _initialize() -> void:
@@ -31,6 +34,8 @@ func _initialize() -> void:
 		_acao = args[2]
 	if args.size() > 3:
 		_giro = float(args[3])
+	if args.size() > 4:
+		_lugar = args[4]
 	# Pula a tela de título e as telas de fase (senão a foto sairia delas).
 	root.set_meta("pular_telas_de_fase", true)
 	change_scene_to_file("res://cenas/mundo/principal.tscn")
@@ -38,9 +43,13 @@ func _initialize() -> void:
 
 
 func _capturar() -> void:
-	if _giro != 0.0:
+	if _giro != 0.0 or _lugar != "":
 		await process_frame
 		await process_frame
+		if _lugar != "":
+			var xz := _lugar.split(",")
+			var jogador: Node3D = current_scene.get_node("Jogador")
+			jogador.global_position = Vector3(float(xz[0]), jogador.global_position.y, float(xz[1]))
 		var camera: Node3D = current_scene.get_node("Jogador/CameraOmbro")
 		camera.rotation.y += deg_to_rad(_giro)
 	# Espera os bugs chegarem perto...
