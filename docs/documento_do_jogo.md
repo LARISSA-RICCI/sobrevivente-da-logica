@@ -49,7 +49,7 @@ Há dois jeitos de jogar, que se alternam na mesma partida:
 
 - **Arenas 3D**, com a câmera atrás da Lex, bugs vindo de vários lados, tiro automático, pulo, chute e pisão.
 - **Fases de plataforma vistas de lado**, também em 3D (blocos com volume e fundo com profundidade), em que a Lex corre e pula até um portal.
-- **A Nave dos Arrays**, um minigame 2D no estilo *Space Invaders*, entre os Laços e o Castelo. (No dia 30/11, às 11h16, a autora pediu para o visual dessa fase ficar 3D como o resto do jogo; a conversão está em andamento. O jeito de jogar não muda.)
+- **A Nave dos Arrays**, um minigame no estilo *Space Invaders*, entre os Laços e o Castelo, agora com o **visual 3D** da Vila e da Trilha (a geometria do fliperama ficou; o jeito de jogar não mudou).
 
 O primeiro “mundo” do jogo — a Jornada da Lógica — já está no ar, nesta ordem:
 
@@ -57,10 +57,10 @@ O primeiro “mundo” do jogo — a Jornada da Lógica — já está no ar, nes
 2. **Trilha até o Lago** (plataforma) — sequência
 3. **Lago Loop** (arena) — IF/ELSE
 4. **Laços de Repetição** (arena) — FOR versus WHILE
-5. **Nave dos Arrays** (minigame, hoje em 2D) — arrays e matrizes
+5. **Nave dos Arrays** (minigame 3D no ritmo de *Space Invaders*) — arrays e matrizes
 6. **Castelo do Objetivo Final** (arena) — algoritmo, juntando tudo
 
-A Vila já tem objetivo próprio (coletar pergaminhos), ilha segura, cenário grande e tutorial. A Trilha é uma fase de plataforma completa. O Lago tem cutscenes com as artes da autora. A Nave dos Arrays já está no jogo, com 3 ondas e um cartão que ensina arrays. As fases de Laços e do Castelo já abrem com tela e nome próprios, mas ainda reaproveitam o cenário da Vila: o visual exclusivo de cada uma e os chefes ainda não foram implementados.
+A Vila já tem objetivo próprio (coletar pergaminhos), ilha segura, cenário grande e tutorial. A Trilha é uma fase de plataforma completa. O Lago tem cutscenes com as artes da autora. A Nave dos Arrays já está no jogo, em 3D, com 3 ondas e um cartão que ensina arrays. As fases de Laços e do Castelo já abrem com tela e nome próprios, mas ainda reaproveitam o cenário da Vila: o visual exclusivo de cada uma e os chefes ainda não foram implementados.
 
 ### A personagem: Lex
 
@@ -217,9 +217,9 @@ A tela de título usava o avatar da Lex ampliado e ficou estourada, feia. A auto
 
 Às **10h33**, a autora teve a ideia de uma **fase estelar**: a Lex numa nave que atira, no estilo dos jogos antigos de Atari. Entre as opções, ela escolheu o ritmo de *Space Invaders* e gostou do nome **Nave dos Arrays**.
 
-A fase entrou no jogo no mesmo dia (`3fafe6a`, 11h09): um minigame 2D entre os Laços e o Castelo, com uma grade `bugs[linha][coluna]`, 3 ondas, barreiras `{ }` e um bug bônus. O atalho é `?fase=nave`.
+A fase entrou no jogo no mesmo dia (`3fafe6a`, 11h09): um minigame 2D, no clima Atari, entre os Laços e o Castelo, com uma grade `bugs[linha][coluna]`, 3 ondas, barreiras `{ }` e um bug bônus. O atalho é `?fase=nave`.
 
-**Oitava interrupção (11h16).** Pouco depois de a fase ir para o GitHub, a autora pediu para o **visual** ficar **3D**, no mesmo padrão do resto do jogo, **sem trocar o jeito de jogar** (continuar no estilo *Space Invaders*). Essa conversão está **em andamento**. Os prints deste documento ainda são da versão 2D.
+**Oitava interrupção (11h16–11h34).** Pouco depois de a fase ir para o GitHub, a autora pediu para o **visual** ficar **3D**, no mesmo padrão do resto do jogo: a geometria podia continuar a do *Space Invaders*, mas a estética não podia ficar no Atari 2D. A conversão entrou no commit `e9a73ec` (11h32) e foi publicada por volta das **11h34**. O jeito de jogar não mudou. Os prints deste documento já são da versão 3D. A tela de abertura da fase (`TelaDeFase`) ainda usa a arte 2D antiga, no estilo Atari.
 
 ### O que essa linha do tempo mostra
 
@@ -509,35 +509,37 @@ Não há cutscene própria desta fase, além da saída do Lago, que roda imediat
 ### 3.7 Fase 4 — Nave dos Arrays
 
 - **Id de teste:** `nave` (também dá para apertar **F9** durante a fase dos Laços)
-- **Tipo:** minigame 2D no estilo *Space Invaders* / Atari (`"tipo": "nave"` em `dados_fases.gd`). A conversão do visual para 3D, pedida pela autora às 11h16 do dia 30/11, está em andamento; o jeito de jogar permanece este.
+- **Tipo:** minigame 3D no ritmo de *Space Invaders* (`"tipo": "nave"` em `dados_fases.gd`; a cena é um `Node3D`). A geometria é a do fliperama; o visual é o 3D padrão da Vila e da Trilha.
 - **Conceito:** arrays e matrizes
 - **Texto da tela de fase:** “Um array guarda vários valores em fila, cada um com um índice: bugs[0], bugs[1], bugs[2]... Os invasores estão em uma matriz (um array de arrays): bugs[linha][coluna]. Derrube as 3 ondas para seguir em frente!”
-- **Arte da tela:** `assets/telas_de_fase/fase_nave_dos_arrays.png` (gerada por `scripts/ferramentas/gerar_nave.py`)
+- **Arte da tela:** `assets/telas_de_fase/fase_nave_dos_arrays.png` (ainda a arte 2D no estilo Atari, gerada por `scripts/ferramentas/gerar_nave.py`; a cena em si já é 3D)
 - **Quando começa:** quando a fase dos Laços chega a 180 segundos de partida ou ao nível 10, o que vier primeiro. Ao limpar as 3 ondas, a Lex volta para a arena já no **Castelo**, com a mesma vida, o mesmo XP e o mesmo nível.
 
 #### O que se joga
 
-A Lex pilota uma navezinha na parte de baixo da tela. Ela aparece no cockpit: cabelo cacheado, fone azul e blusa roxa. Anda só para os lados e atira nos bugs que descem em formação, como num *Space Invaders*. Só sai **um tiro por vez**, no estilo Atari: o próximo dispara quando o anterior some.
+A Lex pilota uma nave na parte de baixo da tela (mais perto da câmera). Ela aparece no cockpit: cabelo cacheado, fone azul e blusa roxa, no mesmo sprite da arena. Anda só para os lados e atira nos bugs que avançam em formação, como num *Space Invaders*. Só sai **um tiro por vez**, no estilo do fliperama: o próximo dispara quando o anterior some.
 
-Os invasores formam uma **matriz de 5 linhas por 8 colunas** (40 bugs). Cada um leva o índice escrito embaixo, no formato `[linha][coluna]`. O da ponta esquerda, em cima, é o `bugs[0][0]`. Quando um tiro acerta, aparece o texto flutuante `bugs[2][4] = null` (com a linha e a coluna daquele bug) e os pontos daquela linha (30, 30, 20, 20 ou 10, de cima para baixo). Cada invasor dá 1 de XP.
+Os invasores formam uma **matriz de 5 linhas por 8 colunas** (40 bugs). Cada um leva o índice num `Label3D`, no formato `[linha][coluna]`. O da ponta esquerda, em cima, é o `bugs[0][0]`. Quando um tiro acerta, aparece o texto flutuante `bugs[2][4] = null` (com a linha e a coluna daquele bug) e os pontos daquela linha (30, 30, 20, 20 ou 10, de cima para baixo). Cada invasor dá 1 de XP.
 
 Há **3 ondas**, cada uma mais rápida do que a anterior (o passo da formação e os tiros dos bugs aceleram; a formação também fica mais rápida conforme restam menos bugs). Ao zerar uma onda, aparece “Matriz zerada!” e a seguinte começa. Limpar as três mostra “Nave concluída! Arrays zerados — seguimos para o Castelo!” e devolve a partida à arena.
 
 Outros elementos:
 
-- **Barreiras:** quatro muralhas feitas de blocos `{ }`, no formato de chaves. Cada tiro (da Lex ou dos bugs) quebra um tijolinho, e a barreira vai se erodindo.
-- **Bug bônus:** de vez em quando um disco atravessa o céu, com o rótulo “BÔNUS”. Acertar vale 100 pontos e 5 de XP, com o texto “BUG BÔNUS!”.
+- **Barreiras:** quatro muralhas de **cubos 3D** no formato de chaves `{ }`. Cada tiro (da Lex ou dos bugs) remove um cubo, e a barreira vai se erodindo.
+- **Bug bônus:** de vez em quando um disco voador 3D atravessa o céu, com o rótulo “BÔNUS”. Acertar vale 100 pontos e 5 de XP, com o texto “BUG BÔNUS!”.
 - **Vida:** é a **mesma barra** da HUD da partida. Levar um tiro tira **34 de vida** (depois a nave fica 1,5 s sem tomar dano de novo). Em 0 aparece o **Fim de jogo**; “Jogar de novo” recomeça a partida do início, não só esta fase.
 - **Derrota também** se a formação descer até a altura da nave: “Os bugs chegaram na nave!”.
 - Só o invasor da frente de cada coluna atira de volta.
 
 **Controles.** No computador: **A/D** ou **setas** para os lados; **Espaço** ou **clique esquerdo** para atirar (ação `atirar`). No celular: setas à esquerda, botão **Atirar** à direita, ou **arraste** o dedo para mover a nave. **Esc**, **P** ou o botão **II** abrem o menu de pausa com Tutorial, igual na arena.
 
-**Visual de hoje (2D).** Paleta curta, pixels quadradões, céu escuro com estrelas em *parallax* e um véu leve de *scanlines*, no clima dos fliperamas e do Atari. Os sprites e a tela da fase saem de `gerar_nave.py`. O código está em `scripts/nave/fase_nave.gd` e `estrelas.gd`. A cena é `cenas/nave/nave_dos_arrays.tscn`.
+**Visual de hoje (3D).** A cena é um `Node3D`, com câmera em perspectiva atrás e um pouco acima da nave (abertura de 50°), no mesmo espírito da Vila e da Trilha. A nave é um modelo de primitivas roxas (casco, asas, nariz e canhão dourado, capota de vidro e motores brilhantes), com a Lex em `Sprite3D` no cockpit, usando a arte de frente da arena. Os invasores são as joaninhas da arena (`Sprite3D` + um corpinho 3D baixo-poli) e o índice aparece em `Label3D`. Os tiros são cápsulas com emissão (ciano os da Lex, rosa os dos bugs). O chão é uma grade ciano semitransparente, com trilhos laterais. O céu tem um campo de estrelas em 3 camadas (`MultiMesh`, 220 + 140 + 80 cópias), três planetas (um deles com anel) e manchas de nebulosa. Há luz direcional, uma luz de preenchimento roxa, névoa e emissão; as *scanlines* 2D saíram. O renderizador continua o *GL Compatibility*, pensado para a Web e o celular.
 
-![A Nave dos Arrays no computador: a Lex atira numa grade de bugs com índices [linha][coluna].](imagens/nave-arrays.png)
+O código está em `scripts/nave/fase_nave.gd` e `estrelas.gd`. A cena é `cenas/nave/nave_dos_arrays.tscn`. A tela de abertura da fase ainda é a arte 2D antiga, no estilo Atari (`fase_nave_dos_arrays.png`).
 
-*A fase no PC, ainda na versão 2D (a conversão do visual para 3D está em andamento).*
+![A Nave dos Arrays em 3D: a Lex no cockpit, um raio brilhante, barreiras de cubos, bugs com índices e um céu com planetas.](imagens/nave-arrays.png)
+
+*A fase no PC, já no visual 3D (prints de 30/11/2026, depois do commit `e9a73ec`).*
 
 ![A mesma fase no celular, com setas, botão Atirar e o menu de pausa.](imagens/nave-arrays-celular.png)
 
@@ -564,7 +566,7 @@ A ideia nasceu no dia 30/11, às **10h33** (America/Sao_Paulo): a autora pediu u
 
 A fase foi implementada de verdade no mesmo dia e entrou na branch no commit `3fafe6a` (11h09): tipo `"nave"` no gerenciador (o mesmo fluxo da Trilha: guarda vida, XP e tempo em `Progresso` e, no fim, volta à arena já na fase seguinte), cartão de arrays, matriz 5×8, 3 ondas, barreiras, bug bônus, pausa com Tutorial e os atalhos `?fase=nave` / `--fase=nave`. O teste automático `testar_nave.gd` confere o movimento, um tiro que zera um invasor, a troca de ondas até a volta ao Castelo e a perda de vida.
 
-**Mudança de rumo (11h16).** Depois de ver a fase, a autora pediu para o visual ficar **3D como o resto do jogo**, mantendo o gameplay de *Space Invaders*. Essa conversão está **em andamento**. Por isso os prints acima ainda são da versão 2D.
+**Mudança de rumo (11h16) e conversão (11h32–11h34).** Depois de ver a fase 2D, a autora pediu para o visual ficar **3D como o resto do jogo**: a estrutura podia continuar a do fliperama, mas a estética tinha que ser a da Vila e da Trilha, não o Atari 2D. O jeito de jogar (formação, tiros, barreiras, 3 ondas, cartão, HUD, pausa e atalhos) permaneceu o mesmo. A conversão saiu no commit `e9a73ec` (11h32) e foi publicada por volta das **11h34**. O teste automático `testar_nave.gd` passou a conferir `Node3D` e `Area3D`. A tela de abertura (`TelaDeFase`) ainda não foi trocada: continua com a arte 2D no estilo Atari.
 
 ### 3.8 Fase final — Castelo do Objetivo Final
 
@@ -713,7 +715,7 @@ Quase tudo que o jogo tem de “cara” começa numa arte da autora, ou no estil
 | Vídeo de apresentação da Lex (takes originais) | Capa do jogo (`assets/video/apresentacao_lex.ogv`), a partir do roteiro em `docs/roteiro_abertura.md` |
 | Imagem de referência da vila ao pôr do sol (enviada pela autora) | Base da reforma da Vila em 30/11 (praça, barracas listradas, casas enxaimel, flores, lago maior, montanhas) |
 
-A tela e os sprites da **Nave dos Arrays** (nave da Lex, invasores, barreiras de chaves, tiros, disco bônus e a arte da tela de fase) também são pixel art gerada por código, em `scripts/ferramentas/gerar_nave.py`, no clima retrô da fase.
+A **tela de abertura** da Nave dos Arrays ainda é a pixel art 2D no estilo Atari, gerada por `scripts/ferramentas/gerar_nave.py`. Na cena 3D, a Lex do cockpit reaproveita o sprite de frente da arena, e os invasores reaproveitam a joaninha da arena; o resto (nave de primitivas, cubos das barreiras, tiros, estrelas, planetas e piso em grade) é montado em 3D pelo código da fase.
 
 O cenário da arena (chão, céu, árvores, casas, barracas, flores, Bug, projétil, gema, ícones) é pixel art gerada por código (`scripts/ferramentas/gerar_pixel_art.py` e geradores vizinhos), seguindo as regras do estilo dela: contorno escuro, cores quentes e saturadas, luz de cima e da esquerda. Os objetos de tecnologia (chaves `{ }`, monitores, servidores) nasceram inspirados num vídeo da autora; na Vila nova, os monitores e servidores antigos saíram da praça e entraram os computadores retrô com dica de código.
 
@@ -803,7 +805,7 @@ Nada desta seção está pronto no código, salvo quando o texto disser o contr�
 - **Mecânica jogável de IF/ELSE no Lago** (água calma ou agitada, redemoinhos, chave condicional como item, baús com contas).
 - **Upgrades ao subir de nível**, em forma de cartas-conceito (Variável, Laço, Condicional, Função, Array…), já descritos no GDD e ainda não programados.
 - **Menu de pausa na fase de plataforma.** (Na Nave dos Arrays a pausa já existe.)
-- **Visual 3D da Nave dos Arrays.** A fase já está no jogo, com o gameplay de *Space Invaders*; às 11h16 do dia 30/11 a autora pediu para o visual ficar 3D como o resto do jogo. Essa conversão está em andamento.
+- **Tela de abertura da Nave dos Arrays.** A cena já está em 3D, mas a `TelaDeFase` ainda usa a arte 2D antiga, no estilo Atari.
 - **Bugs que enroscam nas casas** da Vila (eles ainda andam em linha reta).
 - **Tipografia do título:** o Ó de LÓGICA na fonte Press Start 2P.
 - **Confirmação do nome completo** da Lex, para legendas e créditos.
@@ -889,7 +891,7 @@ Tudo o que está aqui pode ser conferido nestes lugares do repositório e do Git
 - Prints em `docs/imagens/`
 - Publicação: `.github/workflows/publicar-web.yml`
 
-Último commit considerado neste texto, para a fase em si: **`3fafe6a`** (30/11/2026, 11h09, America/Sao_Paulo) — “Adiciona a fase Nave dos Arrays no estilo Space Invaders”. No mesmo dia, às 11h16, a autora pediu a conversão do visual dessa fase para 3D; isso ainda estava em andamento quando o documento foi atualizado. Se a branch tiver andado depois disso, o CHANGELOG e o `git log` são o complemento natural deste documento.
+Último commit considerado neste texto: **`e9a73ec`** (30/11/2026, 11h32, America/Sao_Paulo) — “Converte a Nave dos Arrays para o visual 3D padrão do jogo”, publicado no site por volta das 11h34. Se a branch tiver andado depois disso, o CHANGELOG e o `git log` são o complemento natural deste documento.
 
 ---
 
