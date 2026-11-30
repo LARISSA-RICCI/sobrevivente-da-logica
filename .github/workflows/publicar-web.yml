@@ -47,8 +47,13 @@ jobs:
           mv /root/.local/share/godot/export_templates/4.3.stable ~/.local/share/godot/export_templates/ || true
 
       - name: Importar os arquivos do projeto
-        # Na primeira abertura o Godot precisa "importar" imagens e sons.
-        run: godot --headless --import || true
+        # Na primeira abertura o Godot precisa "importar" imagens, fontes e
+        # sons. Roda 2 vezes: na 1ª o tema (assets/tema_pixel.tres) tenta
+        # carregar a fonte antes de ela estar importada e reclama; na 2ª
+        # já está tudo pronto, e a exportação abre sem erros.
+        run: |
+          godot --headless --import || true
+          godot --headless --import || true
 
       - name: Exportar para Web
         run: |
