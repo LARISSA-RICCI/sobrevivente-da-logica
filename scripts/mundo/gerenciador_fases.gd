@@ -9,7 +9,16 @@ extends Node
 #      chega no "comeca_no_tempo" OU no "comeca_no_nivel" da próxima fase,
 #      pausa o jogo e mostra a tela dela.
 #
+#   3. Fase de PLATAFORMA ("tipo": "plataforma"): guarda vida/XP/tempo no
+#      Progresso e troca para a cena 2D. Quando ela volta (portal do fim),
+#      este script devolve os números e já começa a fase seguinte.
+#
 # Os textos, imagens e marcos de cada fase ficam em scripts/mundo/dados_fases.gd.
+#
+# ATALHOS DE TESTE (para ir direto a uma fase, sem esperar):
+#   - F9 durante a arena: pula para a próxima fase de plataforma.
+#   - No navegador: coloque ?fase=trilha no fim do link.
+#   - No computador: godot --path . -- --fase=trilha
 # ---------------------------------------------------------------------------
 
 signal fase_mudou(indice: int, dados: Dictionary)
@@ -38,6 +47,21 @@ func _ready() -> void:
 
 
 func _comecar() -> void:
+	# Voltando de uma fase de plataforma: devolve vida/XP/tempo e segue.
+	if Progresso.ativo:
+		Progresso.aplicar(jogador)
+		principal.tempo_decorrido = Progresso.tempo
+		titulo_ja_mostrado = true
+		await _ir_para_fase(Progresso.proxima_fase)
+		return
+	# Atalho de teste: ?fase=trilha (navegador) ou -- --fase=trilha
+	var pedida := _fase_pedida()
+	if pedida >= 0:
+		titulo_ja_mostrado = true
+		var dados: Dictionary = DadosFases.FASES[pedida]
+		principal.tempo_decorrido = dados["comeca_no_tempo"]
+		await _ir_para_fase(pedida)
+		return
 	if mostrar_telas and mostrar_titulo and not titulo_ja_mostrado:
 		titulo_ja_mostrado = true
 		_ocupado = true
@@ -66,4 +90,38 @@ func _ir_para_fase(indice: int) -> void:
 	fase_mudou.emit(indice, dados)
 	if mostrar_telas:
 		await tela_de_fase.mostrar(dados)
+	if dados.get("tipo", "arena") == "plataforma":
+		# guarda tudo e troca para a cena 2D (ela volta sozinha no fim)
+		Progresso.guardar(jogador, principal.tempo_decorrido, indice + 1)
+		get_tree().paused = false
+		get_tree().change_scene_to_file(dados["cena"])
+		return
 	_ocupado = false
+
+
+# F9 = atalho de teste: vai para a próxima fase de plataforma agora.
+func _unhandled_input(evento: InputEvent) -> void:
+	if evento is InputEventKey and evento.pressed and evento.keycode == KEY_F9 and not _ocupado:
+		for i in range(fase_atual + 1, DadosFases.FASES.size()):
+			if DadosFases.FASES[i].get("tipo", "arena") == "plataforma":
+				_ir_para_fase(i)
+				return
+
+
+# Lê o atalho "fase=..." do link (navegador) ou da linha de comando.
+# Vale só uma vez por partida (senão o "Jogar de novo" voltaria para lá).
+func _fase_pedida() -> int:
+	if Progresso.atalho_usado:
+		return -1
+	Progresso.atalho_usado = true
+	var texto := ""
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--fase="):
+			texto = arg.trim_prefix("--fase=")
+	if OS.has_feature("web"):
+		var busca = JavaScriptBridge.eval("window.location.search", true)
+		if busca is String and "fase=" in busca:
+			texto = busca.split("fase=")[1].split("&")[0]
+	if texto == "":
+		return -1
+	return DadosFases.indice_de(texto)

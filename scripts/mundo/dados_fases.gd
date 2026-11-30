@@ -18,6 +18,23 @@ extends RefCounted
 #   "dicas"           -> lista de imagens pequenas (ex.: pergaminhos). Pode ser [].
 #   "comeca_no_tempo" -> a fase começa quando a partida chega a estes segundos...
 #   "comeca_no_nivel" -> ...OU quando a jogadora chega a este nível (o que vier primeiro)
+#   "id"              -> apelido curto (usado no atalho de teste ?fase=trilha)
+#   "tipo"            -> "arena" (padrão: a arena 3D com a câmera atrás dela)
+#                        ou "plataforma" (fase 2D de lado, numa cena própria)
+#   "cena"            -> (só plataforma) a cena .tscn da fase
+#
+# FASES MISTAS (decisão de 29/11/2026, a pedido da Larissa): a partida
+# alterna arenas 3D e fases de plataforma 2D. Quando chega a vez de uma
+# fase "plataforma", o jogo guarda vida/XP/tempo (Progresso), abre a cena
+# dela e, no fim (portal), volta para a arena já na fase SEGUINTE.
+#
+# COMO CRIAR UMA NOVA FASE DE PLATAFORMA:
+#   1. Copie scripts/plataforma/trilha_ate_o_lago.gd com outro nome e
+#      desenhe o mapa novo com as letras (legenda em fase_plataforma.gd).
+#   2. Copie cenas/plataforma/trilha_ate_o_lago.tscn e troque o script.
+#   3. Coloque um dicionário aqui na lista, no lugar onde ela deve
+#      acontecer, com "tipo": "plataforma" e "cena": a nova .tscn.
+#   4. Teste rápido: rode com ?fase=<id> no link (ou -- --fase=<id>).
 #
 # "const" = valor fixo, que não muda durante o jogo.
 # "class_name DadosFases" deixa usar DadosFases.FASES em qualquer script.
@@ -38,6 +55,7 @@ const TITULO := {
 
 const FASES := [
 	{
+		"id": "vila",
 		"nome": "Fase 1: Vila das Variáveis",
 		"conceito": "Variáveis e tipos de dados",
 		"texto": "Uma variável é uma caixinha com nome que guarda um valor, tipo vidas = 3. Cada valor tem um TIPO: INT (inteiro), FLOAT (com vírgula), STRING (texto) e BOOLEAN (verdadeiro ou falso).",
@@ -50,6 +68,21 @@ const FASES := [
 		"comeca_no_nivel": 1,
 	},
 	{
+		"id": "trilha",
+		"tipo": "plataforma",
+		"cena": "res://cenas/plataforma/trilha_ate_o_lago.tscn",
+		"nome": "Trilha até o Lago",
+		"conceito": "Sequência: um passo depois do outro",
+		"texto": "Um programa é uma sequência de passos. Ande, pule e bata nos blocos { } para ganhar XP. Pise nas joaninhas e chegue ao portal return; para voltar à arena!",
+		"imagem": PASTA + "fase_trilha_ate_o_lago.png",
+		"foco": Vector2(0.5, 0.5),
+		"filtro": "pixel",
+		"dicas": [],
+		"comeca_no_tempo": 60.0,
+		"comeca_no_nivel": 4,
+	},
+	{
+		"id": "lago",
 		"nome": "Fase 2: Lago das Operações",
 		"conceito": "Operações aritméticas (+  -  ×  ÷)",
 		"texto": "Os baús só abrem com a conta certa: 4 + 2 = 6, 6 - 1 = 5, 3 × 2 = 6. O computador faz contas o tempo todo: somar, subtrair, multiplicar e dividir.",
@@ -60,6 +93,7 @@ const FASES := [
 		"comeca_no_nivel": 4,
 	},
 	{
+		"id": "lacos",
 		"nome": "Fase 3: Laços de Repetição",
 		"conceito": "FOR (guerreiro) vs WHILE (mago)",
 		"texto": "Use FOR quando você SABE quantas vezes vai repetir (\"repita 5 vezes\"). Use WHILE quando NÃO sabe: ele repete ENQUANTO a condição for verdadeira.",
@@ -70,6 +104,7 @@ const FASES := [
 		"comeca_no_nivel": 7,
 	},
 	{
+		"id": "castelo",
 		"nome": "Fase final: Castelo do Objetivo Final",
 		"conceito": "Algoritmo: juntando tudo",
 		"texto": "Um algoritmo é uma sequência de passos para resolver um problema. Variáveis, operações e laços juntos: agora é com você!",
@@ -80,3 +115,11 @@ const FASES := [
 		"comeca_no_nivel": 10,
 	},
 ]
+
+
+# Procura uma fase pelo "id" (ex.: "trilha"). Devolve -1 se não achar.
+static func indice_de(id: String) -> int:
+	for i in FASES.size():
+		if FASES[i].get("id", "") == id:
+			return i
+	return -1
