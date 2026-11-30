@@ -17,15 +17,17 @@ Legenda: ✅ feito · 🔜 próximo · 💡 ideia
 - ✅ Câmera de ombro (mouse + toque) e movimento relativo à câmera.
 - ✅ Personagem provisória de formas simples, reconhecível de costas, com animação de andar.
 - ✅ Bug 3D, projéteis, gemas de XP, spawner em anel e HUD funcionando em 3D.
-- ✅ Arena low-poly com a Vila das Variáveis como decoração.
+- ✅ Arena com a Vila das Variáveis como decoração (primeiro em low-poly; virou pixel art depois).
 
 ## Etapa 1: Polimento do protótipo 🔜
 
-- 🔜 Exportar para Web e publicar uma versão jogável (itch.io ou GitHub Pages).
+- ✅ Exportar para Web e publicar uma versão jogável no GitHub Pages (29/11/2026).
+- ✅ **Visual todo em pixel art 16-bit**, no estilo da personagem e das artes da Larissa: chão, céu, árvores, Vila das Variáveis, tecnologia, Bug, projétil, gema e HUD (29/11/2026).
 - 🔜 Testar o toque de verdade no celular (joystick + girar câmera).
 - ✅ Protagonista em pixel art billboard estilo Doom (costas/lado/frente + andar), a partir da arte aprovada (29/11/2026).
 - ✅ Objetos de tecnologia no cenário (chaves `{ }`, monitor retrô, servidores com luzinhas).
-- 🔜 Bug (e futuros inimigos) em pixel art billboard, combinando com a protagonista.
+- ✅ Bug em pixel art billboard (4 quadros), combinando com a protagonista.
+- 🔜 Cenário diferente em cada fase (Lago Loop com água, castelo à noite...).
 - 🔜 Mais quadros de animação da protagonista: diagonais, dano e vitória.
 - 🔜 Seta/indicador de bugs fora da tela (a câmera de trás não mostra tudo em volta).
 - 🔜 Sons: tiro, dano, coleta de XP, música.

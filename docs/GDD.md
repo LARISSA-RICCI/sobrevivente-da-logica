@@ -13,13 +13,14 @@ Survivor-like **3D em terceira pessoa**, com a câmera atrás da protagonista (a
 | 28/11/2026 | Survivor-like 2D visto de cima, pixel art | Primeira ideia: simples de fazer e popular |
 | 29/11/2026 | **Mudança para 3D em terceira pessoa** (câmera atrás da personagem) | Pedido da Larissa: no 2D a personagem ficava pequena e não dava para ver as características dela; ela quer controlar "vendo as costas", como em jogos tipo Doom/terceira pessoa |
 | 29/11/2026 | **Telas de fase com as artes da Larissa** e gerenciador de fases | Pedido da Larissa: usar as artes dela (barco, baús, FOR vs WHILE, castelo, pergaminhos) como abertura e transição entre fases |
+| 29/11/2026 | **Visual TODO em pixel art 16-bit**, no mesmo estilo da personagem | Pedido da Larissa depois de jogar pelo link: o cenário 3D low-poly estava "muito feio, sem cor" e não combinava com ela. Agora chão, céu, árvores, vila, objetos de tecnologia, Bug, projéteis, gemas e HUD são pixel art colorida com contorno escuro, cores quentes e saturadas como nos desenhos dela. A câmera atrás dela (2.5D) e todo o gameplay continuam iguais |
 | 29/11/2026 | **Personagem em pixel art billboard, estilo Doom (2.5D)** | Pedido da Larissa: o boneco de formas 3D ficou feio; ela aprovou a arte pixel art (frente, lado, costas) e quis usar exatamente essa arte. Mundo 3D continua, a personagem é um sprite 2D que troca de vista conforme o ângulo da câmera |
 
 ## Pilares
 
 1. **Fácil de começar:** só movimento (teclado ou toque). Partidas curtas.
 2. **Aprender jogando:** conceitos de programação viram mecânicas, inimigos e upgrades.
-3. **Fofo e colorido:** 3D low-poly alegre, cores pastel, clima acolhedor (cozy), sem violência pesada (os "bugs" são o inimigo).
+3. **Fofo e colorido:** pixel art 16-bit com cores quentes e saturadas e contorno escuro (o estilo dos desenhos da Larissa), clima acolhedor (cozy), sem violência pesada (os "bugs" são o inimigo).
 4. **Multiplataforma:** navegador primeiro, depois celular e PC.
 
 ## Protagonista
@@ -91,9 +92,17 @@ Exemplos: **Variável** (+ vida máxima), **Laço for** (dispara N projéteis se
 
 ## Arte e som
 
-- Mundo 3D low-poly colorido (estilo cozy), céu pastel, chão com grade de "papel quadriculado".
-- Personagens em **pixel art billboard** (estilo Doom / 2.5D). A protagonista já está assim; o Bug ainda é um modelo de formas simples (`scripts/ferramentas/gerar_modelos_3d.gd`) e pode virar pixel art também.
-- Objetos de tecnologia como decoração (inspirados num vídeo da Larissa): chaves `{ }` flutuando, monitor retrô com teclado, servidores/chips com luzinhas laranja, azul e verde.
+- **Tudo em pixel art 16-bit** (decisão de 29/11/2026): o mundo é 3D só por baixo (chão plano e câmera atrás dela, estilo Doom / 2.5D); tudo que se vê é pixel art.
+  - **Regras do estilo:** contorno escuro (`#26161f`) em volta de cada objeto, luz vindo de cima/esquerda, rampas de 4–5 tons por cor com *dithering* nas passagens, cores quentes e saturadas.
+  - **Escala:** 1 pixel da arte = 2 cm no mundo (a personagem usa 0,95 cm por pixel da imagem, mas cada "pixel desenhado" dela tem ~2 pixels, então os pixels ficam do mesmo tamanho na tela).
+  - **Sem luz 3D:** tudo é *unshaded* (cores iguais às da arte) com sombrinhas ovais no chão e uma névoa cor de pôr do sol ao longe.
+- **Chão:** grama vibrante com manchas de grama clara e florzinhas, praça e caminho de paralelepípedo, trilhas de terra com contorno escuro (shader `chao_pixel.gdshader`).
+- **Céu:** pôr do sol em faixas (amarelo, laranja, rosa, roxo) com nuvens pixel, sol listrado, montanhas, floresta e o castelo no horizonte.
+- **Vila das Variáveis** como nos desenhos dela: barracas com toldo colorido (INT vermelho, STRING verde, FLOAT azul, BOOLEAN laranja), casinhas de enxaimel com telhado laranja, barris, caixotes e lampiões.
+- **Bug:** joaninha vermelha brava (vermelho = "erro"), 4 quadros de animação. Projétil = faísca de código ciano; XP = gema azul brilhando.
+- Objetos de tecnologia como decoração (inspirados num vídeo da Larissa): símbolos `{ }`, `</>`, `( )`, `[ ]` flutuando, monitor retrô com teclado e servidores/chips com luzinhas piscando.
+- **HUD** com a fonte pixel Pixelify Sans (licença livre OFL), barras quadradas com contorno grosso e ícones de coração e gema.
+- Toda a arte do cenário é gerada por código em `scripts/ferramentas/gerar_pixel_art.py` (paleta no começo do arquivo).
 - Renderizador **Compatibilidade** (OpenGL), para funcionar no navegador e em celulares mais simples.
 - Sons e música: a definir (`assets/sons/`).
 

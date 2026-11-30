@@ -17,10 +17,14 @@ Você controla a protagonista (uma programadora de cabelo cacheado volumoso, óc
 > 📌 Em 29/11/2026 o jogo mudou de **2D visto de cima** para **3D em terceira pessoa**, a pedido da Larissa. A versão 2D antiga continua no histórico do Git (branch `feature/estrutura-base`).
 >
 > 🎨 No mesmo dia a personagem virou **pixel art estilo Doom (2.5D)**: o mundo é 3D, mas ela é uma imagem 2D (a arte aprovada pela Larissa) que sempre vira para a câmera e troca entre **costas, lado e frente** conforme o ângulo.
+>
+> 🌅 E, depois de jogar pelo link, a Larissa pediu **o cenário todo no mesmo estilo dela**: agora chão, céu de pôr do sol, árvores, a Vila das Variáveis, os objetos de tecnologia, o Bug e a HUD são **pixel art 16-bit colorida com contorno escuro**, como nos desenhos dela.
 
 | De costas (o normal) | De lado |
 | --- | --- |
 | ![de costas](docs/imagens/prototipo-pixel.png) | ![de lado](docs/imagens/prototipo-pixel-lado.png) |
+| **Olhando para o campo (bugs chegando)** | **No celular (pelo link)** |
+| ![campo com árvores, trilhas e bugs](docs/imagens/cenario-pixel-campo.png) | ![no celular com o joystick](docs/imagens/prototipo-pixel-celular.png) |
 
 Quanto mais tempo você sobrevive, mais difícil fica. 🐛
 
@@ -70,8 +74,8 @@ Os chefes serão o **FOR** (guerreiro) e o **WHILE** (mago). Veja os planos em [
 
 | Pasta / arquivo | O que tem |
 | --- | --- |
-| `cenas/mundo/principal.tscn` | A cena do jogo: junta arena, jogadora, spawner, luz, céu e HUD |
-| `cenas/mundo/arena.tscn` + `scripts/mundo/arena.gd` | Chão com grade, paredes invisíveis e decoração (árvores, Vila das Variáveis) |
+| `cenas/mundo/principal.tscn` | A cena do jogo: junta arena, jogadora, spawner, céu, névoa e HUD |
+| `cenas/mundo/arena.tscn` + `scripts/mundo/arena.gd` | Chão pixel art, paredes invisíveis e todos os sprites do cenário (árvores, Vila das Variáveis, tecnologia) |
 | `cenas/jogador/jogador.tscn` + `scripts/jogador/jogador.gd` | Movimento, vida, XP e nível da protagonista |
 | `scripts/jogador/camera_ombro.gd` | Câmera em terceira pessoa (mouse e toque) |
 | `cenas/jogador/modelo_personagem.tscn` + `scripts/jogador/modelo_personagem.gd` | **Só a aparência** da personagem: o sprite pixel art (billboard) que escolhe costas/lado/frente, e a sombra |
@@ -83,8 +87,20 @@ Os chefes serão o **FOR** (guerreiro) e o **WHILE** (mago). Veja os planos em [
 | `cenas/ui/tela_de_fase.tscn` + `scripts/ui/tela_de_fase.gd` | A tela de fase (arte, textos, fade, "toque para continuar") |
 | `assets/telas_de_fase/` | As artes da Larissa já recortadas (telas, pergaminhos, miniaturas) |
 | `cenas/ui/` + `scripts/ui/` | HUD (vida, XP, tempo, fim de jogo) e joystick virtual |
-| `assets/shaders/chao_grade.gdshader` | O "papel quadriculado" do chão |
-| `scripts/ferramentas/` | Ferramentas: recortar os sprites da personagem (`recortar_personagem.py`) e as artes das telas (`recortar_telas_de_fase.py`), gerar o modelo do Bug e tirar screenshots |
+| `assets/shaders/chao_pixel.gdshader` | O chão em pixel art (grama, paralelepípedo e terra, lendo `assets/texturas/chao/mapa_chao.png`) |
+| `assets/sprites/cenario/`, `inimigos/`, `itens/` | Sprites pixel art do cenário, do Bug, do projétil, da gema e dos ícones da HUD |
+| `assets/texturas/` | Texturas do chão e o céu panorâmico do pôr do sol |
+| `assets/tema_pixel.tres` + `assets/fontes/` | Tema da interface com a fonte pixel **Pixelify Sans** (licença livre OFL, veja `OFL-PixelifySans.txt`) |
+| `scripts/ferramentas/` | Ferramentas: **gerar toda a pixel art do cenário** (`gerar_pixel_art.py`), recortar os sprites da personagem (`recortar_personagem.py`) e as artes das telas (`recortar_telas_de_fase.py`) e tirar screenshots |
+
+### 🌳 Como mudar a pixel art do cenário
+
+Toda a arte do cenário (árvores, barracas, casas, chão, céu, Bug...) é **desenhada por código**, pixel a pixel, em `scripts/ferramentas/gerar_pixel_art.py`:
+
+1. Mude o que quiser no script: as **cores** ficam no começo (a "PALETA"), e cada objeto tem sua função (`arvore_redonda`, `barraca`, `casa`, `bug`, `ceu`...). Os textos das barracas (`vidas = 3`...) ficam no fim, em `main()`.
+2. Rode `python3 scripts/ferramentas/gerar_pixel_art.py` (precisa de `pip install pillow numpy`).
+3. Abra o Godot: ele importa as imagens novas sozinho.
+4. Onde cada coisa fica e quantas aparecem: `scripts/mundo/arena.gd` (por exemplo `quantidade_arvores`).
 
 ### 🎨 Como trocar ou ajustar a arte da personagem
 

@@ -7,6 +7,25 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Unreleased]
 
+### Alterado
+- **Visual todo em pixel art 16-bit, no estilo da personagem** (29/11/2026, a pedido da Larissa: o 3D low-poly estava "muito feio, sem cor"). Cores quentes e saturadas, contorno escuro e luz de cima/esquerda, como nos desenhos dela. A câmera atrás dela e o gameplay não mudaram.
+  - **Chão:** grama vibrante com manchas de grama clara e florzinhas, praça e caminho de paralelepípedo, trilhas de terra com contorno. É o shader `chao_pixel.gdshader`, com filtro *nearest* e sem grade.
+  - **Céu:** panorama do pôr do sol em faixas, com nuvens pixel, sol listrado e, no horizonte, montanhas, floresta e o castelo. Também tem uma névoa leve cor de pôr do sol. Saíram o sol e as sombras 3D: tudo é *unshaded*, com sombrinhas ovais.
+  - **Cenário em sprites billboard** (Y-billboard, *nearest*, recorte *alpha cut*): 5 tipos de árvore, 2 pinheiros, arbustos, flores, tufos, pedras, a Vila das Variáveis, a placa da vila, os símbolos `{ } </> ( ) [ ]` flutuando, monitores retrô e servidores com luzes piscando.
+    - Na vila há barracas INT, STRING, FLOAT e BOOLEAN, casinhas de enxaimel, barris, caixotes e lampiões.
+  - **Bug:** joaninha vermelha brava em pixel art com 4 quadros de animação e um flash claro ao levar dano. O **projétil** virou uma faísca de código e a **gema de XP**, um diamante com brilho.
+  - **HUD:** fonte pixel Pixelify Sans (OFL), barras quadradas com contorno grosso, ícones de coração e gema, e botão "Jogar de novo" no estilo pixel. Valem também para as telas de fase. O joystick ganhou contorno e cores do jogo.
+  - Menos objetos na cena (~750 contra ~1100), o que deixa o jogo mais leve no celular.
+- `scripts/ferramentas/capturar_tela.gd` aceita um 4º valor: o giro da câmera em graus.
+
+### Removido
+- Modelo do Bug em formas 3D (`cenas/inimigos/modelo_bug.tscn`) e o gerador `scripts/ferramentas/gerar_modelos_3d.gd`.
+- Shader do chão quadriculado (`chao_grade.gdshader`), árvores, pedras e casinhas low-poly.
+
+### Adicionado
+- `scripts/ferramentas/gerar_pixel_art.py`: gera toda a pixel art do cenário por código (paleta fixa, contorno, *dithering*), sempre igual (semente fixa).
+- Fonte `assets/fontes/PixelifySans.ttf` (licença SIL OFL 1.1) e tema `assets/tema_pixel.tres`.
+
 ### Adicionado
 - **Jogo jogável no navegador, inclusive no celular** (29/11/2026, a pedido da Larissa): https://larissa-ricci.github.io/sobrevivente-da-logica/. O workflow `.github/workflows/publicar-web.yml` exporta o preset Web (sem threads) e publica na branch `gh-pages` a cada push em `feature/3d-terceira-pessoa`.
 - Seção "Jogue agora" e explicação da versão Web no README, com prints do jogo no navegador.
