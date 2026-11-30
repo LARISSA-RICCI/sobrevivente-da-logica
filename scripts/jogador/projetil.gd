@@ -23,6 +23,14 @@ func _physics_process(delta: float) -> void:
 	# Troca entre os 2 quadros da faísca (efeito de brilho enquanto voa).
 	_tempo += delta
 	$Visual.frame = int(_tempo * 14.0) % 2
+	# Tiro indo para um bug ATRÁS da câmera passa entre a câmera e ela: aí
+	# ficava enorme na frente da personagem. Nesse trecho ele fica invisível
+	# (mas continua voando e acertando normalmente).
+	var camera := get_viewport().get_camera_3d()
+	var jogadora := get_tree().get_first_node_in_group("jogador") as Node3D
+	if camera and jogadora:
+		var ate_ela := camera.global_position.distance_to(jogadora.global_position + Vector3(0, 1.0, 0))
+		$Visual.visible = camera.global_position.distance_to(global_position) > ate_ela - 0.2
 
 
 func _ao_acertar(corpo: Node) -> void:
