@@ -70,9 +70,16 @@ Na **primeira vez** que você joga, logo depois da tela da Fase 1, aparece um tu
 
 Os textos mudam conforme o aparelho (teclado e mouse ou tela de toque). **Pular tutorial** (canto de cima, à direita) ou **Esc** encerra na hora. Se o mouse estiver preso, o primeiro Esc só solta o mouse e o segundo pula.
 
-Depois de concluído ou pulado, ele não aparece mais: o jogo grava `[tutorial] visto=true` em `user://configuracoes.cfg` (no navegador, isso fica salvo no próprio navegador). **Para rever:**
-- no navegador: **https://larissa-ricci.github.io/sobrevivente-da-logica/?tutorial=1**
-- no computador: `godot --path . -- --tutorial`
+Depois de concluído ou pulado, ele não **abre sozinho** de novo: o jogo grava `[tutorial] visto=true` em `user://configuracoes.cfg` (no navegador, isso fica salvo no próprio navegador). Esse aviso só controla a abertura automática; se o arquivo sumir ou estragar, o tutorial volta a abrir sozinho. **Para rever, a qualquer hora:**
+- **Tela de título:** botão **Tutorial (T)** no canto de cima, à direita (ou a tecla **T**). O tutorial guiado roda logo depois da tela da Fase 1.
+- **Durante o jogo:** **Esc** ou **P** (ou o botão **II** no canto de cima, à direita, embaixo do contador de pergaminhos) abre o **menu de pausa**, com **Continuar** e **Tutorial**. O Tutorial mostra os 5 passos como cartões, com o jogo pausado (**Anterior** / **Próximo** / **Fechar**; Enter avança e Esc fecha). Ao fechar, o jogo volta.
+- No navegador: **https://larissa-ricci.github.io/sobrevivente-da-logica/?tutorial=1**; no computador: `godot --path . -- --tutorial`.
+
+**Esc sem conflito:** com o tutorial aberto, o Esc pula o tutorial (ou fecha os cartões); no jogo, o Esc abre ou fecha a pausa. No navegador, se o mouse estiver preso, o primeiro Esc é do próprio navegador e só solta o mouse; o **P** pausa direto.
+
+| Botão Tutorial na tela de título | Menu de pausa (Esc / P / II) |
+| --- | --- |
+| ![tela de título com o botão Tutorial no canto de cima, à direita](docs/imagens/tutorial-botao-menu.png) | ![menu de pausa com os botões Continuar e Tutorial](docs/imagens/tutorial-pausa.png) |
 
 | Passo 1: andar (PC) | Passo 4: chute (PC) | No celular |
 | --- | --- | --- |
@@ -124,7 +131,8 @@ Os chefes serão o **FOR** (guerreiro) e o **WHILE** (mago). Veja os planos em [
 - **Chute (arena 3D):** aperte **F** ou o **botão direito do mouse** (no celular, o botão roxo **Chutar**, embaixo à direita). Ele acerta os bugs a até **1,5 m** dela: tira **2 de vida** e empurra o bug para longe. Recarga de **0,5 s** entre um chute e outro.
 - **Zona segura (laguinho da Vila):** no meio do lago tem um deck de madeira. Ande na água rasa até ele (as pedrinhas mostram o caminho). Os bugs que entram na água afundam e não soltam XP. Para ir direto à Vila: `?fase=vila` no link ou `godot --path . -- --fase=vila`.
 - **Pergaminhos (Vila das Variáveis):** pegue os 4 (INT, FLOAT, STRING, BOOLEAN) para terminar a fase. O card fecha com **clique**, **toque** ou **Enter**. A setinha da HUD aponta para o mais próximo (o escondido atrás da barraca só entra na seta depois dos outros, ou quando você chega perto).
-- **Tutorial:** **Enter** = próximo passo; **Esc** = pular. Para rever: `?tutorial=1` no link ou `-- --tutorial` no computador (veja [Tutorial](#-tutorial-da-primeira-partida)).
+- **Pausa:** **Esc** ou **P** (no celular, o botão **II** no canto de cima, à direita): Continuar ou Tutorial.
+- **Tutorial:** **Enter** = próximo passo; **Esc** = pular. Na tela de título, **T** ou o botão **Tutorial**. Para rever: `?tutorial=1` no link ou `-- --tutorial` no computador (veja [Tutorial](#-tutorial-da-primeira-partida)).
 - **Cenas de história:** **Enter** / **espaço** / clique = próximo quadro; **Esc** ou **Pular** = pular a cena. Para rever: `?historia=1` ou `-- --historia` (veja [História do Lago Loop](#-história-do-lago-loop)).
 - **Fase de plataforma:** setas ou A/D andam; **Espaço**, W ou ↑ pulam (segure para pular mais alto). No celular aparecem botões: esquerda e direita embaixo à esquerda, pular embaixo à direita.
 

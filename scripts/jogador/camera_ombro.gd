@@ -11,7 +11,8 @@ extends Node3D
 #
 # Controles:
 #   - Computador: clique na tela para "prender" o mouse e mexa o mouse para
-#     girar. Aperte Esc para soltar o mouse.
+#     girar. Aperte Esc para soltar o mouse (no jogo, o Esc também abre
+#     o menu de pausa: veja scripts/ui/menu_pausa.gd).
 #   - Celular/tablet: arraste o dedo na METADE DIREITA da tela.
 #     (A metade esquerda é do joystick de movimento.)
 #

@@ -6,6 +6,11 @@ extends SceneTree
 # Confere que cada passo avança sozinho, que ninguém tira vida dela, que o
 # relógio não anda e que, no fim, o aviso "visto" foi gravado. Depois abre
 # de novo, aperta Esc e confere que PULAR também grava o aviso.
+# Depois, com o arquivo dizendo visto=true (e também com ele estragado):
+#   - Esc / P abrem e fecham o MENU DE PAUSA (o jogo para de verdade);
+#   - "Tutorial" na pausa abre os cartões, Enter avança, Esc fecha e o
+#     jogo volta;
+#   - o botão "Tutorial" da tela de título roda o tutorial guiado.
 # Usa um arquivo de teste (user://teste_tutorial.cfg), não o de verdade.
 #   godot --headless --path . --script res://scripts/ferramentas/testar_tutorial.gd
 # ---------------------------------------------------------------------------
@@ -91,6 +96,72 @@ func _initialize() -> void:
 	_conferir(_lido("como") == "pulado", "pular gravou 'visto' (pulado) no arquivo")
 	_conferir(not Tutorial.deve_mostrar(), "depois de pulado, não aparece de novo")
 
+	var pausa: Node = cena.get_node("MenuPausa")
+	_conferir(not pausa.aberto and not paused, "o Esc que pulou NÃO abriu a pausa")
+
+	# ---------- MENU DE PAUSA, com o arquivo dizendo visto=true ----------
+	_conferir(_lido("como") == "pulado" and not Tutorial.deve_mostrar(), "arquivo diz visto=true")
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	await _quadros(5)   # o "Pronto!"/pular já passou
+	var tempo_antes: float = cena.tempo_decorrido
+	_tecla(KEY_ESCAPE)
+	await _quadros(3)
+	_conferir(pausa.aberto and paused, "Esc abriu a pausa (jogo pausado)")
+	await create_timer(0.5).timeout
+	_conferir(absf(cena.tempo_decorrido - tempo_antes) < 0.05, "com a pausa, o relógio parou")
+	_tecla(KEY_ESCAPE)
+	await _quadros(3)
+	_conferir(not pausa.aberto and not paused, "Esc de novo continuou o jogo")
+	_tecla(KEY_P)
+	await _quadros(3)
+	_conferir(pausa.aberto and paused, "P abriu a pausa")
+	# Botão "Tutorial" da pausa -> cartões (o jogo continua pausado)
+	pausa.find_child("BotaoTutorial", true, false).pressed.emit()
+	await _quadros(3)
+	_conferir(tut.em_cartoes and tut.visible and tut.passo == 0 and paused, "Tutorial (pausa) abriu os cartões com visto=true")
+	_tecla(KEY_ENTER)
+	await _quadros(3)
+	_conferir(tut.passo == 1, "Enter passou para o cartão 2")
+	_tecla(KEY_P)   # P nos cartões não fecha nada
+	await _quadros(3)
+	_conferir(tut.em_cartoes, "P com os cartões abertos não atrapalha")
+	_tecla(KEY_ESCAPE)
+	await _quadros(3)
+	_conferir(not tut.em_cartoes and not pausa.aberto and not paused, "Esc fechou os cartões e voltou para o jogo")
+	# Arquivo estragado: o botão continua funcionando.
+	var f := FileAccess.open(ARQUIVO_TESTE, FileAccess.WRITE)
+	f.store_string("isto [não é ] um = config ===\n[[[")
+	f.close()
+	_conferir(Tutorial.deve_mostrar(), "arquivo estragado = conta como 'não viu' (abre sozinho)")
+	pausa.abrir()
+	await _quadros(2)
+	pausa.abrir_tutorial()
+	await _quadros(3)
+	_conferir(tut.em_cartoes, "com o arquivo estragado, Tutorial (pausa) abre do mesmo jeito")
+	tut.pular()
+	await _quadros(3)
+	_conferir(not paused, "fechar os cartões despausou")
+
+	# ---------- botão "Tutorial" da TELA DE TÍTULO, com visto=true ----------
+	Tutorial.marcar_visto("pulado")
+	_conferir(not Tutorial.deve_mostrar(), "arquivo consertado: visto=true de novo")
+	root.remove_meta("pular_telas_de_fase")
+	root.remove_meta("forcar_tutorial")
+	change_scene_to_file("res://cenas/mundo/principal.tscn")
+	await create_timer(1.6).timeout
+	var tela: Node = current_scene.get_node("TelaDeFase")
+	var botao: Button = tela.find_child("BotaoTutorial", true, false)
+	_conferir(tela.visible and botao.visible, "a tela de título mostra o botão Tutorial")
+	botao.pressed.emit()
+	await create_timer(2.5).timeout   # título some, tela da Fase 1 aparece
+	_tecla(KEY_SPACE)                 # fecha a tela da Fase 1
+	await create_timer(1.5).timeout
+	var tut2: Node = current_scene.get_node("Tutorial")
+	_conferir(tut2.rodando and tut2.passo == 0, "Tutorial no título -> tutorial guiado depois da Fase 1 (mesmo com visto=true)")
+	_tecla(KEY_ESCAPE)
+	await _quadros(3)
+	_conferir(not tut2.rodando and not current_scene.get_node("MenuPausa").aberto, "Esc no tutorial pulou (e não abriu a pausa)")
+
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_TESTE))
 	print("TESTE TUTORIAL " + ("PASSOU" if _falhas.is_empty() else "FALHOU: " + ", ".join(_falhas)))
 	quit(0 if _falhas.is_empty() else 1)
@@ -102,6 +173,17 @@ func _conferir(ok: bool, o_que: String) -> void:
 	print(("  ok   " if ok else "  FALHOU ") + o_que)
 	if not ok:
 		_falhas.append(o_que)
+
+
+func _tecla(codigo: Key) -> void:
+	var e := InputEventKey.new()
+	e.keycode = codigo
+	e.physical_keycode = codigo
+	e.pressed = true
+	Input.parse_input_event(e)
+	var solta := e.duplicate()
+	solta.pressed = false
+	Input.parse_input_event(solta)
 
 
 func _lido(chave: String) -> String:

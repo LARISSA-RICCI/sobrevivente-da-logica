@@ -82,7 +82,10 @@ func _comecar() -> void:
 	if mostrar_telas and mostrar_titulo and not titulo_ja_mostrado:
 		titulo_ja_mostrado = true
 		_ocupado = true
+		tela_de_fase.com_botao_tutorial = true   # botão "Tutorial" só no título
 		await tela_de_fase.mostrar(DadosFases.TITULO)
+		tela_de_fase.com_botao_tutorial = false
+		_tutorial_pedido = tela_de_fase.pediu_tutorial
 		_ocupado = false
 	await _ir_para_fase(0)
 
@@ -144,9 +147,12 @@ func _mostrar_historia(dados: Dictionary) -> void:
 # com ?tutorial=1 / --tutorial). As ferramentas de print/teste que pulam
 # as telas também pulam o tutorial, a não ser que peçam ele ("forcar_tutorial").
 static var _tutorial_ja_rodou_nesta_sessao: bool = false
+var _tutorial_pedido: bool = false   # apertou "Tutorial" no título
 
 func _tutorial_agora() -> bool:
-	if get_tree().root.has_meta("forcar_tutorial"):
+	# Pedido pelo botão: SEMPRE roda (não olha o arquivo de configurações).
+	if _tutorial_pedido or get_tree().root.has_meta("forcar_tutorial"):
+		_tutorial_pedido = false
 		return true
 	if not mostrar_telas or _tutorial_ja_rodou_nesta_sessao:
 		return false
@@ -154,6 +160,12 @@ func _tutorial_agora() -> bool:
 		return false
 	_tutorial_ja_rodou_nesta_sessao = true   # "Jogar de novo" não repete o --tutorial
 	return true
+
+
+# true enquanto uma tela/história/tutorial está aberta (o menu de pausa
+# não abre por cima delas).
+func ocupado() -> bool:
+	return _ocupado
 
 
 # F9 = atalho de teste: vai para a próxima fase de plataforma agora.

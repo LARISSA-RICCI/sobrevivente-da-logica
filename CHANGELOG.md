@@ -32,6 +32,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   - Arquivos novos: `scripts/mundo/mapa_vila.gd`, `scripts/ferramentas/gerar_vila_nova.py`, `capturar_vila.gd`, `testar_vila_nova.gd`. Prints: `docs/imagens/vila-nova.png`, `vila-nova-lago.png`, `vila-nova-jogo.png`.
 
 ### Adicionado
+- **Tutorial sempre acessível + menu de pausa** (30/11/2026, pedido da Larissa).
+  - **Tela de título:** botão **Tutorial (T)** no canto de cima, à direita (ou tecla T); roda o tutorial guiado depois da tela da Fase 1.
+  - **Menu de pausa** na arena (`scripts/ui/menu_pausa.gd`): **Esc** ou **P**, ou o botão **II** no canto de cima, à direita. Tem **Continuar** e **Tutorial**; o Tutorial mostra os 5 passos como cartões com o jogo pausado (Anterior / Próximo / Fechar) e, ao fechar, volta para o jogo.
+  - O aviso `visto` em `user://configuracoes.cfg` agora só decide a abertura **automática**; os botões funcionam sempre. Um arquivo que falta ou está estragado conta como "não viu".
+  - **Esc:** no tutorial pula (ou fecha os cartões); no jogo solta o mouse e abre ou fecha a pausa. A dica da HUD foi atualizada ("Esc ou P: pausa (solta o mouse) e Tutorial"; no celular, "II: pausa e Tutorial"). A pausa não abre por cima das telas de fase, das histórias, dos cards, do tutorial nem do Fim de jogo.
+  - `testar_tutorial.gd` agora também testa a pausa (Esc/P, relógio parado), os cartões com `visto=true` e com o arquivo estragado, e o botão do título.
 - **Pergaminhos de tipos de variáveis como objetivo da Vila** (30/11/2026, a pedido da Larissa): a Fase 1 termina quando ela coleta os 4 pergaminhos (INT, FLOAT, STRING e BOOLEAN), não mais aos 60 s ou no nível 4.
   - Cada um é um Sprite3D em pixel art que flutua, gira e brilha. Ao pegar, o jogo pausa e mostra um card curto com a fonte do jogo (ex.: `INT: número inteiro. vidas = 3`). Fecha com clique, toque ou Enter.
   - A HUD ganha o contador **Pergaminhos 0/4** e uma setinha discreta apontando para o mais próximo.

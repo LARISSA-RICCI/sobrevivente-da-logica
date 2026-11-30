@@ -1,5 +1,6 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
+[ext_resource type="Script" path="res://scripts/ui/menu_pausa.gd" id="26_pausa"]
 [ext_resource type="Script" path="res://scripts/ui/tutorial.gd" id="22_tutorial"]
 [ext_resource type="PackedScene" path="res://cenas/mundo/gema_xp.tscn" id="23_gema"]
 [ext_resource type="Script" path="res://scripts/ui/botao_chutar.gd" id="20_botao_chutar"]
@@ -66,3 +67,7 @@ script = ExtResource("9_fases")
 ; Pergaminhos coletáveis: só nasceram na fase da Vila (ver o script).
 [node name="GerenciadorPergaminhos" type="Node" parent="."]
 script = ExtResource("25_pergaminhos")
+
+; Menu de pausa (Esc / P / botão "II"): Continuar e Tutorial.
+[node name="MenuPausa" type="CanvasLayer" parent="."]
+script = ExtResource("26_pausa")

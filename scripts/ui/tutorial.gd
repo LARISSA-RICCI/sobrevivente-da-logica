@@ -13,11 +13,15 @@ extends CanvasLayer
 #   - aparecem só "bugs de treino": lentos e que NÃO tiram vida;
 #   - o relógio da fase não anda (principal.gd pergunta "rodando").
 #
-# Ele só aparece UMA vez: quando termina (ou é pulado), gravamos um aviso
-# num arquivo em user:// (a "pasta de dados" do jogo no aparelho; no
-# navegador ela fica guardada no próprio navegador). Para rever:
-#   - navegador: coloque ?tutorial=1 no fim do link
-#   - computador: godot --path . -- --tutorial
+# ABRE SOZINHO só na primeira vez: quando termina (ou é pulado), gravamos
+# um aviso num arquivo em user:// (a "pasta de dados" do jogo no aparelho;
+# no navegador ela fica guardada no próprio navegador). Esse aviso SÓ
+# decide a abertura automática. Rever é sempre possível, sem olhar o arquivo:
+#   - botão "Tutorial" na tela de título (ou tecla T): roda o tutorial
+#     guiado depois da tela da Fase 1;
+#   - menu de pausa (Esc ou P, ou o botão "II" na tela) > "Tutorial":
+#     mostra os 5 passos como CARTÕES, com o jogo pausado (abrir_cartoes);
+#   - navegador: ?tutorial=1 no fim do link; computador: -- --tutorial
 #
 # Os textos mudam conforme o aparelho: teclado/mouse ou tela de toque.
 # Se ela usar o outro (ex.: notebook com tela de toque), o texto troca.
@@ -27,6 +31,7 @@ extends CanvasLayer
 # ---------------------------------------------------------------------------
 
 signal terminou(concluido: bool)   # true = foi até o fim; false = pulou
+signal cartoes_fechados            # os cartões (vindos da pausa) fecharam
 
 # ConfigFile = um arquivo de texto simples com [seções] e chave=valor.
 const CAMINHO_CONFIG := "user://configuracoes.cfg"
@@ -64,6 +69,8 @@ const PASSOS := [
 		"toque": "Apareceu um bug de treino! Você não precisa tocar em nada:\na faísca de código sai sozinha no bug mais perto.",
 		"teclas": ["res://assets/sprites/itens/projetil.png", "|sozinha!"],
 		"icones": ["res://assets/sprites/itens/projetil.png", "|sozinha!"],
+		# Nos cartões (pausa) não aparece bug de treino: texto sem ele.
+		"cartao": "Você não precisa apertar nada: a faísca de código\nsai sozinha e vai no bug mais perto.",
 	},
 	{
 		"id": "chute",
@@ -72,6 +79,7 @@ const PASSOS := [
 		"toque": "Bug bem pertinho? Chute! Toque no botão Chutar\n(embaixo, à direita). Ele leva 2 de dano e voa longe.",
 		"teclas": ["F", "|ou", "|botão direito"],
 		"icones": ["res://assets/sprites/ui/botao_chutar.png"],
+		"cartao_teclado": "Bug bem pertinho? Chute! Aperte F ou o botão direito do mouse.\nEle leva 2 de dano e voa longe.",
 	},
 	{
 		"id": "gemas",
@@ -88,7 +96,8 @@ const PASSOS := [
 @export var distancia_andar: float = 3.0   # metros para o passo "andar" contar
 @export var giro_camera: float = 1.0       # radianos (~57°) para o passo "câmera"
 
-var rodando: bool = false
+var rodando: bool = false       # tutorial GUIADO rodando (jogo andando)
+var em_cartoes: bool = false    # modo CARTÕES (aberto pela pausa, jogo parado)
 var passo: int = -1             # índice em PASSOS (-1 = nada)
 var _toque: bool = false        # true = mostra os textos de toque
 var _andado: float = 0.0        # metros andados no passo 1
@@ -107,7 +116,9 @@ var _titulo: Label
 var _texto: Label
 var _linha_teclas: HBoxContainer
 var _botao_proximo: Button
+var _botao_anterior: Button
 var _botao_pular: Button
+var _fundo_escuro: ColorRect
 
 
 func _ready() -> void:
@@ -118,17 +129,21 @@ func _ready() -> void:
 
 # --------------------------------------------------------------- salvar
 # Já viu (concluiu ou pulou)? Lê o arquivo de configurações.
+# Arquivo que não existe ou está estragado (corrompido) = "não viu":
+# na dúvida, o tutorial abre sozinho (é melhor do que nunca mais abrir).
 static func ja_visto() -> bool:
 	var cfg := ConfigFile.new()
 	if cfg.load(caminho_config) != OK:
-		return false   # arquivo ainda não existe = primeira vez
-	return cfg.get_value("tutorial", "visto", false)
+		return false   # não existe ou não deu para ler
+	# "== true": se alguém escreveu um valor estranho, conta como "não viu".
+	return cfg.get_value("tutorial", "visto", false) == true
 
 
 # Grava que o tutorial já foi visto e COMO terminou ("concluido"/"pulado").
 static func marcar_visto(como: String) -> void:
 	var cfg := ConfigFile.new()
-	cfg.load(caminho_config)   # mantém outras configurações que existirem
+	if cfg.load(caminho_config) != OK:   # mantém outras configurações que existirem
+		cfg = ConfigFile.new()           # estragado? começa um arquivo limpo
 	cfg.set_value("tutorial", "visto", true)
 	cfg.set_value("tutorial", "como", como)
 	cfg.save(caminho_config)
@@ -161,11 +176,19 @@ func comecar() -> void:
 
 
 func pular() -> void:
-	if rodando:
+	if em_cartoes:
+		fechar_cartoes()
+	elif rodando:
 		_encerrar(false)
 
 
 func proximo() -> void:
+	if em_cartoes:
+		if passo + 1 >= PASSOS.size():
+			fechar_cartoes()
+		else:
+			_mostrar_cartao(passo + 1)
+		return
 	if not rodando:
 		return
 	if passo + 1 >= PASSOS.size():
@@ -205,6 +228,50 @@ func _ir_para(indice: int) -> void:
 	create_tween().tween_property(_caixa, "scale", Vector2.ONE, 0.15)
 
 
+# --------------------------------------------------- modo CARTÕES
+# Aberto pelo menu de pausa. O jogo continua PAUSADO: só mostra os 5 passos
+# um de cada vez (Anterior / Próximo), sem bug de treino e sem conferir
+# ações. Funciona sempre, não importa o que diz o arquivo de configurações.
+# Por que não rodar o guiado no meio da partida? Porque lá já tem bugs de
+# verdade em volta dela: com o jogo parado ninguém se machuca.
+func abrir_cartoes() -> void:
+	if rodando or em_cartoes:
+		return
+	em_cartoes = true
+	# Com o jogo pausado, só nós com "Sempre" recebem cliques e teclas.
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	visible = true
+	_raiz.modulate.a = 1.0
+	_fundo_escuro.visible = true
+	_botao_anterior.visible = true
+	_botao_proximo.visible = true
+	_botao_pular.visible = true
+	_mostrar_cartao(0)
+	await cartoes_fechados
+
+
+func fechar_cartoes() -> void:
+	if not em_cartoes:
+		return
+	em_cartoes = false
+	passo = -1
+	process_mode = Node.PROCESS_MODE_INHERIT
+	_fundo_escuro.visible = false
+	_botao_anterior.visible = false
+	visible = false
+	cartoes_fechados.emit()
+
+
+func anterior() -> void:
+	if em_cartoes and passo > 0:
+		_mostrar_cartao(passo - 1)
+
+
+func _mostrar_cartao(indice: int) -> void:
+	passo = indice
+	_mostrar_passo()
+
+
 # Chamado quando ela FEZ a ação do passo 'id'.
 func _passo_feito(id: String) -> void:
 	if rodando and passo >= 0 and PASSOS[passo]["id"] == id:
@@ -238,6 +305,8 @@ func _encerrar(concluido: bool) -> void:
 
 
 func _esconder() -> void:
+	if em_cartoes:
+		return   # abriram os cartões nesse meio-tempo: não esconde
 	visible = false
 	_raiz.modulate.a = 1.0
 
@@ -306,7 +375,7 @@ func _ao_mudar_xp(_xp: int, _necessario: int, _nivel: int) -> void:
 
 # _input vem ANTES da câmera e dos botões: dá para ver tudo o que ela aperta.
 func _input(evento: InputEvent) -> void:
-	if not rodando:
+	if not rodando and not em_cartoes:
 		return
 	# Troca os textos se ela mudou de aparelho (teclado <-> toque).
 	var era_toque := _toque
@@ -319,7 +388,8 @@ func _input(evento: InputEvent) -> void:
 		_ajustar_escala()
 	# Esc pula. Mas se o mouse estiver preso, o 1º Esc só solta o mouse
 	# (é a câmera que faz isso) — senão não dava para clicar nos botões.
-	if evento.is_action_pressed("ui_cancel") and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	# (Nos cartões o mouse já está solto: Esc fecha e volta para o jogo.)
+	if evento.is_action_pressed("ui_cancel") and (em_cartoes or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED):
 		get_viewport().set_input_as_handled()
 		pular()
 	elif evento is InputEventKey and evento.pressed and not evento.echo \
@@ -332,10 +402,21 @@ func _input(evento: InputEvent) -> void:
 func _mostrar_passo() -> void:
 	var dados: Dictionary = PASSOS[passo]
 	_titulo.text = dados["titulo"]
-	_texto.text = dados["toque" if _toque else "teclado"]
+	var aparelho := "toque" if _toque else "teclado"
+	_texto.text = dados[aparelho]
+	if em_cartoes:
+		# texto próprio dos cartões, se o passo tiver ("cartao_toque", "cartao")
+		_texto.text = dados.get("cartao_" + aparelho, dados.get("cartao", _texto.text))
 	_preencher_teclas(dados["icones" if _toque else "teclas"])
-	_botao_proximo.text = "Próximo" if _toque else "Próximo (Enter)"
-	_botao_pular.text = "Pular tutorial" if _toque else "Pular tutorial (Esc)"
+	var ultimo := em_cartoes and passo == PASSOS.size() - 1
+	_botao_proximo.text = "Voltar ao jogo" if ultimo else "Próximo"
+	if not _toque:
+		_botao_proximo.text += " (Enter)"
+	if em_cartoes:
+		_botao_anterior.disabled = passo == 0
+		_botao_pular.text = "Fechar" if _toque else "Fechar (Esc)"
+	else:
+		_botao_pular.text = "Pular tutorial" if _toque else "Pular tutorial (Esc)"
 
 
 func _preencher_teclas(lista: Array) -> void:
@@ -407,6 +488,13 @@ func _montar_interface() -> void:
 	_raiz.mouse_filter = Control.MOUSE_FILTER_IGNORE   # cliques "vazam" para o jogo
 	add_child(_raiz)
 
+	# Fundo escuro (só nos cartões): mostra que o jogo está parado.
+	_fundo_escuro = ColorRect.new()
+	_fundo_escuro.color = Color(0.05, 0.02, 0.08, 0.55)
+	_fundo_escuro.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fundo_escuro.visible = false
+	_raiz.add_child(_fundo_escuro)
+
 	_caixa = PanelContainer.new()
 	var estilo := StyleBoxFlat.new()
 	estilo.bg_color = COR_CAIXA
@@ -444,7 +532,14 @@ func _montar_interface() -> void:
 
 	var linha_botoes := HBoxContainer.new()
 	linha_botoes.alignment = BoxContainer.ALIGNMENT_END
+	linha_botoes.add_theme_constant_override("separation", 12)
 	coluna.add_child(linha_botoes)
+	_botao_anterior = Button.new()   # só aparece nos cartões
+	_botao_anterior.text = "Anterior"
+	_botao_anterior.focus_mode = Control.FOCUS_NONE
+	_botao_anterior.visible = false
+	_botao_anterior.pressed.connect(anterior)
+	linha_botoes.add_child(_botao_anterior)
 	_botao_proximo = Button.new()
 	_botao_proximo.focus_mode = Control.FOCUS_NONE   # Enter é tratado em _input
 	_botao_proximo.pressed.connect(proximo)

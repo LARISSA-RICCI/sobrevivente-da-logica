@@ -31,7 +31,7 @@ func _ready() -> void:
 	botao_reiniciar.pressed.connect(_reiniciar)
 	# No celular/tablet, mostra a dica dos controles de toque.
 	if DisplayServer.is_touchscreen_available():
-		rotulo_dica.text = "Esquerda da tela: andar  ·  Direita da tela: arrastar para girar a câmera"
+		rotulo_dica.text = "Esquerda da tela: andar  ·  Direita: girar a câmera  ·  II: pausa e Tutorial"
 	# A dica some devagarinho depois de 10 segundos.
 	_agendar_sumico_da_dica(10.0)
 	_montar_pergaminhos()

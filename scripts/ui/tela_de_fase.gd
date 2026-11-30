@@ -20,6 +20,13 @@ extends CanvasLayer
 
 signal fechou   # avisa quando a jogadora fechou a tela
 
+# Botão "Tutorial" (só na tela de título): quem chama liga antes de mostrar.
+# Se ela apertar o botão (ou a tecla T), a tela fecha e "pediu_tutorial"
+# fica true; o gerenciador de fases roda o tutorial depois da Fase 1.
+var com_botao_tutorial: bool = false
+var pediu_tutorial: bool = false
+var _botao_tutorial: Button
+
 @export var duracao_fade: float = 0.45    # segundos do "aparecer/sumir"
 @export var espera_minima: float = 0.6    # evita pular a tela sem querer
 
@@ -38,6 +45,7 @@ var _foco: Vector2 = Vector2(0.5, 0.5)   # ponto da arte que deve ficar à vista
 
 func _ready() -> void:
 	visible = false
+	_criar_botao_tutorial()
 	# Se a janela mudar de tamanho (ex.: celular girando), encaixa de novo.
 	raiz.resized.connect(_encaixar_imagem)
 	# O "Continuar" fica piscando devagar (vai e volta para sempre).
@@ -98,6 +106,8 @@ func _encaixar_imagem() -> void:
 # Mostra a tela, pausa o jogo e espera a jogadora continuar.
 func mostrar(dados: Dictionary) -> void:
 	preencher(dados)
+	pediu_tutorial = false
+	_botao_tutorial.visible = com_botao_tutorial
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE   # solta o mouse para poder clicar
 	visible = true
@@ -125,7 +135,44 @@ func _input(evento: InputEvent) -> void:
 	var apertou: bool = (evento is InputEventKey and evento.pressed and not evento.echo) \
 		or (evento is InputEventMouseButton and evento.pressed) \
 		or (evento is InputEventScreenTouch and evento.pressed)
+	if apertou and _no_botao_tutorial(evento):
+		return   # deixa o próprio botão receber o clique/toque
+	if apertou and evento is InputEventKey and evento.keycode == KEY_T and _botao_tutorial.visible:
+		get_viewport().set_input_as_handled()
+		_abrir_tutorial()
+		return
 	if apertou:
 		get_viewport().set_input_as_handled()   # o jogo não recebe esse toque
 		if _pode_fechar:
 			_fechar()
+
+
+# ----------------------------------------------- botão "Tutorial"
+# Fica no canto de cima, à direita, da tela de título.
+func _criar_botao_tutorial() -> void:
+	_botao_tutorial = Button.new()
+	_botao_tutorial.name = "BotaoTutorial"
+	_botao_tutorial.text = "Tutorial (T)"
+	_botao_tutorial.focus_mode = Control.FOCUS_NONE
+	_botao_tutorial.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_botao_tutorial.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_botao_tutorial.offset_top = 18
+	_botao_tutorial.offset_right = -20
+	_botao_tutorial.visible = false
+	_botao_tutorial.pressed.connect(_abrir_tutorial)
+	raiz.add_child(_botao_tutorial)
+
+
+func _abrir_tutorial() -> void:
+	if not _esperando:
+		return
+	pediu_tutorial = true
+	_pode_fechar = true
+	_fechar()
+
+
+# O clique/toque caiu em cima do botão? (aí não fecha a tela "por fora")
+func _no_botao_tutorial(evento: InputEvent) -> bool:
+	if not _botao_tutorial.visible or evento is InputEventKey:
+		return false
+	return _botao_tutorial.get_global_rect().has_point(evento.position)
