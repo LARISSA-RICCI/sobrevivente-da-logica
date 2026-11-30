@@ -21,12 +21,9 @@ expand_mode = 1
 
 [node name="RotuloVida" type="Label" parent="."]
 offset_left = 46.0
-offset_top = 6.0
+offset_top = 8.0
 offset_right = 320.0
 offset_bottom = 34.0
-theme_override_colors/font_outline_color = Color(0.15, 0.086, 0.12, 1)
-theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 20
 text = "Vida 100/100"
 
 [node name="BarraVida" type="ProgressBar" parent="."]
@@ -48,12 +45,9 @@ expand_mode = 1
 
 [node name="RotuloNivel" type="Label" parent="."]
 offset_left = 46.0
-offset_top = 62.0
+offset_top = 64.0
 offset_right = 320.0
 offset_bottom = 90.0
-theme_override_colors/font_outline_color = Color(0.15, 0.086, 0.12, 1)
-theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 20
 text = "Nível 1"
 
 [node name="BarraXP" type="ProgressBar" parent="."]
@@ -63,6 +57,7 @@ offset_right = 274.0
 offset_bottom = 108.0
 show_percentage = false
 
+; Relógio: Press Start 2P no tamanho 24 (3x a grade de 8 px).
 [node name="RotuloTempo" type="Label" parent="."]
 anchors_preset = 5
 anchor_left = 0.5
@@ -72,9 +67,7 @@ offset_top = 8.0
 offset_right = 100.0
 offset_bottom = 44.0
 grow_horizontal = 2
-theme_override_colors/font_outline_color = Color(0.15, 0.086, 0.12, 1)
-theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 30
+theme_type_variation = &"TituloGrande"
 text = "00:00"
 horizontal_alignment = 1
 
@@ -83,15 +76,13 @@ horizontal_alignment = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -260.0
+offset_left = -280.0
 offset_top = 44.0
-offset_right = 260.0
+offset_right = 280.0
 offset_bottom = 72.0
 grow_horizontal = 2
+theme_type_variation = &"Titulo"
 theme_override_colors/font_color = Color(1, 0.82, 0.4, 1)
-theme_override_colors/font_outline_color = Color(0.15, 0.086, 0.12, 1)
-theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 20
 horizontal_alignment = 1
 
 [node name="RotuloDica" type="Label" parent="."]
@@ -100,16 +91,13 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -560.0
+offset_left = -600.0
 offset_top = -42.0
-offset_right = 560.0
-offset_bottom = -12.0
+offset_right = 600.0
+offset_bottom = -10.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_colors/font_color = Color(1, 1, 1, 0.85)
-theme_override_colors/font_outline_color = Color(0.15, 0.086, 0.12, 1)
-theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1, 1, 1, 0.92)
 text = "WASD/setas: andar  ·  clique + mouse: girar a câmera  ·  Esc: soltar o mouse"
 horizontal_alignment = 1
 
@@ -145,18 +133,19 @@ theme_override_constants/separation = 20
 
 [node name="RotuloTitulo" type="Label" parent="FimDeJogo/Centro/Caixa"]
 layout_mode = 2
+theme_type_variation = &"TituloGrande"
 theme_override_colors/font_color = Color(1, 0.82, 0.4, 1)
-theme_override_font_sizes/font_size = 50
+theme_override_font_sizes/font_size = 32
 text = "Fim de jogo!"
 horizontal_alignment = 1
 
 [node name="RotuloResumo" type="Label" parent="FimDeJogo/Centro/Caixa"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 32
 text = "Você sobreviveu 00:00"
 horizontal_alignment = 1
 
 [node name="BotaoReiniciar" type="Button" parent="FimDeJogo/Centro/Caixa"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 16
 text = "Jogar de novo"

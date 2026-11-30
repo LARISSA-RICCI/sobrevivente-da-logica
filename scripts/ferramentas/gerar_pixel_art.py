@@ -36,7 +36,13 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-FONTE = os.path.join(RAIZ, "assets", "fontes", "PixelifySans.ttf")
+# Fontes pixel (sempre em tamanho nativo ou múltiplo da grade, sem suavização):
+#   Press Start 2P  -> títulos curtos, grade de 8 px (tamanhos 8, 16, 24...)
+#   Pixel Operator  -> textos corridos, grade de 16 px (16, 32...)
+#   Pixel Operator 8 -> textos miúdos nas placas, grade de 8 px
+FONTE_TITULO = os.path.join(RAIZ, "assets", "fontes", "PressStart2P-Regular.ttf")
+FONTE_CORPO = os.path.join(RAIZ, "assets", "fontes", "PixelOperator.ttf")
+FONTE_CORPO_8 = os.path.join(RAIZ, "assets", "fontes", "PixelOperator8.ttf")
 
 # ============================ PALETA ============================
 # Cores tiradas "de olho" das artes dela (Vila das Variáveis, Lago Loop,
@@ -200,13 +206,26 @@ def escrever_import(destino, mipmaps):
                 "detect_3d/compress_to=0\n" % ("true" if mipmaps else "false"))
 
 
-def fonte(tamanho=10):
-    return ImageFont.truetype(FONTE, tamanho)
+def fonte(tamanho=16, estilo="corpo"):
+    """Carrega a fonte pixel no tamanho da grade (sem fração).
+
+    estilo="titulo" usa Press Start 2P (grade 8). estilo="corpo" usa
+    Pixel Operator (grade 16); se o tamanho for 8, usa a variante
+    Pixel Operator 8, desenhada exatamente nessa grade.
+    """
+    if estilo == "titulo":
+        caminho = FONTE_TITULO
+    elif tamanho <= 8:
+        caminho = FONTE_CORPO_8
+        tamanho = 8
+    else:
+        caminho = FONTE_CORPO
+    return ImageFont.truetype(caminho, tamanho)
 
 
-def texto_pixel(texto, tamanho=10, cor_texto=(255, 255, 255)):
+def texto_pixel(texto, tamanho=16, cor_texto=(255, 255, 255), estilo="corpo"):
     """Escreve um texto SEM suavização (cada pixel é aceso ou apagado)."""
-    f = fonte(tamanho)
+    f = fonte(tamanho, estilo)
     caixa = f.getbbox(texto)
     w, h = caixa[2] - caixa[0] + 2, caixa[3] - caixa[1] + 2
     img = nova(w, h)
@@ -743,14 +762,14 @@ def barraca(nome, valor, cor_toldo, cor_titulo, w=176, h=170):
     retangulo(d, pl_x0, pl_y0, pl_x1, pl_y1, cor("#f6e4bc"))
     retangulo(d, pl_x0, pl_y1 - 2, pl_x1, pl_y1, cor("#dcc08a"))
     retangulo(d, pl_x0, pl_y0, pl_x1, pl_y0, cor("#fff6dc"))
-    t1 = com_sombra(texto_pixel(nome, 16, cor_titulo), cor("#c8a070"))
+    t1 = com_sombra(texto_pixel(nome, 16, cor_titulo, estilo="titulo"), cor("#c8a070"))
     img.alpha_composite(t1, ((w - t1.width) // 2, pl_y0 + 3))
-    t2 = texto_pixel(valor, 10, cor("#5a3420"))
+    t2 = texto_pixel(valor, 16, cor("#5a3420"), estilo="corpo")
     img.alpha_composite(t2, ((w - t2.width) // 2, pl_y0 + 4 + t1.height))
     return contornar(img)
 
 
-def placa_vila(w=156, h=98):
+def placa_vila(w=196, h=98):
     img = nova(w, h)
     d = ImageDraw.Draw(img)
     for x in (24, w - 30):
@@ -759,8 +778,8 @@ def placa_vila(w=156, h=98):
         retangulo(d, x + 5, 30, x + 6, h - 2, MADEIRA[1])
     retangulo(d, 3, 6, w - 4, 58, MADEIRA[1])
     tabuas_horizontais(d, 5, 8, w - 6, 56, MADEIRA, alt=10)
-    t1 = com_sombra(texto_pixel("Vila das", 16, cor("#fff2c8")))
-    t2 = com_sombra(texto_pixel("Variáveis", 16, cor("#fff2c8")))
+    t1 = com_sombra(texto_pixel("Vila das", 16, cor("#fff2c8"), estilo="titulo"))
+    t2 = com_sombra(texto_pixel("Variáveis", 16, cor("#fff2c8"), estilo="titulo"))
     img.alpha_composite(t1, ((w - t1.width) // 2, 11))
     img.alpha_composite(t2, ((w - t2.width) // 2, 13 + t1.height))
     # graminha no pé dos postes
@@ -833,7 +852,7 @@ def rampa_de(c):
 
 def simbolo(texto, cor_base, escala=4):
     """Símbolos de código gigantes ({ }, </>, ...) com brilho e contorno grosso."""
-    base = texto_pixel(texto, 10)
+    base = texto_pixel(texto, 16, estilo="corpo")
     m = np.array(base)[..., 3] > 0
     m = np.kron(m, np.ones((escala, escala), bool))
     h, w = m.shape
@@ -1006,7 +1025,7 @@ def placa_codigo(texto, w=70, h=58, seta=False):
     else:
         retangulo(d, 3, 3, w - 4, 24, MADEIRA[3])
     retangulo(d, 3, 3, w - 4, 3, MADEIRA[4])
-    t = texto_pixel(texto, 10, cor("#fff2c8"))
+    t = texto_pixel(texto, 16, cor("#fff2c8"), estilo="corpo")
     img.alpha_composite(com_sombra(t, MADEIRA[0]), (max(4, (w - t.width - (8 if seta else 0)) // 2), 7))
     return contornar(img)
 

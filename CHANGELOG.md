@@ -7,6 +7,14 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Unreleased]
 
+### Alterado
+- **Textos mais legíveis** (29/11/2026, a pedido da Larissa: a tipografia antiga era estranha e difícil de ler). Trocamos a Pixelify Sans por um par de fontes pixel nítidas, sem suavização, em tamanhos inteiros da grade, com contorno escuro e sombra:
+  - **Títulos:** Press Start 2P (SIL OFL 1.1), nos tamanhos 16, 24 e 32 — relógio, nome da fase, avisos da Trilha e "Fim de jogo!".
+  - **Corpo:** Pixel Operator (CC0 1.0, Jayvee Enaguas), no tamanho 16 (32 no resumo do fim de jogo) — HUD, dicas, descrições das telas de fase, botões e textos flutuantes.
+  - O tema global `assets/tema_pixel.tres` passa a ter as variações `Titulo` e `TituloGrande`. As licenças ficam em `assets/fontes/`.
+  - As placas e os letreiros do cenário (Vila das Variáveis, barracas INT/STRING/FLOAT/BOOLEAN, setas Lago/Vila, plaquinhas de código) foram reescritos com as fontes novas.
+  - Prints de antes e depois: `docs/imagens/tipografia-antes-*.png` e `docs/imagens/tipografia-depois-*.png`.
+
 ### Adicionado
 - **Chute manual na arena 3D** (29/11/2026, pedido da Larissa): tecla **F** ou **botão direito do mouse**, e no celular o botão de toque **Chutar** (embaixo à direita).
   - Acerta os bugs a até 1,5 m, tira 2 de vida (o tiro automático tira 1) e empurra o bug para longe (*knockback*). Recarga de 0,5 s.

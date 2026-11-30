@@ -334,7 +334,7 @@ def portal(w=96, h=120):
     retangulo(d, 6, 32, 8, h - 2, PEDRA[4])
     # placa
     retangulo(d, 22, 0, w - 23, 15, MADEIRA[3]); retangulo(d, 22, 0, w - 23, 1, MADEIRA[4])
-    t = texto_pixel("return;", 10, (255, 242, 200))
+    t = texto_pixel("return;", 16, (255, 242, 200), estilo="corpo")
     img.alpha_composite(t, ((w - t.width) // 2, 3))
     return contornar(img)
 
@@ -358,7 +358,7 @@ def botao(tipo, tam=64):
         retangulo(d, c - 12, c + 2, c + 12, c + 4, (200, 190, 255))
         for dy in (-10, -4, 2):
             d.line([(c + 15, c + dy - 3), (c + 20, c + dy - 5)], fill=branco, width=2)
-        t = texto_pixel("Chutar", 10, (255, 255, 255))
+        t = texto_pixel("Chutar", 8, (255, 255, 255), estilo="corpo")
         img.alpha_composite(t, (c - t.width // 2, c + 7))
     else:
         d.polygon([(c, c - 16), (c - 14, c + 2), (c + 14, c + 2)], fill=branco)

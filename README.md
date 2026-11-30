@@ -46,11 +46,11 @@ Quanto mais tempo você sobrevive, mais difícil fica. 🐛
 
 O jogo abre com uma **tela de título** (o avatar da Larissa) e cada fase começa com uma **tela de abertura** feita com as artes dela, explicando o conceito de lógica da fase. O jogo pausa; toque na tela ou aperte uma tecla para continuar.
 
-| Título | Fase 1: Vila das Variáveis | Fase 2: Lago das Operações |
+| Título | Fase 1: Vila das Variáveis | Trilha até o Lago (plataforma) |
 | --- | --- | --- |
-| ![título](docs/imagens/telas/0_titulo.png) | ![fase 1](docs/imagens/telas/1_vila_das_variaveis.png) | ![fase 2](docs/imagens/telas/2_lago_das_operacoes.png) |
-| **Fase 3: Laços FOR vs WHILE** | **Final: Castelo** | **Trilha até o Lago (plataforma)** |
-| ![fase 3](docs/imagens/telas/3_lacos_for_while.png) | ![final](docs/imagens/telas/4_castelo_final.png) | ![trilha](docs/imagens/tela-fase-trilha.png) |
+| ![título](docs/imagens/telas/0_titulo.png) | ![fase 1](docs/imagens/telas/1_vila.png) | ![trilha](docs/imagens/telas/2_trilha.png) |
+| **Fase 2: Lago das Operações** | **Fase 3: Laços FOR vs WHILE** | **Final: Castelo** |
+| ![fase 2](docs/imagens/telas/3_lago.png) | ![fase 3](docs/imagens/telas/4_lacos.png) | ![final](docs/imagens/telas/5_castelo.png) |
 
 Para mudar textos, imagens ou quando cada fase começa, edite só `scripts/mundo/dados_fases.gd`.
 
@@ -109,8 +109,8 @@ Os chefes serão o **FOR** (guerreiro) e o **WHILE** (mago). Veja os planos em [
 | `assets/shaders/chao_pixel.gdshader` | O chão em pixel art (grama, paralelepípedo e terra, lendo `assets/texturas/chao/mapa_chao.png`) |
 | `assets/sprites/cenario/`, `inimigos/`, `itens/` | Sprites pixel art do cenário, do Bug, do projétil, da gema e dos ícones da HUD |
 | `assets/texturas/` | Texturas do chão e o céu panorâmico do pôr do sol |
-| `assets/tema_pixel.tres` + `assets/fontes/` | Tema da interface com a fonte pixel **Pixelify Sans** (licença livre OFL, veja `OFL-PixelifySans.txt`) |
-| `scripts/ferramentas/` | Ferramentas: **gerar toda a pixel art do cenário** (`gerar_pixel_art.py`), recortar os sprites da personagem (`recortar_personagem.py`) e as artes das telas (`recortar_telas_de_fase.py`) e tirar screenshots |
+| `assets/tema_pixel.tres` + `assets/fontes/` | Tema da interface: **Press Start 2P** nos títulos (SIL OFL, `OFL-PressStart2P.txt`) e **Pixel Operator** nos textos corridos (CC0, `CC0-PixelOperator.txt`). Tamanhos da grade, sem suavização, com contorno e sombra. Prints de antes e depois em `docs/imagens/tipografia-antes-*.png` e `tipografia-depois-*.png`. |
+| `scripts/ferramentas/` | Ferramentas: **gerar toda a pixel art do cenário** (`gerar_pixel_art.py`), recortar os sprites da personagem (`recortar_personagem.py`) e as artes das telas (`recortar_telas_de_fase.py`) e tirar screenshots (`capturar_tela.gd`, `capturar_telas_de_fase.gd`, `capturar_plataforma.gd`) |
 
 ### 🌳 Como mudar a pixel art do cenário
 

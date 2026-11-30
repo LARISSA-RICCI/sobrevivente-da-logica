@@ -16,6 +16,7 @@ Survivor-like **3D em terceira pessoa**, com a câmera atrás da protagonista (a
 | 29/11/2026 | **Visual TODO em pixel art 16-bit**, no mesmo estilo da personagem | Pedido da Larissa depois de jogar pelo link: o cenário 3D low-poly estava "muito feio, sem cor" e não combinava com ela. Agora chão, céu, árvores, vila, objetos de tecnologia, Bug, projéteis, gemas e HUD são pixel art colorida com contorno escuro, cores quentes e saturadas como nos desenhos dela. A câmera atrás dela (2.5D) e todo o gameplay continuam iguais |
 | 29/11/2026 | **Fases mistas: arenas 3D + fases de plataforma 2D** (a primeira é a "Trilha até o Lago", entre a Vila e o Lago) e cenário da arena bem mais cheio | Pedido da Larissa: ela achou o cenário vazio, quis um clima de plataforma clássico (cheio, em camadas, colorido) com **arte 100% própria**, gostou das duas opções (A: plataforma de lado, B: arena com a câmera atrás) e pediu para manter as duas |
 | 29/11/2026 | **Personagem em pixel art billboard, estilo Doom (2.5D)** | Pedido da Larissa: o boneco de formas 3D ficou feio; ela aprovou a arte pixel art (frente, lado, costas) e quis usar exatamente essa arte. Mundo 3D continua, a personagem é um sprite 2D que troca de vista conforme o ângulo da câmera |
+| 29/11/2026 | **Tipografia mais legível:** Press Start 2P nos títulos e Pixel Operator nos textos corridos | Pedido da Larissa: a Pixelify Sans ficou estranha e difícil de ler. As fontes novas são pixel de verdade, em tamanho de grade, sem suavização, com contorno escuro e sombra por cima do cenário |
 
 ## Pilares
 
@@ -121,7 +122,7 @@ Exemplos: **Variável** (+ vida máxima), **Laço for** (dispara N projéteis se
 - **Vila das Variáveis** como nos desenhos dela: barracas com toldo colorido (INT vermelho, STRING verde, FLOAT azul, BOOLEAN laranja), casinhas de enxaimel com telhado laranja, barris, caixotes e lampiões.
 - **Bug:** joaninha vermelha brava (vermelho = "erro"), 4 quadros de animação. Projétil = faísca de código ciano; XP = gema azul brilhando.
 - Objetos de tecnologia como decoração (inspirados num vídeo da Larissa): símbolos `{ }`, `</>`, `( )`, `[ ]` flutuando, monitor retrô com teclado e servidores/chips com luzinhas piscando.
-- **HUD** com a fonte pixel Pixelify Sans (licença livre OFL), barras quadradas com contorno grosso e ícones de coração e gema.
+- **HUD** com o par de fontes pixel **Press Start 2P** (títulos, SIL OFL) e **Pixel Operator** (textos corridos, CC0), barras quadradas com contorno grosso e ícones de coração e gema. Tamanhos inteiros da grade, sem suavização, com contorno escuro e sombra para contrastar com o cenário.
 - Toda a arte do cenário é gerada por código em `scripts/ferramentas/gerar_pixel_art.py` (paleta no começo do arquivo).
 - Renderizador **Compatibilidade** (OpenGL), para funcionar no navegador e em celulares mais simples.
 - Sons e música: a definir (`assets/sons/`).

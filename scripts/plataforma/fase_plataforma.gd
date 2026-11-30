@@ -302,37 +302,34 @@ func _criar_interface() -> void:
 	hud = load("res://cenas/ui/hud.tscn").instantiate()
 	add_child(hud)
 	hud.atualizar_fase(nome_da_fase())
-	# (sem setinhas ← ▶: a fonte pixel não tem esses símbolos)
+	# (sem setinhas especiais: as fontes pixel podem não ter esses símbolos)
 	var dica := "Setas ou A/D: andar  ·  Espaço, W ou seta para cima: pular  ·  pise nas joaninhas!"
 	if DisplayServer.is_touchscreen_available():
 		dica = "Botões da esquerda: andar  ·  botão da direita: pular  ·  pise nas joaninhas!"
 	hud.rotulo_dica.text = dica
 	# contador de gemas e chaves (canto de cima, à direita)
+	# Herda o tema global (Pixel Operator 16, contorno e sombra).
 	var camada := CanvasLayer.new()
 	camada.layer = 11
 	add_child(camada)
 	_rotulo_contagem = Label.new()
 	_rotulo_contagem.anchor_left = 1.0
 	_rotulo_contagem.anchor_right = 1.0
-	_rotulo_contagem.offset_left = -330
+	_rotulo_contagem.offset_left = -360
 	_rotulo_contagem.offset_right = -16
 	_rotulo_contagem.offset_top = 10
 	_rotulo_contagem.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_rotulo_contagem.add_theme_font_size_override("font_size", 22)
-	_rotulo_contagem.add_theme_color_override("font_outline_color", Color("26161f"))
-	_rotulo_contagem.add_theme_constant_override("outline_size", 6)
 	camada.add_child(_rotulo_contagem)
 	# aviso no meio da tela ("Checkpoint!", "Trilha concluída!")
+	# TituloGrande = Press Start 2P no tamanho 24 (grade de 8 px).
 	_aviso = Label.new()
+	_aviso.theme_type_variation = &"TituloGrande"
 	_aviso.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_aviso.offset_left = -400
-	_aviso.offset_right = 400
+	_aviso.offset_left = -500
+	_aviso.offset_right = 500
 	_aviso.offset_top = 150
 	_aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_aviso.add_theme_font_size_override("font_size", 40)
 	_aviso.add_theme_color_override("font_color", Color("ffe08a"))
-	_aviso.add_theme_color_override("font_outline_color", Color("26161f"))
-	_aviso.add_theme_constant_override("outline_size", 10)
 	camada.add_child(_aviso)
 	_mostrar_aviso(nome_da_fase() + "\nChegue ao portal  return;", 3.0)
 	_criar_botoes_de_toque()
@@ -455,11 +452,10 @@ func _mostrar_aviso(texto: String, segundos: float) -> void:
 func _texto_flutuante(texto: String, onde: Vector2, cor: Color) -> void:
 	var r := Label.new()
 	r.text = texto
-	r.add_theme_font_size_override("font_size", 10)
+	# 16 = tamanho nativo da Pixel Operator (1x a grade).
+	r.add_theme_font_size_override("font_size", 16)
 	r.add_theme_color_override("font_color", cor)
-	r.add_theme_color_override("font_outline_color", Color("26161f"))
-	r.add_theme_constant_override("outline_size", 3)
-	r.position = onde - Vector2(20, 10)
+	r.position = onde - Vector2(24, 12)
 	r.z_index = 5
 	add_child(r)
 	var t := r.create_tween().set_parallel()
