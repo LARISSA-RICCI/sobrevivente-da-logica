@@ -1,0 +1,53 @@
+# materiais da nave da Lex
+
+newmtl casco
+Kd 0.4200 0.2500 0.6200
+Ks 0.3500 0.3200 0.4000
+Ns 40
+illum 2
+map_Kd nave_casco.png
+
+newmtl escuro
+Kd 0.1600 0.0900 0.2600
+Ks 0.2000 0.1800 0.2400
+Ns 30
+illum 2
+
+newmtl dourado
+Kd 0.9100 0.7200 0.2900
+Ks 0.5500 0.4800 0.2500
+Ns 70
+illum 2
+
+newmtl ciano
+Kd 0.3500 0.8500 1.0000
+Ks 0.4000 0.7000 0.8000
+Ns 80
+Ke 0.2000 0.6000 0.8000
+illum 2
+
+newmtl motor_aro
+Kd 0.1200 0.1000 0.1600
+Ks 0.3000 0.3000 0.3000
+Ns 50
+illum 2
+
+newmtl motor_glow
+Kd 1.0000 0.7000 0.3000
+Ks 0.0000 0.0000 0.0000
+Ns 10
+Ke 1.0000 0.6000 0.2000
+illum 2
+
+newmtl assento
+Kd 0.1000 0.0700 0.1400
+Ks 0.0800 0.0800 0.0800
+Ns 10
+illum 2
+
+newmtl vidro
+Kd 0.4500 0.8500 1.0000
+Ks 0.8000 0.9000 1.0000
+Ns 120
+d 0.3200
+illum 4

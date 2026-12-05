@@ -5,7 +5,8 @@ extends Node3D
 # do jogo (Vila e Trilha). A GEOMETRIA é a do fliperama (nave embaixo, bugs
 # em formação que andam para o lado e avançam, barreiras { } no meio), mas
 # o cenário é um mundo 3D de verdade: câmera em perspectiva atrás/acima da
-# nave, modelo da nave com a Lex no cockpit, bugs como no arena (Sprite3D),
+# nave, modelo low-poly esculpido da nave com a Lex sentada no cockpit,
+# bugs como no arena (Sprite3D),
 # tiros brilhantes, barreiras de cubos e um céu com estrelas, planetas e
 # nebulosa em profundidade.
 #
@@ -85,6 +86,13 @@ var _camera: Camera3D
 var _rig_camera: Node3D
 var _planetas: Array[Node3D] = []
 var _motores: Array[MeshInstance3D] = []
+var _chamas: Array[Node3D] = []
+var _inclinacao_alvo: float = 0.0
+var _tempo_nave: float = 0.0
+
+const LEX_LOCAL := Vector3(0.0, 0.29, -0.08)
+const CANHAO_LOCAL := Vector3(0.0, 0.15, -1.40)
+const MOTORES_LOCAL := [Vector3(-0.28, 0.10, 1.24), Vector3(0.28, 0.10, 1.24)]
 
 
 func id_da_fase() -> String:
@@ -185,7 +193,7 @@ func _criar_mundo() -> void:
 	_camera.current = true
 	# Atrás e um pouco acima da nave, com inclinação suave: a nave fica
 	# visível embaixo e a formação recua na profundidade.
-	_camera.position = Vector3(0.0, 4.85, 14.5)
+	_camera.position = Vector3(0.0, 5.05, 14.9)
 	_rig_camera.add_child(_camera)
 	_camera.look_at(Vector3(0.0, 0.55, -0.4))
 
@@ -521,96 +529,175 @@ func _criar_nave() -> void:
 	nave.monitorable = true
 	var visual := Node3D.new()
 	visual.name = "Visual"
-	visual.scale = Vector3(1.25, 1.25, 1.25)
 	nave.add_child(visual)
 
-	var metal := _mat(Color("5A3A8C"))
-	metal.metallic = 0.35
-	var metal_escuro := _mat(Color("2A1848"))
-	metal_escuro.metallic = 0.4
-	var dourado := _mat(Color("E8B84A"), Color("E8B84A"), 0.15)
-	var vidro := _mat(Color(0.45, 0.85, 1.0, 0.35), Color(0.4, 0.85, 1.0), 0.4)
-	vidro.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	vidro.metallic = 0.2
-	vidro.roughness = 0.15
-	var motor_mat := _mat(Color("FF7A30"), Color("FFC070"), 3.2)
+	# Casco esculpido (low-poly gerado em gerar_modelo_nave.py), não mais caixas empilhadas.
+	var casco := MeshInstance3D.new()
+	casco.name = "Casco"
+	casco.mesh = load("res://assets/modelos/nave/nave_lex.obj")
+	casco.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_aplicar_materiais_nave(casco)
+	visual.add_child(casco)
 
-	# casco, asas, nariz e canhão (tudo com primitivas, leve na Web)
-	_caixa(Vector3(1.15, 0.28, 1.55), metal, Vector3(0, 0.22, 0.05), visual)
-	_caixa(Vector3(0.95, 0.08, 0.55), metal_escuro, Vector3(-0.95, 0.18, 0.25), visual, Vector3(0, 12, -8))
-	_caixa(Vector3(0.95, 0.08, 0.55), metal_escuro, Vector3(0.95, 0.18, 0.25), visual, Vector3(0, -12, 8))
-	_caixa(Vector3(0.18, 0.06, 0.7), dourado, Vector3(-1.15, 0.2, 0.05), visual)
-	_caixa(Vector3(0.18, 0.06, 0.7), dourado, Vector3(1.15, 0.2, 0.05), visual)
-	_caixa(Vector3(0.62, 0.22, 0.7), metal, Vector3(0, 0.22, -0.95), visual)
-	_caixa(Vector3(0.36, 0.16, 0.45), metal, Vector3(0, 0.20, -1.25), visual)
-	var canhao := MeshInstance3D.new()
-	var cil := CylinderMesh.new()
-	cil.top_radius = 0.07
-	cil.bottom_radius = 0.09
-	cil.height = 0.55
-	canhao.mesh = cil
-	canhao.material_override = dourado
-	canhao.position = Vector3(0, 0.22, -1.25)
-	canhao.rotation_degrees = Vector3(90, 0, 0)
-	canhao.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	visual.add_child(canhao)
-	# cockpit (capota de vidro) e a Lex, no mesmo estilo da arena (Sprite3D)
-	_caixa(Vector3(0.55, 0.16, 0.55), metal_escuro, Vector3(0, 0.42, 0.15), visual)
-	var capota := MeshInstance3D.new()
-	var cap_mesh := SphereMesh.new()
-	cap_mesh.radius = 0.32
-	cap_mesh.height = 0.38
-	cap_mesh.radial_segments = 12
-	cap_mesh.rings = 6
-	capota.mesh = cap_mesh
-	capota.material_override = vidro
-	capota.position = Vector3(0, 0.55, 0.12)
-	capota.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	visual.add_child(capota)
+	# Assento + Lex sentada no poço do cockpit, de costas para a câmera,
+	# coberta em parte pela bolha de vidro (não é mais um sprite flutuando).
 	var lex := Sprite3D.new()
 	lex.name = "Lex"
-	lex.texture = load("res://assets/sprites/personagem/frente.png")
-	lex.pixel_size = 0.0044
-	lex.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lex.texture = load("res://assets/sprites/personagem/costas.png")
+	lex.pixel_size = 0.00135
+	lex.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	lex.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	lex.shaded = false
 	lex.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-	lex.position = Vector3(0, 0.52, 0.18)
+	lex.position = LEX_LOCAL
+	lex.rotation_degrees = Vector3(-10.0, 0.0, 0.0)
+	lex.offset = Vector2(0, 48)   # pernas escondidas no assento / casco
 	lex.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	visual.add_child(lex)
-	# motores com emissão (pulso quando atira)
-	for sinal in [-1.0, 1.0]:
-		var motor := MeshInstance3D.new()
+
+	var capota := MeshInstance3D.new()
+	capota.name = "Capota"
+	capota.mesh = load("res://assets/modelos/nave/nave_capota.obj")
+	capota.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var vidro := _mat(Color(0.55, 0.88, 1.0, 0.28), Color(0.35, 0.75, 1.0), 0.35)
+	vidro.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
+	vidro.metallic = 0.15
+	vidro.roughness = 0.08
+	vidro.cull_mode = BaseMaterial3D.CULL_DISABLED
+	capota.material_override = vidro
+	visual.add_child(capota)
+
+	# Chamas dos motores (cone + clarão) — leves na Web.
+	var tex_chama: Texture2D = load("res://assets/modelos/nave/chama_motor.png")
+	var mat_chama := StandardMaterial3D.new()
+	mat_chama.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat_chama.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat_chama.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat_chama.albedo_texture = tex_chama
+	mat_chama.albedo_color = Color(1, 1, 1, 1)
+	mat_chama.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat_chama.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
+	for i in MOTORES_LOCAL.size():
+		var pos_m: Vector3 = MOTORES_LOCAL[i]
+		var raiz := Node3D.new()
+		raiz.name = "Chama"
+		raiz.position = pos_m
+		visual.add_child(raiz)
+		# cone de chama apontando para trás (+Z) + um clarão de frente para a câmera
+		var mat_cone := mat_chama.duplicate()
+		mat_cone.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
+		var cone := CylinderMesh.new()
+		cone.top_radius = 0.015
+		cone.bottom_radius = 0.085
+		cone.height = 0.58
+		cone.radial_segments = 10
+		cone.rings = 1
+		var chama_mi := MeshInstance3D.new()
+		chama_mi.mesh = cone
+		chama_mi.material_override = mat_cone
+		chama_mi.rotation_degrees = Vector3(90.0, 0.0, 0.0)
+		chama_mi.position = Vector3(0, 0, 0.30)
+		chama_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		raiz.add_child(chama_mi)
+		var mat_clar := mat_chama.duplicate()
+		mat_clar.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		var clar := QuadMesh.new()
+		clar.size = Vector2(0.20, 0.20)
+		var clar_mi := MeshInstance3D.new()
+		clar_mi.mesh = clar
+		clar_mi.material_override = mat_clar
+		clar_mi.position = Vector3(0, 0, 0.06)
+		clar_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		raiz.add_child(clar_mi)
+		# núcleo recuado para dentro do bocal
+		var nucleo := MeshInstance3D.new()
 		var bola := SphereMesh.new()
-		bola.radius = 0.12
-		bola.height = 0.24
-		bola.radial_segments = 8
-		bola.rings = 4
-		motor.mesh = bola
-		motor.material_override = motor_mat
-		motor.position = Vector3(sinal * 0.32, 0.2, 0.88)
-		motor.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		visual.add_child(motor)
-		_motores.append(motor)
+		bola.radius = 0.048
+		bola.height = 0.09
+		bola.radial_segments = 10
+		bola.rings = 6
+		nucleo.mesh = bola
+		nucleo.material_override = _mat(Color("FF9A40"), Color("FFE0A0"), 4.5)
+		nucleo.material_override.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		nucleo.position = Vector3(0, 0, -0.04)
+		nucleo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		raiz.add_child(nucleo)
+		_motores.append(nucleo)
+		_chamas.append(raiz)
 
 	var luz_motor := OmniLight3D.new()
 	luz_motor.name = "LuzMotor"
 	luz_motor.light_color = Color(1.0, 0.55, 0.25)
-	luz_motor.light_energy = 1.6
-	luz_motor.omni_range = 4.5
-	luz_motor.position = Vector3(0, 0.3, 1.0)
+	luz_motor.light_energy = 1.8
+	luz_motor.omni_range = 5.0
+	luz_motor.position = Vector3(0, 0.25, 1.05)
 	nave.add_child(luz_motor)
 
 	var col := CollisionShape3D.new()
 	var forma := BoxShape3D.new()
-	forma.size = Vector3(2.1, 0.7, 1.9)
+	forma.size = Vector3(2.5, 0.85, 2.5)
 	col.shape = forma
-	col.position = Vector3(0, 0.3, 0)
+	col.position = Vector3(0, 0.28, 0)
 	nave.add_child(col)
 
 	nave.position = Vector3(0.0, 0.35, Z_NAVE)
 	nave.area_entered.connect(_nave_atingida)
 	add_child(nave)
+
+
+func _aplicar_materiais_nave(mi: MeshInstance3D) -> void:
+	var mesh := mi.mesh
+	if mesh == null:
+		return
+	var tex: Texture2D = load("res://assets/modelos/nave/nave_casco.png")
+	for i in mesh.get_surface_count():
+		var nome: String = String(mesh.surface_get_name(i)).to_lower()
+		var mat := StandardMaterial3D.new()
+		mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
+		if "casco" in nome:
+			mat.albedo_color = Color(1, 1, 1)
+			mat.albedo_texture = tex
+			mat.metallic = 0.28
+			mat.roughness = 0.42
+		elif "escuro" in nome:
+			mat.albedo_color = Color("24152E")
+			mat.metallic = 0.35
+			mat.roughness = 0.50
+		elif "dourado" in nome or "arocockpit" in nome:
+			mat.albedo_color = Color("E8B84A")
+			mat.metallic = 0.72
+			mat.roughness = 0.26
+			mat.emission_enabled = true
+			mat.emission = Color("E8B84A")
+			mat.emission_energy_multiplier = 0.18
+		elif "ciano" in nome:
+			mat.albedo_color = Color("6AD8FF")
+			mat.metallic = 0.35
+			mat.roughness = 0.25
+			mat.emission_enabled = true
+			mat.emission = Color("5AC8FF")
+			mat.emission_energy_multiplier = 1.6
+		elif "glow" in nome or "motorglow" in nome:
+			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mat.albedo_color = Color("FFB060")
+			mat.emission_enabled = true
+			mat.emission = Color("FFC070")
+			mat.emission_energy_multiplier = 4.0
+		elif "assento" in nome:
+			mat.albedo_color = Color("1A1022")
+			mat.roughness = 0.85
+			mat.metallic = 0.05
+		elif "aro" in nome or "motoraro" in nome:
+			mat.albedo_color = Color("1E1828")
+			mat.metallic = 0.55
+			mat.roughness = 0.35
+		else:
+			mat.albedo_color = Color("6A3A8C")
+			mat.metallic = 0.3
+			mat.roughness = 0.45
+			if tex:
+				mat.albedo_texture = tex
+		mi.set_surface_override_material(i, mat)
 
 
 func _criar_barreiras() -> void:
@@ -737,20 +824,32 @@ func _comecar_onda(numero: int) -> void:
 			a.collision_mask = 0
 			a.monitoring = false
 			a.monitorable = true
-			# corpinho 3D (volume) + sprite da joaninha, igual à da arena
+			# corpinho 3D um pouco mais de joaninha (abdomen + cabeçinha)
 			var corpo := MeshInstance3D.new()
 			var bola := SphereMesh.new()
 			bola.radius = 0.32
-			bola.height = 0.5
+			bola.height = 0.46
 			bola.radial_segments = 10
 			bola.rings = 6
 			corpo.mesh = bola
+			corpo.scale = Vector3(1.0, 0.72, 1.15)
 			var mat_corpo := _mat(Color("6A1830"))
-			mat_corpo.metallic = 0.05
+			mat_corpo.metallic = 0.08
 			corpo.material_override = mat_corpo
-			corpo.position = Vector3(0, 0.38, 0)
+			corpo.position = Vector3(0, 0.34, 0.02)
 			corpo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			a.add_child(corpo)
+			var cabeca := MeshInstance3D.new()
+			var cab := SphereMesh.new()
+			cab.radius = 0.16
+			cab.height = 0.22
+			cab.radial_segments = 8
+			cab.rings = 5
+			cabeca.mesh = cab
+			cabeca.material_override = mat_corpo
+			cabeca.position = Vector3(0, 0.36, -0.28)
+			cabeca.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			a.add_child(cabeca)
 			var spr := Sprite3D.new()
 			spr.name = "Sprite"
 			spr.texture = tex_bug
@@ -817,25 +916,37 @@ func _process(delta: float) -> void:
 	for p in _planetas:
 		if is_instance_valid(p):
 			p.rotate_y(float(p.get_meta("spin")) * delta)
+	_tempo_nave += delta
 	if is_instance_valid(nave):
 		var visual: Node3D = nave.get_node_or_null("Visual")
 		if visual:
+			# recuo do tiro + levitação suave
+			var z_recuo := 0.0
 			if _relogio_recuo > 0.0:
 				_relogio_recuo -= delta
-				visual.position.z = 0.14
+				z_recuo = 0.14
 			else:
-				visual.position.z = move_toward(visual.position.z, 0.0, delta * 1.2)
+				z_recuo = 0.0
+			visual.position.z = move_toward(visual.position.z, z_recuo, delta * 2.4)
+			visual.position.y = 0.035 * sin(_tempo_nave * 2.3)
+			# inclinação (bank) ao ir para os lados
+			var roll: float = lerpf(visual.rotation.z, _inclinacao_alvo, 1.0 - exp(-7.0 * delta))
+			visual.rotation.z = roll
 			if _invulneravel > 0.0:
 				visual.visible = fmod(_invulneravel * 10.0, 2.0) < 1.0
 			else:
 				visual.visible = true
-		# pulso dos motores
-		var pulso := 1.0 + 0.15 * sin(Time.get_ticks_msec() * 0.012)
+		# pulso dos motores e das chamas
+		var pulso := 1.0 + 0.18 * sin(_tempo_nave * 14.0)
 		if _relogio_recuo > 0.0:
-			pulso = 1.45
+			pulso = 1.55
 		for m in _motores:
 			if is_instance_valid(m):
 				m.scale = Vector3.ONE * pulso
+		for c in _chamas:
+			if is_instance_valid(c):
+				var fz := 0.85 + 0.30 * pulso
+				c.scale = Vector3(0.85 + 0.15 * pulso, 0.85 + 0.15 * pulso, fz)
 		# a câmera acompanha um pouco o X da nave, só para a profundidade aparecer
 		if is_instance_valid(_rig_camera):
 			var alvo := nave.position.x * 0.18
@@ -908,6 +1019,7 @@ func _mover_nave(delta: float) -> void:
 	nave.position.x = clampf(nave.position.x, _borda_esq + 1.1, _borda_dir - 1.1)
 	nave.position.y = 0.35
 	nave.position.z = Z_NAVE
+	_inclinacao_alvo = -dir * deg_to_rad(20.0)
 
 
 func _atirar() -> void:
@@ -917,7 +1029,7 @@ func _atirar() -> void:
 		return   # um tiro por vez, estilo Space Invaders
 	if not is_instance_valid(nave):
 		return
-	_tiro_jogador = _criar_tiro(true, nave.position + Vector3(0, 0.28, -1.15))
+	_tiro_jogador = _criar_tiro(true, nave.position + CANHAO_LOCAL)
 	_relogio_recuo = 0.12
 
 

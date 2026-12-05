@@ -121,8 +121,8 @@ const FASES := [
 		"conceito": "Arrays e matrizes",
 		"texto": "Um array guarda vários valores em fila, cada um com um índice: bugs[0], bugs[1], bugs[2]... Os invasores estão em uma matriz (um array de arrays): bugs[linha][coluna]. Derrube as 3 ondas para seguir em frente!",
 		"imagem": PASTA + "fase_nave_dos_arrays.png",
-		"foco": Vector2(0.5, 0.5),
-		"filtro": "pixel",
+		"foco": Vector2(0.42, 0.48),
+		"filtro": "suave",
 		"dicas": [],
 		# Começa quando a fase dos Laços chega nestes números. Ao limpar as
 		# 3 ondas, o jogo volta para a arena já no Castelo (como a Trilha
