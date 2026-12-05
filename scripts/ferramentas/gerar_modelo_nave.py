@@ -518,19 +518,14 @@ def construir():
         elipsoide_faixa(motor_glow, V(eixo_x, y, z1 - 0.02), (0.055, 0.055, 0.04), nu=12, nv=6)
         motores.append({"x": eixo_x, "y": y, "z": z1 + 0.02})
 
-    # ---- assento no poço do cockpit ----
-    # uma concha simples, aberta para trás (+Z, câmera) e para cima
-    assento_c = V(0.0, 0.22, -0.08)
-    # base
-    bw, bd, bh = 0.11, 0.16, 0.03
-    # bloco do assento + encosto
+    # ---- assento de piloto (concha + encosto + apoio de cabeça) ----
+    # Concha em U, aberta para -Z (frente da nave). O encosto e o apoio
+    # de cabeça ficam visíveis ATRÁS da Lex.
     def caixa_malha(malha, centro, size, uv=(0.5, 0.5)):
         cx, cy, cz = centro
         hx, hy, hz = size[0] / 2, size[1] / 2, size[2] / 2
-        # 8 vértices
         def p(x, y, z):
             return malha.add(V(cx + x, cy + y, cz + z), uv)
-        # ordem: -z face first etc, 6 quads
         v = {
             "lbn": p(-hx, -hy, -hz),
             "rbn": p(hx, -hy, -hz),
@@ -541,15 +536,92 @@ def construir():
             "rtf": p(hx, hy, hz),
             "ltf": p(-hx, hy, hz),
         }
-        malha.quad(v["lbn"], v["rbn"], v["rtn"], v["ltn"])  # frente -Z
-        malha.quad(v["rbf"], v["lbf"], v["ltf"], v["rtf"])  # trás +Z
-        malha.quad(v["ltn"], v["rtn"], v["rtf"], v["ltf"])  # cima
-        malha.quad(v["lbf"], v["rbf"], v["rbn"], v["lbn"])  # baixo
-        malha.quad(v["lbf"], v["lbn"], v["ltn"], v["ltf"])  # -X
-        malha.quad(v["rbn"], v["rbf"], v["rtf"], v["rtn"])  # +X
+        malha.quad(v["lbn"], v["rbn"], v["rtn"], v["ltn"])
+        malha.quad(v["rbf"], v["lbf"], v["ltf"], v["rtf"])
+        malha.quad(v["ltn"], v["rtn"], v["rtf"], v["ltf"])
+        malha.quad(v["lbf"], v["rbf"], v["rbn"], v["lbn"])
+        malha.quad(v["lbf"], v["lbn"], v["ltn"], v["ltf"])
+        malha.quad(v["rbn"], v["rbf"], v["rtf"], v["rtn"])
 
-    caixa_malha(assento, V(0.0, 0.205, -0.04), (0.18, 0.04, 0.22))
-    caixa_malha(assento, V(0.0, 0.28, 0.08), (0.18, 0.16, 0.05))  # encosto
+    def placa_curva(malha, y0, y1, z0, z1, largura, bolha, espessura, ny=6, nx=10):
+        """Placa vertical levemente reclinada, côncava para -Z (abraça a piloto)."""
+        frente, tras = [], []
+        for j in range(ny + 1):
+            ty = j / ny
+            y = lerp(y0, y1, ty)
+            zc = lerp(z0, z1, ty)
+            anel_f, anel_t = [], []
+            uvs_f, uvs_t = [], []
+            pts_f, pts_t = [], []
+            for i in range(nx + 1):
+                tx = i / nx
+                x = lerp(-largura / 2, largura / 2, tx)
+                # côncavo: o centro vai para +Z (para trás), as laterais vêm para a frente
+                nz = zc - bolha * (1.0 - (2 * tx - 1) ** 2)
+                pts_f.append(V(x, y, nz))
+                pts_t.append(V(x, y, nz + espessura))
+                uvs_f.append((tx, ty))
+                uvs_t.append((tx, ty))
+            frente.append(malha.add_many(pts_f, uvs_f))
+            tras.append(malha.add_many(pts_t, uvs_t))
+        malha.loft(frente, fechado=False)
+        # o lado de trás com winding invertido
+        for s in range(len(tras) - 1):
+            a, b = tras[s], tras[s + 1]
+            for i in range(nx):
+                malha.quad(a[i + 1], a[i], b[i], b[i + 1])
+        # bordas laterais, topo e base
+        for s in range(ny):
+            malha.quad(frente[s][0], tras[s][0], tras[s + 1][0], frente[s + 1][0])
+            malha.quad(frente[s][-1], frente[s + 1][-1], tras[s + 1][-1], tras[s][-1])
+        for i in range(nx):
+            malha.quad(frente[0][i], frente[0][i + 1], tras[0][i + 1], tras[0][i])
+            malha.quad(frente[-1][i + 1], frente[-1][i], tras[-1][i], tras[-1][i + 1])
+        return frente, tras
+
+    # almofada do assento
+    elipsoide_faixa(assento, (0.0, 0.175, 0.00), (0.13, 0.045, 0.11), nu=14, nv=8, phi0=0.0, phi1=PI)
+    # encosto baixo (lombar): a câmera de trás vê a Lex POR CIMA dele.
+    # Se o encosto fosse alto e sólido, esconderia a piloto no close-up.
+    placa_curva(assento, y0=0.20, y1=0.30, z0=0.08, z1=0.11, largura=0.26, bolha=0.045, espessura=0.045, ny=4, nx=10)
+    # apoio de cabeça pequeno, na nuca — o cabelo aparece em volta
+    elipsoide_faixa(assento, (0.0, 0.50, 0.13), (0.07, 0.035, 0.028), nu=10, nv=6)
+    # laterais da concha (bolsters) — emolduram o tronco, sem tapar a cabeça
+    for sinal in (-1.0, 1.0):
+        tubo(
+            assento,
+            [V(sinal * 0.125, 0.20, 0.07), V(sinal * 0.135, 0.30, 0.05), V(sinal * 0.125, 0.36, 0.08)],
+            [0.028, 0.030, 0.022],
+            n=10,
+            cap_ini=True,
+            cap_fim=True,
+        )
+    # filete dourado nas laterais e no apoio de cabeça
+    tubo(dourado, [V(-0.13, 0.22, 0.06), V(-0.13, 0.36, 0.09)], [0.007, 0.007], n=6, cap_ini=True, cap_fim=True)
+    tubo(dourado, [V(0.13, 0.22, 0.06), V(0.13, 0.36, 0.09)], [0.007, 0.007], n=6, cap_ini=True, cap_fim=True)
+    tubo(dourado, [V(-0.06, 0.525, 0.13), V(0.0, 0.535, 0.135), V(0.06, 0.525, 0.13)], [0.006, 0.007, 0.006], n=6, cap_ini=True, cap_fim=True)
+
+    # ---- painel / console à frente da Lex, com telas e manche ----
+    # corpo do painel (cunha baixa, ligeiramente inclinada)
+    caixa_malha(escuro, V(0.0, 0.20, -0.30), (0.30, 0.06, 0.14))
+    caixa_malha(escuro, V(0.0, 0.235, -0.28), (0.28, 0.03, 0.10))
+    # filete dourado na borda
+    tubo(dourado, [V(-0.15, 0.23, -0.23), V(0.15, 0.23, -0.23)], [0.007, 0.007], n=6, cap_ini=True, cap_fim=True)
+    # telas brilhantes (ciano) — levemente voltadas para a piloto / câmera
+    caixa_malha(ciano, V(-0.07, 0.255, -0.28), (0.09, 0.012, 0.06))
+    caixa_malha(ciano, V(0.07, 0.255, -0.28), (0.09, 0.012, 0.06))
+    # manche: haste + bola, no alcance das mãos
+    tubo(
+        escuro,
+        [V(0.0, 0.23, -0.18), V(0.0, 0.32, -0.14)],
+        [0.012, 0.010],
+        n=8,
+        cap_ini=True,
+        cap_fim=False,
+    )
+    elipsoide_faixa(dourado, (0.0, 0.335, -0.135), (0.028, 0.028, 0.028), nu=10, nv=6)
+    # pequeno aro ciano no manche
+    tubo(ciano, [V(0.0, 0.30, -0.145), V(0.0, 0.312, -0.14)], [0.014, 0.014], n=8)
 
     # ---- aro dourado do cockpit (elipse no plano do poço) ----
     # anel em torno da junta da capota
@@ -585,8 +657,9 @@ def construir():
     )
 
     anexos = {
-        "lex": {"x": 0.0, "y": 0.30, "z": -0.08},
-        "assento": {"x": 0.0, "y": 0.22, "z": -0.04},
+        "lex": {"x": 0.0, "y": 0.38, "z": -0.02},
+        "assento": {"x": 0.0, "y": 0.22, "z": 0.10},
+        "manche": {"x": 0.0, "y": 0.335, "z": -0.135},
         "canhao": {"x": 0.0, "y": 0.15, "z": -1.38},
         "motores": motores,
         "comprimento": 2.70,
@@ -610,7 +683,7 @@ MATERIAIS = {
     "ciano": dict(Kd=(0.35, 0.85, 1.0), Ks=(0.4, 0.7, 0.8), Ns=80, map=None, Ke=(0.2, 0.6, 0.8)),
     "motor_aro": dict(Kd=(0.12, 0.10, 0.16), Ks=(0.3, 0.3, 0.3), Ns=50, map=None),
     "motor_glow": dict(Kd=(1.0, 0.7, 0.3), Ks=(0, 0, 0), Ns=10, map=None, Ke=(1.0, 0.6, 0.2)),
-    "assento": dict(Kd=(0.10, 0.07, 0.14), Ks=(0.08, 0.08, 0.08), Ns=10, map=None),
+    "assento": dict(Kd=(0.28, 0.12, 0.38), Ks=(0.18, 0.12, 0.22), Ns=25, map=None),
     "vidro": dict(Kd=(0.45, 0.85, 1.0), Ks=(0.8, 0.9, 1.0), Ns=120, map=None, d=0.32),
 }
 

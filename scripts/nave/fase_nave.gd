@@ -90,7 +90,7 @@ var _chamas: Array[Node3D] = []
 var _inclinacao_alvo: float = 0.0
 var _tempo_nave: float = 0.0
 
-const LEX_LOCAL := Vector3(0.0, 0.29, -0.08)
+const LEX_LOCAL := Vector3(0.0, 0.40, 0.00)
 const CANHAO_LOCAL := Vector3(0.0, 0.15, -1.40)
 const MOTORES_LOCAL := [Vector3(-0.28, 0.10, 1.24), Vector3(0.28, 0.10, 1.24)]
 
@@ -543,15 +543,19 @@ func _criar_nave() -> void:
 	# coberta em parte pela bolha de vidro (não é mais um sprite flutuando).
 	var lex := Sprite3D.new()
 	lex.name = "Lex"
-	lex.texture = load("res://assets/sprites/personagem/costas.png")
-	lex.pixel_size = 0.00135
+	lex.texture = load("res://assets/sprites/nave/lex_piloto.png")
+	# mesma densidade do costas.png (108 px de largura); só o busto aparece
+	# acima do encosto. pixel_size escolhido para a cabeça caber sob a capota
+	# (~0,22 m) e o tronco encostar no assento.
+	lex.pixel_size = 0.0025
 	lex.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	lex.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	lex.shaded = false
 	lex.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	lex.position = LEX_LOCAL
-	lex.rotation_degrees = Vector3(-10.0, 0.0, 0.0)
-	lex.offset = Vector2(0, 48)   # pernas escondidas no assento / casco
+	lex.rotation_degrees = Vector3(-12.0, 0.0, 0.0)
+	lex.offset = Vector2(0, 0)
+	lex.centered = true
 	lex.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	visual.add_child(lex)
 
@@ -672,11 +676,11 @@ func _aplicar_materiais_nave(mi: MeshInstance3D) -> void:
 			mat.emission_energy_multiplier = 0.18
 		elif "ciano" in nome:
 			mat.albedo_color = Color("6AD8FF")
-			mat.metallic = 0.35
-			mat.roughness = 0.25
+			mat.metallic = 0.25
+			mat.roughness = 0.22
 			mat.emission_enabled = true
-			mat.emission = Color("5AC8FF")
-			mat.emission_energy_multiplier = 1.6
+			mat.emission = Color("7AE0FF")
+			mat.emission_energy_multiplier = 2.2
 		elif "glow" in nome or "motorglow" in nome:
 			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 			mat.albedo_color = Color("FFB060")
@@ -684,9 +688,9 @@ func _aplicar_materiais_nave(mi: MeshInstance3D) -> void:
 			mat.emission = Color("FFC070")
 			mat.emission_energy_multiplier = 4.0
 		elif "assento" in nome:
-			mat.albedo_color = Color("1A1022")
-			mat.roughness = 0.85
-			mat.metallic = 0.05
+			mat.albedo_color = Color("4A1E62")
+			mat.roughness = 0.55
+			mat.metallic = 0.12
 		elif "aro" in nome or "motoraro" in nome:
 			mat.albedo_color = Color("1E1828")
 			mat.metallic = 0.55
