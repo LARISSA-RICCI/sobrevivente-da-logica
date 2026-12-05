@@ -1,0 +1,174 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/cena_historia.gd" id="1_script"]
+
+; Fundo da caixa de legenda: roxo escuro semitransparente, no estilo do jogo.
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_legenda"]
+content_margin_left = 28.0
+content_margin_top = 12.0
+content_margin_right = 28.0
+content_margin_bottom = 12.0
+bg_color = Color(0.07, 0.03, 0.1, 0.88)
+border_width_top = 3
+border_color = Color(0.15, 0.086, 0.12, 1)
+
+; Cartão de revisão (resumo do que foi aprendido).
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_resumo"]
+content_margin_left = 32.0
+content_margin_top = 22.0
+content_margin_right = 32.0
+content_margin_bottom = 22.0
+bg_color = Color(0.23, 0.13, 0.22, 0.96)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 8
+border_color = Color(0.15, 0.086, 0.12, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+; layer = 22: por cima da TelaDeFase (20) e da HUD (10).
+; process_mode = 3 (Sempre): funciona mesmo com o jogo pausado.
+[node name="CenaHistoria" type="CanvasLayer"]
+process_mode = 3
+layer = 22
+script = ExtResource("1_script")
+
+[node name="Raiz" type="Control" parent="."]
+clip_contents = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="FundoPreto" type="ColorRect" parent="Raiz"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+; A arte em modo "contain": tamanho e posição vêm do script.
+[node name="Imagem" type="TextureRect" parent="Raiz"]
+layout_mode = 0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+
+; Escurece a arte quando o cartão de revisão está aberto.
+[node name="Escurecer" type="ColorRect" parent="Raiz"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.02, 0.01, 0.05, 0.45)
+
+; Caixa de legenda na parte de baixo da tela.
+[node name="PainelLegenda" type="PanelContainer" parent="Raiz"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -128.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_legenda")
+
+[node name="Margem" type="MarginContainer" parent="Raiz/PainelLegenda"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 4
+
+[node name="Coluna" type="VBoxContainer" parent="Raiz/PainelLegenda/Margem"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Legenda" type="Label" parent="Raiz/PainelLegenda/Margem/Coluna"]
+layout_mode = 2
+text = "Legenda do quadro"
+autowrap_mode = 3
+horizontal_alignment = 1
+
+[node name="Continuar" type="Label" parent="Raiz/PainelLegenda/Margem/Coluna"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.86, 1)
+text = "Toque, Enter ou espaço para continuar"
+horizontal_alignment = 1
+
+; Cartão de revisão no centro da tela (usado no último quadro da pausa).
+[node name="PainelResumo" type="PanelContainer" parent="Raiz"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -420.0
+offset_top = -140.0
+offset_right = 420.0
+offset_bottom = 140.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_resumo")
+
+[node name="Margem" type="MarginContainer" parent="Raiz/PainelResumo"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Coluna" type="VBoxContainer" parent="Raiz/PainelResumo/Margem"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Titulo" type="Label" parent="Raiz/PainelResumo/Margem/Coluna"]
+layout_mode = 2
+theme_type_variation = &"TituloGrande"
+theme_override_colors/font_color = Color(1, 0.82, 0.4, 1)
+text = "O que a Lex aprendeu até agora"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Texto" type="Label" parent="Raiz/PainelResumo/Margem/Coluna"]
+layout_mode = 2
+size_flags_vertical = 3
+text = "Resumo"
+autowrap_mode = 3
+
+[node name="ContinuarResumo" type="Label" parent="Raiz/PainelResumo/Margem/Coluna"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.86, 1)
+text = "Toque, Enter ou espaço para continuar"
+horizontal_alignment = 1
+
+; "Pular" sempre visível, no canto de cima à direita.
+[node name="BotaoPular" type="Button" parent="Raiz"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -160.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = 56.0
+grow_horizontal = 0
+focus_mode = 0
+text = "Pular"

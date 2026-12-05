@@ -1,34 +1,55 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/jogador/jogador.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/jogador.png" id="2_sprite"]
+[ext_resource type="PackedScene" path="res://cenas/jogador/modelo_personagem.tscn" id="2_modelo"]
+[ext_resource type="Script" path="res://scripts/jogador/camera_ombro.gd" id="3_camera"]
+[ext_resource type="Script" path="res://scripts/jogador/ataque_automatico.gd" id="4_ataque"]
+[ext_resource type="PackedScene" path="res://cenas/jogador/projetil.tscn" id="5_projetil"]
+[ext_resource type="Script" path="res://scripts/jogador/chute.gd" id="6_chute"]
 
-[ext_resource type="Script" path="res://scripts/jogador/ataque_automatico.gd" id="3_ataque"]
-[ext_resource type="PackedScene" path="res://cenas/jogador/projetil.tscn" id="4_projetil"]
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_corpo"]
+radius = 0.35
+height = 1.8
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_corpo"]
-radius = 6.0
-
-[node name="Jogador" type="CharacterBody2D"]
-collision_mask = 0
-motion_mode = 1
+; Camadas de colisão (Configurações do Projeto > Nomes de Camadas > Física 3D):
+;   1 = mundo (chão e paredes), 2 = jogador, 3 = inimigos.
+; A jogadora fica na camada 2 e só "bate" no mundo (máscara 1).
+[node name="Jogador" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 1
 script = ExtResource("1_script")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
-texture = ExtResource("2_sprite")
-offset = Vector2(0, -16)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_corpo")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, -6)
-shape = SubResource("CircleShape2D_corpo")
+; O visual da personagem fica numa cena separada (fácil de trocar depois).
+[node name="Modelo" parent="." instance=ExtResource("2_modelo")]
+
+; top_level = true: a câmera não herda a posição do jogador, ela segue
+; "na mão" (com suavidade) pelo script camera_ombro.gd.
+[node name="CameraOmbro" type="Node3D" parent="."]
+top_level = true
+script = ExtResource("3_camera")
+
+; A inclinação inicial é definida no script (variável inclinacao_inicial).
+[node name="Inclinacao" type="Node3D" parent="CameraOmbro"]
+
+; spring_length = distância da câmera até a personagem (em metros).
+; collision_mask = 1: o braço só encolhe por causa do mundo (não dos bugs).
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraOmbro/Inclinacao"]
+collision_mask = 1
+spring_length = 3.3
+margin = 0.2
+
+[node name="Camera3D" type="Camera3D" parent="CameraOmbro/Inclinacao/SpringArm3D"]
+fov = 65.0
+far = 200.0
 
 [node name="AtaqueAutomatico" type="Node" parent="."]
-script = ExtResource("3_ataque")
-cena_projetil = ExtResource("4_projetil")
+script = ExtResource("4_ataque")
+cena_projetil = ExtResource("5_projetil")
 
-; A câmera é filha do jogador, então ela acompanha a personagem.
-; O "smoothing" deixa o movimento da câmera suave.
-[node name="Camera2D" type="Camera2D" parent="."]
-position = Vector2(0, -10)
-position_smoothing_enabled = true
-position_smoothing_speed = 8.0
+; Chute manual (tecla F, botão direito do mouse ou botão "Chutar" no celular).
+[node name="Chute" type="Node" parent="."]
+script = ExtResource("6_chute")

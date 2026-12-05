@@ -1,18 +1,29 @@
 [gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/jogador/projetil.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/projetil.png" id="2_sprite"]
+[ext_resource type="Texture2D" path="res://assets/sprites/itens/projetil.png" id="2_textura"]
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_acerto"]
-radius = 4.0
+[sub_resource type="SphereShape3D" id="SphereShape3D_area"]
+radius = 0.35
 
-[node name="Projetil" type="Area2D"]
+; Camada 0 (nenhuma) e máscara 4 = só sente corpos da camada 3 (inimigos).
+[node name="Projetil" type="Area3D"]
 collision_layer = 0
-collision_mask = 2
+collision_mask = 4
+monitorable = false
 script = ExtResource("1_script")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
-texture = ExtResource("2_sprite")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape3D_area")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-shape = SubResource("CircleShape2D_acerto")
+; Faísca de código em pixel art (2 quadros que se alternam).
+;   billboard = 1: sempre de frente para a câmera.
+[node name="Visual" type="Sprite3D" parent="."]
+cast_shadow = 0
+pixel_size = 0.022
+billboard = 1
+shaded = false
+texture_filter = 0
+alpha_cut = 1
+texture = ExtResource("2_textura")
+hframes = 2

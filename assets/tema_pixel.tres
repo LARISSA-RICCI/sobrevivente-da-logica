@@ -1,0 +1,97 @@
+[gd_resource type="Theme" load_steps=8 format=3]
+
+; TEMA PIXEL ART: vale para TODA a interface (HUD, telas de fase, botões,
+; avisos da plataforma). Está ligado em Projeto > Configurações > GUI >
+; Tema > Personalizado.
+;
+; Duas fontes pixel, sempre em tamanho múltiplo da grade, SEM suavização
+; (veja o .import de cada uma, antialiasing=0):
+;   - Corpo: Pixel Operator 16 (CC0, Jayvee Enaguas) — textos corridos
+;   - Título: Press Start 2P 16/24/32 (SIL OFL) — títulos curtos
+; Licenças em assets/fontes/.
+;
+; Contorno escuro + sombra de 2 px deixam a letra legível em cima do
+; cenário colorido, sem aquele "borrão" de contorno grosso demais.
+
+[ext_resource type="FontFile" path="res://assets/fontes/PixelOperator.ttf" id="1_corpo"]
+[ext_resource type="FontFile" path="res://assets/fontes/PressStart2P-Regular.ttf" id="2_titulo"]
+
+; Botões "quadradões" com contorno escuro grosso, como na pixel art.
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_botao"]
+content_margin_left = 20.0
+content_margin_top = 8.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+bg_color = Color(0.94, 0.54, 0.14, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 8
+border_color = Color(0.15, 0.086, 0.12, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_botao_hover"]
+content_margin_left = 20.0
+content_margin_top = 8.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+bg_color = Color(1, 0.69, 0.25, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 8
+border_color = Color(0.15, 0.086, 0.12, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_botao_apertado"]
+content_margin_left = 20.0
+content_margin_top = 12.0
+content_margin_right = 20.0
+content_margin_bottom = 6.0
+bg_color = Color(0.85, 0.42, 0.1, 1)
+border_width_left = 4
+border_width_top = 8
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.15, 0.086, 0.12, 1)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_foco"]
+
+[resource]
+default_font = ExtResource("1_corpo")
+default_font_size = 16
+Button/colors/font_color = Color(1, 0.97, 0.88, 1)
+Button/colors/font_hover_color = Color(1, 1, 1, 1)
+Button/colors/font_outline_color = Color(0.15, 0.086, 0.12, 1)
+Button/colors/font_shadow_color = Color(0.05, 0.02, 0.08, 0.9)
+Button/constants/outline_size = 4
+Button/constants/shadow_offset_x = 2
+Button/constants/shadow_offset_y = 2
+Button/font_sizes/font_size = 16
+Button/fonts/font = ExtResource("1_corpo")
+Button/styles/focus = SubResource("StyleBoxEmpty_foco")
+Button/styles/hover = SubResource("StyleBoxFlat_botao_hover")
+Button/styles/normal = SubResource("StyleBoxFlat_botao")
+Button/styles/pressed = SubResource("StyleBoxFlat_botao_apertado")
+Label/colors/font_color = Color(1, 0.98, 0.92, 1)
+Label/colors/font_outline_color = Color(0.15, 0.086, 0.12, 1)
+Label/colors/font_shadow_color = Color(0.05, 0.02, 0.08, 0.9)
+Label/constants/outline_size = 4
+Label/constants/shadow_offset_x = 2
+Label/constants/shadow_offset_y = 2
+Label/font_sizes/font_size = 16
+Label/fonts/font = ExtResource("1_corpo")
+Titulo/base_type = "Label"
+Titulo/colors/font_outline_color = Color(0.15, 0.086, 0.12, 1)
+Titulo/colors/font_shadow_color = Color(0.05, 0.02, 0.08, 0.9)
+Titulo/constants/outline_size = 4
+Titulo/constants/shadow_offset_x = 2
+Titulo/constants/shadow_offset_y = 2
+Titulo/font_sizes/font_size = 16
+Titulo/fonts/font = ExtResource("2_titulo")
+TituloGrande/base_type = "Label"
+TituloGrande/colors/font_outline_color = Color(0.15, 0.086, 0.12, 1)
+TituloGrande/colors/font_shadow_color = Color(0.05, 0.02, 0.08, 0.9)
+TituloGrande/constants/outline_size = 4
+TituloGrande/constants/shadow_offset_x = 2
+TituloGrande/constants/shadow_offset_y = 2
+TituloGrande/font_sizes/font_size = 24
+TituloGrande/fonts/font = ExtResource("2_titulo")

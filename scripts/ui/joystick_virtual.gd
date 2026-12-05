@@ -7,15 +7,20 @@ extends Control
 # do teclado (mover_esquerda, mover_direita...), então o script do jogador
 # nem precisa saber se você está no teclado ou no toque!
 #
-# No computador, como o projeto converte clique do mouse em toque
-# (Configurações do Projeto > Dispositivos de Entrada), dá para testar
-# clicando e arrastando com o mouse.
+# No computador o clique do mouse NÃO vira toque (o clique serve para
+# prender o mouse e girar a câmera). Para testar o toque no PC, use o modo
+# celular das ferramentas de desenvolvedor do navegador (versão Web) ou
+# ative "Emulate Touch From Mouse" em Configurações do Projeto >
+# Dispositivos de Entrada > Apontamento.
 # ---------------------------------------------------------------------------
 
-@export var raio: float = 36.0          # tamanho do joystick, em pixels
+@export var raio: float = 80.0          # tamanho do joystick, em pixels
 @export var zona_morta: float = 0.2     # ignora movimentos muito pequenos
-@export var cor_base: Color = Color(1, 1, 1, 0.20)
-@export var cor_bolinha: Color = Color(1, 1, 1, 0.55)
+# Cores no estilo pixel art do jogo: fundo roxo escuro transparente,
+# bolinha laranja (cor dos botões) e contorno escuro grosso.
+@export var cor_base: Color = Color(0.23, 0.13, 0.22, 0.35)
+@export var cor_bolinha: Color = Color(0.94, 0.54, 0.14, 0.9)
+@export var cor_contorno: Color = Color(0.15, 0.086, 0.12, 0.9)
 
 var _dedo: int = -1                     # qual dedo está controlando (-1 = nenhum)
 var _centro: Vector2 = Vector2.ZERO     # onde o dedo encostou
@@ -78,5 +83,10 @@ func _parar() -> void:
 func _draw() -> void:
 	if _dedo == -1:
 		return
+	# antialiased = false: borda "serrilhada" de pixel, sem suavizar.
 	draw_circle(_centro, raio, cor_base)
-	draw_circle(_centro + _deslocamento, raio * 0.4, cor_bolinha)
+	draw_arc(_centro, raio, 0.0, TAU, 32, cor_contorno, 6.0, false)
+	var bolinha := _centro + _deslocamento
+	draw_circle(bolinha, raio * 0.4, cor_bolinha)
+	draw_circle(bolinha + Vector2(-raio * 0.1, -raio * 0.1), raio * 0.14, Color(1, 0.8, 0.45, 0.9))
+	draw_arc(bolinha, raio * 0.4, 0.0, TAU, 20, cor_contorno, 5.0, false)
