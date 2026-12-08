@@ -24,3 +24,6 @@ mono_crash.*.json
 # Sistema
 .DS_Store
 Thumbs.db
+
+# cache do Python (ferramentas)
+__pycache__/

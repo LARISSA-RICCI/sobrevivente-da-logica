@@ -1,17 +1,31 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=19 format=3]
 
+[ext_resource type="Script" path="res://scripts/ui/menu_pausa.gd" id="26_pausa"]
+[ext_resource type="Script" path="res://scripts/ui/tutorial.gd" id="22_tutorial"]
+[ext_resource type="PackedScene" path="res://cenas/mundo/gema_xp.tscn" id="23_gema"]
+[ext_resource type="Script" path="res://scripts/ui/botao_chutar.gd" id="20_botao_chutar"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/botao_chutar.png" id="21_tex_chutar"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/botao_pular.png" id="27_tex_pular"]
 [ext_resource type="Script" path="res://scripts/mundo/principal.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://cenas/mundo/chao.tscn" id="2_chao"]
+[ext_resource type="PackedScene" path="res://cenas/mundo/arena.tscn" id="2_arena"]
 [ext_resource type="PackedScene" path="res://cenas/jogador/jogador.tscn" id="3_jogador"]
 [ext_resource type="PackedScene" path="res://cenas/ui/joystick_virtual.tscn" id="4_joystick"]
-[ext_resource type="PackedScene" path="res://cenas/ui/hud.tscn" id="7_hud"]
 [ext_resource type="Script" path="res://scripts/mundo/spawner.gd" id="5_spawner"]
 [ext_resource type="PackedScene" path="res://cenas/inimigos/bug.tscn" id="6_bug"]
+[ext_resource type="PackedScene" path="res://cenas/ui/hud.tscn" id="7_hud"]
+[ext_resource type="PackedScene" path="res://cenas/ui/tela_de_fase.tscn" id="8_tela_fase"]
+[ext_resource type="PackedScene" path="res://cenas/ui/cena_historia.tscn" id="24_historia"]
+[ext_resource type="Script" path="res://scripts/mundo/gerenciador_fases.gd" id="9_fases"]
+[ext_resource type="Script" path="res://scripts/mundo/gerenciador_pergaminhos.gd" id="25_pergaminhos"]
+[ext_resource type="Script" path="res://scripts/mundo/gerenciador_missoes.gd" id="28_missoes"]
 
-[node name="Principal" type="Node2D"]
+; O céu, a névoa de pôr do sol e o sol ficam DENTRO de arena.tscn (nó
+; "Ambiente"), para o editor também mostrar o clima da Vila.
+
+[node name="Principal" type="Node3D"]
 script = ExtResource("1_script")
 
-[node name="Chao" parent="." instance=ExtResource("2_chao")]
+[node name="Arena" parent="." instance=ExtResource("2_arena")]
 
 [node name="Jogador" parent="." instance=ExtResource("3_jogador")]
 
@@ -24,4 +38,53 @@ layer = 9
 
 [node name="JoystickVirtual" parent="CamadaControles" instance=ExtResource("4_joystick")]
 
+; Botão de chute (só aparece em tela de toque). Aperta a ação "chutar".
+[node name="BotaoChutar" type="TouchScreenButton" parent="CamadaControles"]
+modulate = Color(1, 1, 1, 0.85)
+texture_filter = 1
+scale = Vector2(2, 2)
+texture_normal = ExtResource("21_tex_chutar")
+action = "chutar"
+visibility_mode = 1
+script = ExtResource("20_botao_chutar")
+
+; Botão de pulo da arena (só em tela de toque), ao lado esquerdo do Chutar.
+[node name="BotaoPular" type="TouchScreenButton" parent="CamadaControles"]
+modulate = Color(1, 1, 1, 0.85)
+texture_filter = 1
+scale = Vector2(2, 2)
+texture_normal = ExtResource("27_tex_pular")
+action = "pular_arena"
+visibility_mode = 1
+script = ExtResource("20_botao_chutar")
+margem = Vector2(188, 40)
+
 [node name="Hud" parent="." instance=ExtResource("7_hud")]
+
+; Tela de fase (título, abertura de cada fase). Começa escondida.
+[node name="TelaDeFase" parent="." instance=ExtResource("8_tela_fase")]
+
+; Cenas de história em quadros (abertura/fim do Lago e pausa do Castelo).
+[node name="CenaHistoria" parent="." instance=ExtResource("24_historia")]
+
+; Tutorial da primeira partida (5 passos; some depois de visto ou pulado).
+[node name="Tutorial" type="CanvasLayer" parent="."]
+script = ExtResource("22_tutorial")
+cena_bug = ExtResource("6_bug")
+cena_gema = ExtResource("23_gema")
+
+; Decide quando cada fase começa (dados em scripts/mundo/dados_fases.gd).
+[node name="GerenciadorFases" type="Node" parent="."]
+script = ExtResource("9_fases")
+
+; Pergaminhos coletáveis: só nasceram na fase da Vila (ver o script).
+[node name="GerenciadorPergaminhos" type="Node" parent="."]
+script = ExtResource("25_pergaminhos")
+
+; Missão de cada fase (lista de objetivos na HUD) e o chefe da fase.
+[node name="GerenciadorMissoes" type="Node" parent="."]
+script = ExtResource("28_missoes")
+
+; Menu de pausa (Esc / P / botão "II"): Continuar e Tutorial.
+[node name="MenuPausa" type="CanvasLayer" parent="."]
+script = ExtResource("26_pausa")
