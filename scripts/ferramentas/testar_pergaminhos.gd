@@ -6,8 +6,10 @@ extends SceneTree
 #   - nenhum obrigatório nasceu na água funda;
 #   - o BOOLEAN está escondido e a seta não aponta para ele no começo;
 #   - o contador vai de 0/4 a 4/4; o bônus não entra na conta;
-#   - o card abre e fecha; a Vila termina ao coletar os 4
-#     (e NÃO termina só por tempo/nível — nesse caso aparece o aviso);
+#   - o card abre e fecha; os 4 marcam o objetivo da missão da Vila
+#     (e a Vila NÃO termina só por tempo/nível — nesse caso aparece o aviso);
+#   - desde as missões (06/12/2026), a Vila termina depois do CHEFE
+#     (os 4 pergaminhos + nível + Bug Sem Tipo);
 #   - nas outras fases os pergaminhos não aparecem.
 #   godot --headless --path . --script res://scripts/ferramentas/testar_pergaminhos.gd
 # ---------------------------------------------------------------------------
@@ -95,6 +97,22 @@ func _initialize() -> void:
 				"HUD atualizou para %d/4" % (i + 1))
 
 	_conferir(gestor.todos_coletados(), "os 4 obrigatórios foram coletados")
+	# Missões: o objetivo "pergaminhos" fica marcado, mas a Vila só termina
+	# depois do chefe. Completa o resto (nível) e derrota o chefe.
+	var missoes: Node = cena.get_node("GerenciadorMissoes")
+	var espera_card := 2.0
+	while espera_card > 0.0 and (paused or not missoes.objetivo_feito("pergaminhos")):
+		await create_timer(0.05).timeout
+		espera_card -= 0.05
+	_conferir(missoes.objetivo_feito("pergaminhos"), "a missão marcou os 4 pergaminhos")
+	_conferir(fases.fase_atual == 0, "só os pergaminhos não terminam a Vila (falta o chefe)")
+	missoes.forcar_objetivos_menos_chefe()
+	var espera_chefe := 3.0
+	while espera_chefe > 0.0 and not is_instance_valid(missoes.chefe):
+		await process_frame
+		espera_chefe -= 1.0 / 60.0
+	_conferir(is_instance_valid(missoes.chefe), "o chefe da Vila apareceu depois dos objetivos")
+	missoes.forcar_derrota_do_chefe()
 
 	# Depois do último card, a Vila deve avançar para a Trilha (plataforma).
 	var limite := 6.0

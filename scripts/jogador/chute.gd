@@ -66,7 +66,8 @@ func chutar() -> int:
 			continue
 		var para_o_bug: Vector3 = bug.global_position - centro
 		para_o_bug.y = 0.0
-		if para_o_bug.length() > alcance:
+		# Chefes são grandes: o alcance conta a partir da "casca" deles.
+		if para_o_bug.length() > alcance + float(bug.get_meta("raio", 0.0)):
 			continue
 		# Bug em cima dela (distância ~0)? Empurra para a frente da câmera.
 		var direcao: Vector3 = para_o_bug.normalized() if para_o_bug.length() > 0.05 \

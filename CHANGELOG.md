@@ -8,6 +8,23 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 ## [Unreleased]
 
 ### Adicionado
+- **Missões e um chefe por fase** (07/12/2026, pedido da Larissa: quem joga não sabia qual era o objetivo e os conceitos ficavam só nos cartões).
+  - **Checklist de MISSÃO na HUD** (canto esquerdo), com 2 a 4 objetivos que se marcam sozinhos. Os mesmos objetivos aparecem na tela de apresentação da fase. Ao cumprir um, sai o aviso *Objetivo cumprido!*. A fase só termina quando tudo estiver feito.
+    - **Vila:** pegue os 4 pergaminhos, chegue ao nível 3, derrote o chefe.
+    - **Trilha:** chegue ao portal `return;` (as gemas e as 3 chaves são opcionais).
+    - **Lago:** sobreviva 45 s, derrote 15 bugs, derrote o chefe.
+    - **Laços:** sobreviva 45 s, derrote 20 bugs, derrote o chefe.
+    - **Nave:** limpe as 3 ondas, acerte o disco bônus (opcional), destrua a nave-mãe.
+    - **Castelo:** sobreviva 40 s, derrote 20 bugs, derrote o chefe final. Ao vencer: *Você venceu!*
+  - **Um chefe em cada fase (menos a Trilha)**, chamado quando os outros objetivos acabam, com aviso *CHEFE: nome*, barra de vida grande no topo e um painel embaixo com a regra e o código do momento. Os chefes são joaninhas 3D low-poly grandes, com brilho e escudo, e avisam antes de atacar (faixa vermelha no chão antes da investida). O conceito vira mecânica:
+    - **Vila: Bug Sem Tipo** (tipos): o escudo pede um tipo (`int`, `String`, `float`, `bool`). Toque na bolinha com um valor desse tipo (`42`, `"oi"`, `3.14`, `true`...) para abrir o escudo por 6 s. Tipo errado cura o chefe.
+    - **Lago: Condicional** (`if/else`): com escudo **verde** (`true`) ele leva chute. Com escudo **vermelho** (`false`), o `else` solta ondas de choque no chão: pule para desviar. Chutar no vermelho devolve dano.
+    - **Laços: Loop Infinito** (`for`/`while`): primeiro um `for` chama exatamente 5 clones roxos (`clone[0..4]`) com contador na tela. Derrotados todos, entra o `while`: o chefe fica vulnerável, mas solta anéis de tiros. Na metade da vida, um novo `for` com 3 clones.
+    - **Nave: Nave-mãe dos Arrays** (índices): `chefe[0..4]`. Só o segmento do índice pedido leva dano; acertar outro mostra *Índice errado!*. Cada segmento destruído vira `null`.
+    - **Castelo: O Algoritmo** (revisão): passa por tipo, `if`, laço e índice (`pilares[i]`), uma etapa a cada quarto da vida.
+  - No celular tudo funciona com os botões **Pular** e **Chutar** e o joystick (as bolinhas e pilares se ativam encostando).
+  - **Atalho para testar o chefe:** `?chefe=1` (junto com `?fase=`, por exemplo `?fase=lago&chefe=1`) ou `--chefe`. Sem `fase`, vai para o chefe da Vila.
+  - Código: `scripts/mundo/dados_missoes.gd`, `gerenciador_missoes.gd`, `scripts/chefes/chefe_arena.gd` e a nave-mãe em `scripts/nave/fase_nave.gd`. Testes novos: `testar_missoes.gd` e `testar_chefes.gd` (`testar_pergaminhos.gd` e `testar_nave.gd` foram atualizados). Prints: `docs/imagens/missoes.png`, `missoes-tela.png`, `chefe-vila.png`, `chefe-lago.png`, `chefe-lago-celular.png`, `chefe-lacos.png`, `chefe-nave.png`, `chefe-castelo.png`.
 - **Fase 4: Nave dos Arrays** (30/11/2026, pedido da Larissa): um *Space Invaders* em pixel art, no estilo Atari, entre os Laços e o Castelo. Ensina **arrays e matrizes**.
   - A Lex pilota uma navezinha (ela aparece no cockpit) e atira nos bugs que descem em uma grade 5×8. Cada invasor tem o índice `bugs[linha][coluna]`. No começo, um cartão explica: *um array guarda vários valores em fila; os bugs estão em uma matriz*. Ao acertar, aparece `bugs[2][4] = null`.
   - **Controles:** A/D ou setas para os lados; **Espaço** ou **clique esquerdo** para atirar (ação `atirar`). No celular: setas, botão **Atirar** e arrasto. **Esc** / **P** / **II** abrem a pausa com Tutorial.
@@ -16,6 +33,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   - Arte gerada em `scripts/ferramentas/gerar_nave.py`. Código: `scripts/nave/fase_nave.gd`, `estrelas.gd`. Atalho: `?fase=nave` / `--fase=nave`. Teste: `testar_nave.gd`. Prints: `docs/imagens/nave-arrays.png` e `nave-arrays-celular.png`.
 
 ### Alterado
+- **História do Lago avança com toque e clique** (07/12/2026): o fundo da cena de história segurava o clique/toque, e no celular não dava para passar os quadros (só pelo botão Pular). Agora um toque em qualquer lugar avança (`cenas/ui/cena_historia.tscn`).
 - **Lex sentada de verdade no cockpit** (05/12/2026, pedido da Larissa: no close-up ela parecia em pé dentro da capota). A nave ganhou um assento de piloto 3D (encosto, apoio de cabeça e laterais na paleta roxo e dourado) e um painel à frente, com telas brilhantes e manche. A Lex passou a usar um sprite novo, vista de costas e só do busto — cabeça, ombros, tronco e braços no manche; as pernas ficam atrás do encosto (`assets/sprites/nave/lex_piloto.png`, gerado em `gerar_lex_piloto.py` a partir da arte oficial `costas.png`, na mesma densidade de pixel). Ela se inclina junto com a nave. Prints atualizados: `docs/imagens/nave-modelo.png`, `nave-arrays.png`, `nave-arrays-celular.png`. A arte da TelaDeFase (`fase_nave_dos_arrays.png` e `docs/imagens/telas/5_nave.png`) foi refeita com a Lex sentada.
 - **Modelo 3D da nave da Lex** (05/12/2026, pedido da Larissa: a caracterização da nave estava feia, feita de caixas roxas). A geometria do *Space Invaders* continua, mas a nave passou a ser um modelo low-poly esculpido (fuselagem loftada, asas em flecha, canards, deriva, bolha de vidro, bocais com chama), na paleta da Lex (roxo, dourado e ciano). A Lex aparece sentada no cockpit, vista de costas e coberta em parte pelo vidro. A nave se inclina ao ir para os lados, flutua um pouco e os motores pulsam. A arte da TelaDeFase (`fase_nave_dos_arrays.png`) foi refeita a partir de um render 3D da cena (no lugar da ilustração Atari 2D). Close-up: `docs/imagens/nave-modelo.png`. Gerador: `scripts/ferramentas/gerar_modelo_nave.py`.
 - **Nave dos Arrays em 3D** (30/11/2026, pedido da Larissa: a geometria pode ser a do *Space Invaders*, mas a estética tem que ser o 3D padrão da Vila e da Trilha, não o Atari 2D). A jogabilidade, os controles, o HUD, o cartão de arrays, as 3 ondas, o fluxo de vitória/derrota, a ordem das fases, o atalho `?fase=nave` e o menu de pausa continuam iguais.

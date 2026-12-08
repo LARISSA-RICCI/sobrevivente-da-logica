@@ -12,6 +12,11 @@ extends Node
 @export var intervalo_minimo: float = 0.25   # o mais rápido que pode ficar
 @export var max_inimigos: int = 120          # limite para o jogo não travar
 
+# Enquanto um CHEFE está na arena, os bugs comuns vêm bem mais devagar
+# (o gerenciador de missões liga e desliga).
+var modo_chefe: bool = false
+const MAX_COM_CHEFE := 10
+
 var _tempo: float = 0.0       # há quanto tempo o spawner está rodando
 var _contagem: float = 1.0    # segundos até a próxima onda
 var _jogador: Node3D
@@ -40,6 +45,11 @@ func _process(delta: float) -> void:
 	if _tempo < 20.0 and _esta_na_vila():
 		_contagem = maxf(_contagem, intervalo_inicial * 2.0)
 		quantidade = 1
+	if modo_chefe:
+		_contagem = maxf(_contagem, 2.6)
+		quantidade = 1
+		if get_tree().get_nodes_in_group("inimigos").size() >= MAX_COM_CHEFE:
+			return
 	for i in quantidade:
 		if get_tree().get_nodes_in_group("inimigos").size() >= max_inimigos:
 			return

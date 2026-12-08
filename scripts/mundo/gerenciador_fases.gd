@@ -24,6 +24,12 @@ extends Node
 #      (IF/ELSE), chegada ao castelo no fim do Lago, e uma pausa/revisão
 #      antes do Castelo. Cada uma aparece uma vez (ver dados_historias.gd).
 #
+#   2d. MISSÕES (06/12/2026): nas arenas (Vila, Lago, Laços e Castelo) a
+#      fase só termina quando a MISSÃO dela está completa: os objetivos da
+#      lista (dados_missoes.gd) e o CHEFE, que aparece depois deles. Quem
+#      confere é scripts/mundo/gerenciador_missoes.gd. Os números
+#      "comeca_no_tempo"/"comeca_no_nivel" ficam só para os atalhos.
+#
 #   3. Fase com CENA PRÓPRIA ("tipo": "plataforma" ou "nave"): guarda
 #      vida/XP/tempo no Progresso e troca para a cena dela. Quando ela
 #      volta (portal da Trilha, ou 3 ondas da Nave dos Arrays), este
@@ -36,6 +42,8 @@ extends Node
 #     (plataforma ou nave).
 #   - No navegador: coloque ?fase=trilha no fim do link.
 #   - No computador: godot --path . -- --fase=trilha
+#   - Direto no CHEFE da fase: ?fase=lago&chefe=1  ou  -- --fase=lago --chefe
+#     (sem ?fase=, o ?chefe=1 abre o chefe da Vila).
 # ---------------------------------------------------------------------------
 
 signal fase_mudou(indice: int, dados: Dictionary)
@@ -80,6 +88,12 @@ func _comecar() -> void:
 		titulo_ja_mostrado = true
 		var dados: Dictionary = DadosFases.FASES[pedida]
 		principal.tempo_decorrido = dados["comeca_no_tempo"]
+		# Indo direto ao chefe: a Lex chega no nível em que estaria na fase
+		# (luta justa, como numa partida de verdade).
+		if Progresso.atalho_chefe:
+			while jogador.nivel < int(dados.get("comeca_no_nivel", 1)):
+				jogador._subir_de_nivel()
+			jogador.emitir_estado()
 		await _ir_para_fase(pedida)
 		return
 	if mostrar_telas and mostrar_titulo and not titulo_ja_mostrado:
@@ -99,7 +113,15 @@ func _process(_delta: float) -> void:
 	var proxima := fase_atual + 1
 	if proxima >= DadosFases.FASES.size():
 		return   # já está na última fase
-	# Vila: só avança quando todos os pergaminhos obrigatórios foram pegos.
+	# Arenas com missão: só avança quando a missão (objetivos + chefe) acaba.
+	var missoes := _missoes()
+	if missoes != null and missoes.tem_missao():
+		if missoes.missao_completa():
+			_ir_para_fase(proxima)
+		elif fase_atual == 0 and _vila_espera_pergaminhos() and not _pergaminhos().todos_coletados():
+			_avisar_pergaminhos_faltando(DadosFases.FASES[proxima])
+		return
+	# Vila sem gerenciador de missões: só avança com os pergaminhos.
 	if fase_atual == 0 and _vila_espera_pergaminhos():
 		if _pergaminhos().todos_coletados() and not _pergaminhos().card_aberto():
 			_ir_para_fase(proxima)
@@ -194,18 +216,29 @@ func _fase_pedida() -> int:
 		return -1
 	Progresso.atalho_usado = true
 	var texto := ""
+	var chefe := false
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--fase="):
 			texto = arg.trim_prefix("--fase=")
+		if arg == "--chefe" or arg == "--chefe=1":
+			chefe = true
 	if OS.has_feature("web"):
 		# str(): no HTML5 o eval às vezes não devolve um String nativo.
 		var busca := str(JavaScriptBridge.eval("window.location.search", true))
-		if "fase=" not in busca:
+		if "fase=" not in busca and "chefe=" not in busca:
 			busca = str(JavaScriptBridge.eval("window.location.href", true))
 		if "fase=" in busca:
 			texto = busca.split("fase=")[1].split("&")[0].split("#")[0]
+		if "chefe=" in busca:
+			var v := busca.split("chefe=")[1].split("&")[0].split("#")[0]
+			chefe = v != "0" and v != "false"
+	if get_tree().root.has_meta("atalho_chefe"):
+		chefe = true
+	if get_tree().root.has_meta("atalho_fase"):
+		texto = str(get_tree().root.get_meta("atalho_fase"))
+	Progresso.atalho_chefe = chefe
 	if texto == "":
-		return -1
+		return 0 if chefe else -1
 	return DadosFases.indice_de(texto)
 
 
@@ -213,6 +246,10 @@ func _fase_pedida() -> int:
 
 func _pergaminhos() -> Node:
 	return principal.get_node_or_null("GerenciadorPergaminhos")
+
+
+func _missoes() -> Node:
+	return principal.get_node_or_null("GerenciadorMissoes")
 
 
 func _vila_espera_pergaminhos() -> bool:

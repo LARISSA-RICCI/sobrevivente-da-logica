@@ -25,6 +25,7 @@ static var proxima_fase: int = 0       # índice em DadosFases.FASES ao voltar p
 static var gemas: int = 0              # gemas pegas nas fases de plataforma
 static var chaves: int = 0             # chaves de código pegas
 static var atalho_usado: bool = false  # o atalho de teste (?fase=...) só vale 1 vez
+static var atalho_chefe: bool = false  # ?chefe=1 / --chefe: começa a fase já no chefe
 
 
 # Copia os números da jogadora 3D (antes de sair da arena).

@@ -60,10 +60,20 @@ var _modo_capa: bool = false             # true = tela de título com vídeo
 @onready var rotulo_capa_dica: Label = $Raiz/Capa/AreaBaixo/PainelDica/Dica
 @onready var _botao_jogar: Button = $Raiz/Capa/AreaBaixo/Botoes/BotaoJogar
 @onready var _botao_tutorial: Button = $Raiz/Capa/AreaBaixo/Botoes/BotaoTutorial
+var rotulo_objetivos: Label   # "MISSÃO: • ... • ..." (dados_missoes.gd)
 
 
 func _ready() -> void:
 	visible = false
+	# Lista de objetivos da fase, entre o texto e o "Continuar".
+	rotulo_objetivos = Label.new()
+	rotulo_objetivos.name = "Objetivos"
+	rotulo_objetivos.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	rotulo_objetivos.add_theme_color_override("font_color", Color("ffe08a"))
+	rotulo_objetivos.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var textos := rotulo_continuar.get_parent()
+	textos.add_child(rotulo_objetivos)
+	textos.move_child(rotulo_objetivos, rotulo_continuar.get_index())
 	_botao_jogar.pressed.connect(_fechar)
 	_botao_tutorial.pressed.connect(_abrir_tutorial)
 	# Se a janela mudar de tamanho (ex.: celular girando), encaixa de novo.
@@ -93,6 +103,8 @@ func preencher(dados: Dictionary) -> void:
 	imagem.visible = not _modo_capa
 	sombra.visible = not _modo_capa
 	painel.visible = not _modo_capa
+	if rotulo_objetivos:
+		rotulo_objetivos.visible = false
 
 	if _modo_capa:
 		_preencher_capa(dados)
@@ -141,6 +153,10 @@ func _preencher_fase(dados: Dictionary) -> void:
 	rotulo_nome.text = dados.get("nome", "")
 	rotulo_conceito.text = dados.get("conceito", "")
 	rotulo_texto.text = dados.get("texto", "")
+	var objetivos := DadosMissoes.linhas_para_tela(str(dados.get("id", "")))
+	if rotulo_objetivos:
+		rotulo_objetivos.text = "MISSÃO:\n" + objetivos if objetivos != "" else ""
+		rotulo_objetivos.visible = objetivos != ""
 	# Dicas: apaga as antigas e cria uma imagem pequena para cada uma.
 	for antiga in caixa_dicas.get_children():
 		antiga.queue_free()

@@ -13,6 +13,12 @@ extends Node3D
 # Ensina ARRAYS e MATRIZES: a grade de bugs é uma matriz, cada um com o
 # índice [linha][coluna] em um Label3D.
 #
+# MISSÃO (06/12/2026): limpe as 3 ondas e, depois, destrua o CHEFE: a
+# nave-mãe com 5 segmentos chefe[0]..chefe[4]. A HUD pede um índice
+# ("Destrua chefe[3]") e SÓ esse segmento leva dano; acertar outro mostra
+# "Índice errado!". Destruiu o pedido? Ele vira null e a HUD pede outro.
+# Atalho: ?fase=nave&chefe=1 (ou -- --fase=nave --chefe) começa no chefe.
+#
 # Como a fase entra no jogo: igual à Trilha. O gerenciador troca de cena
 # (guarda vida/XP/tempo no Progresso). Ao limpar as 3 ondas, volta para a
 # arena já na fase seguinte (o Castelo). Se a vida chegar a 0, aparece a
@@ -90,6 +96,25 @@ var _chamas: Array[Node3D] = []
 var _inclinacao_alvo: float = 0.0
 var _tempo_nave: float = 0.0
 
+# ---- chefe: nave-mãe dos arrays ----
+const SEGMENTOS_CHEFE := 5
+const VIDA_SEGMENTO := 3
+const Z_CHEFE := -5.0
+const VELOCIDADE_CHEFE := 2.2
+var chefe_ativo: bool = false
+var chefe_destruido: bool = false
+var indice_alvo: int = 0
+var acertou_bonus: bool = false
+var _nave_mae: Node3D = null
+var _segmentos: Array[Area3D] = []
+var _chefe_dir: float = 1.0
+var _chefe_tiro_timer: float = 2.0
+var _chefe_aviso: float = 0.0
+var _segmento_atirando: Area3D = null
+var _espera_chefe: float = 0.0
+var _marcador_alvo: MeshInstance3D = null
+var _relogio_chefe: float = 0.0
+
 const LEX_LOCAL := Vector3(0.0, 0.40, 0.00)
 const CANHAO_LOCAL := Vector3(0.0, 0.15, -1.40)
 const MOTORES_LOCAL := [Vector3(-0.28, 0.10, 1.24), Vector3(0.28, 0.10, 1.24)]
@@ -106,7 +131,7 @@ func nome_da_fase() -> String:
 func ocupado() -> bool:
 	# O menu de pausa pergunta isso para não abrir por cima da carta,
 	# da vitória ou do fim de jogo.
-	return _em_intro or _terminou or _morreu or _espera_onda > 0.0
+	return _em_intro or _terminou or _morreu or _espera_onda > 0.0 or _espera_chefe > 0.0
 
 
 func esta_morto() -> bool:
@@ -137,11 +162,24 @@ func _ready() -> void:
 	_criar_barreiras()
 	_criar_controles_de_toque()
 	_criar_pausa_e_tutorial()
+	_montar_missao()
 	_atualizar_hud()
 	if get_tree().root.has_meta("pular_telas_de_fase"):
-		_comecar_onda(1)
+		_iniciar_jogo()
 	else:
 		_mostrar_carta_intro()
+
+
+# Começa a onda 1 (ou, com o atalho ?chefe=1, direto a nave-mãe).
+func _iniciar_jogo() -> void:
+	if Progresso.atalho_chefe or get_tree().root.has_meta("ir_para_chefe"):
+		Progresso.atalho_chefe = false
+		ondas_completadas = ONDAS
+		onda_atual = ONDAS
+		_criar_barreiras()
+		_comecar_chefe()
+	else:
+		_comecar_onda(1)
 
 
 func _eh_toque() -> bool:
@@ -507,7 +545,7 @@ func _fechar_carta_intro() -> void:
 	if is_instance_valid(_carta):
 		_carta.queue_free()
 		_carta = null
-	_comecar_onda(1)
+	_iniciar_jogo()
 
 
 func _unhandled_input(evento: InputEvent) -> void:
@@ -966,6 +1004,11 @@ func _physics_process(delta: float) -> void:
 		if _espera_onda <= 0.0 and not _terminou and not _morreu:
 			_comecar_onda(onda_atual + 1)
 		return
+	if _espera_chefe > 0.0:
+		_espera_chefe -= delta
+		if _espera_chefe <= 0.0 and not _terminou and not _morreu:
+			_comecar_chefe()
+		return
 	if _espera_saida > 0.0:
 		_espera_saida -= delta
 		if _espera_saida <= 0.0:
@@ -995,9 +1038,12 @@ func _physics_process(delta: float) -> void:
 	if _tiro_bug_timer <= 0.0:
 		_tiro_bug_timer = _intervalo_tiro_bug()
 		_bug_atira()
-	_ufo_timer -= delta
-	if _ufo_timer <= 0.0 and not is_instance_valid(_ufo):
-		_aparecer_ufo()
+	if chefe_ativo:
+		_processar_chefe(delta)
+	else:
+		_ufo_timer -= delta
+		if _ufo_timer <= 0.0 and not is_instance_valid(_ufo):
+			_aparecer_ufo()
 	_mover_ufo(delta)
 	if Input.is_action_just_pressed("atirar"):
 		_atirar()
@@ -1128,6 +1174,10 @@ func _tiro_acertou(alvo: Area3D, tiro: Area3D) -> void:
 		return
 	if da_jogadora and alvo.name.begins_with("Invasor"):
 		_matar_invasor(alvo)
+		_sumir_tiro(tiro)
+		return
+	if da_jogadora and alvo.name.begins_with("ChefeSeg"):
+		_acertar_segmento(alvo)
 		_sumir_tiro(tiro)
 		return
 	if da_jogadora and alvo.name == "UfoBonus":
@@ -1303,6 +1353,7 @@ func _matar_ufo() -> void:
 	_ufo = null
 	_ufo_timer = 10.0 + _sorteio.randf() * 8.0
 	pontos += PONTOS_UFO
+	acertou_bonus = true
 	var subiu := Progresso.ganhar_xp(XP_UFO)
 	_texto_flutuante("BUG BÔNUS! +%d" % PONTOS_UFO, onde, Color("FFA0D0"))
 	if subiu > 0:
@@ -1317,7 +1368,9 @@ func _onda_limpa() -> void:
 	_atualizar_hud()
 	_limpar_tiros()
 	if ondas_completadas >= ONDAS:
-		_vitoria()
+		# As 3 ondas acabaram: agora vem o CHEFE (nave-mãe).
+		_mostrar_aviso("Matriz zerada!  Algo grande se aproxima...", 1.8)
+		_espera_chefe = 1.8
 	else:
 		_mostrar_aviso("Matriz zerada!  +%d pts" % PONTOS_ONDA, 1.6)
 		_espera_onda = 1.4
@@ -1328,6 +1381,8 @@ func _vitoria() -> void:
 		return
 	_terminou = true
 	_mostrar_aviso("Nave concluída!\nArrays zerados — seguimos para o Castelo!", 3.0)
+	if hud and hud.has_method("mostrar_banner"):
+		hud.mostrar_banner("MISSÃO COMPLETA!", Color("ffe08a"), 2.0)
 	_espera_saida = 2.2
 
 
@@ -1387,7 +1442,8 @@ func _atualizar_hud() -> void:
 	if _rotulo_pontos:
 		_rotulo_pontos.text = "Pontos %04d" % pontos
 	if _rotulo_onda:
-		_rotulo_onda.text = "Onda %d/%d" % [onda_atual, ONDAS]
+		_rotulo_onda.text = "Onda %d/%d" % [onda_atual, ONDAS] if not chefe_ativo else "CHEFE"
+	_atualizar_missao()
 
 
 func _mostrar_aviso(texto: String, segundos: float) -> void:
@@ -1505,3 +1561,412 @@ func remover_barreiras() -> void:
 		if is_instance_valid(b):
 			b.queue_free()
 	_barreiras.clear()
+
+
+# ======== MISSÃO (lista de objetivos na HUD) ========
+
+var _missao: Array[Dictionary] = []   # {dados, feito}
+
+func _montar_missao() -> void:
+	_missao.clear()
+	for obj in DadosMissoes.da_fase(id_da_fase()):
+		_missao.append({"dados": obj, "feito": false})
+	if hud and hud.has_method("mostrar_missao"):
+		hud.mostrar_missao(_itens_missao())
+
+
+func _progresso_missao(d: Dictionary) -> int:
+	match str(d["tipo"]):
+		"ondas":
+			return ondas_completadas
+		"bonus":
+			return 1 if acertou_bonus else 0
+		"chefe":
+			return 1 if chefe_destruido else 0
+	return 0
+
+
+func _itens_missao() -> Array:
+	var itens: Array = []
+	for m in _missao:
+		var d: Dictionary = m["dados"]
+		var t := DadosMissoes.texto(d)
+		if not m["feito"]:
+			if d["tipo"] == "ondas":
+				t += " (%d/%d)" % [ondas_completadas, int(d["alvo"])]
+			elif d["tipo"] == "chefe":
+				t += "  <- AGORA!" if chefe_ativo else "  (depois das ondas)"
+		itens.append({"texto": t, "feito": m["feito"], "opcional": d.get("opcional", false)})
+	return itens
+
+
+func _atualizar_missao() -> void:
+	if _missao.is_empty() or hud == null or not hud.has_method("atualizar_missao"):
+		return
+	for m in _missao:
+		var d: Dictionary = m["dados"]
+		if not m["feito"] and _progresso_missao(d) >= int(d.get("alvo", 1)):
+			m["feito"] = true
+			if d["tipo"] != "chefe":
+				hud.mostrar_banner("Objetivo cumprido!\n" + DadosMissoes.texto(d), Color("7af07a"), 1.4)
+	hud.atualizar_missao(_itens_missao())
+
+
+func missao_feita(id: String) -> bool:
+	for m in _missao:
+		if m["dados"]["id"] == id:
+			return m["feito"]
+	return false
+
+
+# ======== CHEFE: NAVE-MÃE DOS ARRAYS ========
+# Um casco grande com 5 segmentos chefe[0..4]. Só o índice pedido leva
+# dano. Cada segmento aguenta VIDA_SEGMENTO tiros. Ela anda de um lado para
+# o outro e um segmento "acende" (aviso) antes de atirar.
+
+func _comecar_chefe() -> void:
+	if chefe_ativo or chefe_destruido:
+		return
+	chefe_ativo = true
+	_limpar_tiros()
+	for inv in _invasores:
+		if is_instance_valid(inv):
+			inv.queue_free()
+	_invasores.clear()
+	if is_instance_valid(_ufo):
+		_ufo.queue_free()
+		_ufo = null
+	_montar_nave_mae()
+	_escolher_alvo()
+	_chefe_tiro_timer = 2.2
+	if hud:
+		hud.mostrar_chefe("Nave-mãe dos Arrays", SEGMENTOS_CHEFE * VIDA_SEGMENTO)
+		hud.mostrar_banner("CHEFE: Nave-mãe dos Arrays\nSó o índice pedido leva dano: acerte chefe[i]!", Color("ff7a9a"), 3.0)
+	_atualizar_chefe_hud()
+	_atualizar_hud()
+
+
+func _montar_nave_mae() -> void:
+	_nave_mae = Node3D.new()
+	_nave_mae.name = "NaveMae"
+	_nave_mae.position = Vector3(0, 1.1, Z_CHEFE)
+	add_child(_nave_mae)
+	# casco: disco largo achatado + "ponte" em cima + anel brilhante
+	var casco := MeshInstance3D.new()
+	var esfera := SphereMesh.new()
+	esfera.radius = 1.0
+	esfera.height = 2.0
+	esfera.radial_segments = 14
+	esfera.rings = 6
+	casco.mesh = esfera
+	casco.scale = Vector3(6.2, 0.55, 1.6)
+	casco.position = Vector3(0, 0.55, -0.9)
+	casco.material_override = _mat(Color("3a2a5a"), Color("3a2a5a"), 0.0)
+	casco.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_nave_mae.add_child(casco)
+	var ponte := MeshInstance3D.new()
+	var cup := SphereMesh.new()
+	cup.radius = 1.0
+	cup.height = 1.4
+	cup.radial_segments = 10
+	cup.rings = 5
+	ponte.mesh = cup
+	ponte.scale = Vector3(1.6, 0.9, 1.0)
+	ponte.position = Vector3(0, 1.15, -1.0)
+	ponte.material_override = _mat(Color("ff4a8a"), Color("ff4a8a"), 1.4)
+	ponte.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_nave_mae.add_child(ponte)
+	var anel := MeshInstance3D.new()
+	var toro := TorusMesh.new()
+	toro.inner_radius = 0.95
+	toro.outer_radius = 1.05
+	toro.rings = 28
+	toro.ring_segments = 4
+	anel.mesh = toro
+	anel.scale = Vector3(6.4, 1.0, 1.7)
+	anel.position = Vector3(0, 0.5, -0.9)
+	var mat_anel := _mat(Color("7af0e0"), Color("7af0e0"), 2.0)
+	mat_anel.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	anel.material_override = mat_anel
+	anel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_nave_mae.add_child(anel)
+	var rotulo := Label3D.new()
+	rotulo.text = "chefe = [ , , , , ]"
+	rotulo.font = load(FONTE)
+	rotulo.font_size = 40
+	rotulo.outline_size = 10
+	rotulo.pixel_size = 0.016
+	rotulo.modulate = Color("ff9ab0")
+	rotulo.outline_modulate = Color(0.1, 0.05, 0.1)
+	rotulo.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	rotulo.no_depth_test = true
+	rotulo.position = Vector3(0, 2.4, -1.0)
+	rotulo.name = "RotuloArray"
+	_nave_mae.add_child(rotulo)
+	# 5 segmentos (casulos) na frente do casco
+	_segmentos.clear()
+	for i in SEGMENTOS_CHEFE:
+		var a := Area3D.new()
+		a.name = "ChefeSeg_%d" % i
+		a.collision_layer = 4
+		a.collision_mask = 0
+		a.monitoring = false
+		a.monitorable = true
+		a.set_meta("indice", i)
+		a.set_meta("vida", VIDA_SEGMENTO)
+		var pod := MeshInstance3D.new()
+		pod.name = "Casulo"
+		var cil := CylinderMesh.new()
+		cil.top_radius = 0.55
+		cil.bottom_radius = 0.75
+		cil.height = 0.9
+		cil.radial_segments = 8
+		cil.rings = 1
+		pod.mesh = cil
+		pod.rotation_degrees = Vector3(90, 0, 0)
+		var mat := _mat(Color("8a5cff"), Color("8a5cff"), 0.9)
+		pod.material_override = mat
+		pod.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		a.add_child(pod)
+		a.set_meta("mat", mat)
+		var olho := MeshInstance3D.new()
+		var bola := SphereMesh.new()
+		bola.radius = 0.3
+		bola.height = 0.6
+		bola.radial_segments = 8
+		bola.rings = 4
+		olho.mesh = bola
+		olho.position = Vector3(0, 0, 0.45)
+		var mat_olho := _mat(Color("ffd24a"), Color("ffd24a"), 2.0)
+		olho.material_override = mat_olho
+		olho.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		a.add_child(olho)
+		a.set_meta("mat_olho", mat_olho)
+		var col := CollisionShape3D.new()
+		var forma := SphereShape3D.new()
+		forma.radius = 0.8
+		col.shape = forma
+		a.add_child(col)
+		var r := Label3D.new()
+		r.name = "Rotulo"
+		r.text = "chefe[%d]" % i
+		r.font = load(FONTE)
+		r.font_size = 34
+		r.outline_size = 9
+		r.pixel_size = 0.014
+		r.modulate = Color("FFC83C")
+		r.outline_modulate = Color(0.12, 0.06, 0.0)
+		r.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		r.no_depth_test = true
+		r.position = Vector3(0, -0.85, 0.3)
+		a.add_child(r)
+		a.position = Vector3(-4.4 + i * 2.2, 0.0, 0.2)
+		_nave_mae.add_child(a)
+		_segmentos.append(a)
+	# marcador do alvo (anel que pulsa em volta do segmento pedido)
+	_marcador_alvo = MeshInstance3D.new()
+	var t2 := TorusMesh.new()
+	t2.inner_radius = 0.9
+	t2.outer_radius = 1.08
+	t2.rings = 20
+	t2.ring_segments = 4
+	_marcador_alvo.mesh = t2
+	_marcador_alvo.rotation_degrees = Vector3(90, 0, 0)
+	var mm := _mat(Color("4dff7a"), Color("4dff7a"), 2.5)
+	mm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_marcador_alvo.material_override = mm
+	_marcador_alvo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_nave_mae.add_child(_marcador_alvo)
+	_atualizar_rotulo_array()
+
+
+func segmentos_vivos() -> Array[Area3D]:
+	var vivos: Array[Area3D] = []
+	for s in _segmentos:
+		if is_instance_valid(s) and int(s.get_meta("vida")) > 0:
+			vivos.append(s)
+	return vivos
+
+
+func vida_do_chefe() -> int:
+	var total := 0
+	for s in segmentos_vivos():
+		total += int(s.get_meta("vida"))
+	return total
+
+
+func _segmento(i: int) -> Area3D:
+	for s in _segmentos:
+		if is_instance_valid(s) and int(s.get_meta("indice")) == i:
+			return s
+	return null
+
+
+func _escolher_alvo() -> void:
+	var vivos := segmentos_vivos()
+	if vivos.is_empty():
+		return
+	var antes := indice_alvo
+	var escolhido: Area3D = vivos[_sorteio.randi_range(0, vivos.size() - 1)]
+	if vivos.size() > 1 and int(escolhido.get_meta("indice")) == antes and _segmento(antes) != null and int(_segmento(antes).get_meta("vida")) > 0:
+		escolhido = vivos[(vivos.find(escolhido) + 1) % vivos.size()]
+	indice_alvo = int(escolhido.get_meta("indice"))
+	for s in _segmentos:
+		if not is_instance_valid(s):
+			continue
+		var r: Label3D = s.get_node("Rotulo")
+		r.modulate = Color("4dff7a") if int(s.get_meta("indice")) == indice_alvo else Color("FFC83C")
+	_mostrar_aviso("Destrua chefe[%d]!" % indice_alvo, 1.6)
+	_atualizar_chefe_hud()
+
+
+# Público para o teste: acertar um segmento pelo índice.
+func acertar_segmento_de_teste(i: int) -> void:
+	var s := _segmento(i)
+	if s:
+		_acertar_segmento(s)
+
+
+func _acertar_segmento(seg: Area3D) -> void:
+	if not chefe_ativo or not is_instance_valid(seg) or int(seg.get_meta("vida")) <= 0:
+		return
+	var i := int(seg.get_meta("indice"))
+	var onde := seg.global_position
+	var mat: StandardMaterial3D = seg.get_meta("mat")
+	if i != indice_alvo:
+		_texto_flutuante("Índice errado! chefe[%d]" % i, onde, Color("FF6A6A"))
+		_mostrar_aviso("Índice errado!  O alvo é chefe[%d]" % indice_alvo, 1.2)
+		if hud and hud.has_method("mostrar_banner"):
+			hud.mostrar_banner("ÍNDICE ERRADO!", Color("ff3a4a"), 0.8)
+		mat.albedo_color = Color("ff3a4a")
+		mat.emission = Color("ff3a4a")
+		var tw := create_tween()
+		tw.tween_interval(0.25)
+		tw.tween_callback(_cor_normal_segmento.bind(mat))
+		return
+	var vida := int(seg.get_meta("vida")) - 1
+	seg.set_meta("vida", vida)
+	mat.albedo_color = Color(3, 3, 3)
+	var tw2 := create_tween()
+	tw2.tween_property(mat, "albedo_color", Color("8a5cff"), 0.15)
+	_texto_flutuante("chefe[%d].vida = %d" % [i, vida], onde, Color("7AF0E0"))
+	pontos += 20
+	if vida <= 0:
+		_destruir_segmento(seg)
+	_atualizar_chefe_hud()
+	_atualizar_hud()
+
+
+func _cor_normal_segmento(mat: StandardMaterial3D) -> void:
+	mat.albedo_color = Color("8a5cff")
+	mat.emission = Color("8a5cff")
+
+
+func _destruir_segmento(seg: Area3D) -> void:
+	var i := int(seg.get_meta("indice"))
+	_texto_flutuante("chefe[%d] = null" % i, seg.global_position + Vector3(0, 0.6, 0), Color("ffd24a"))
+	pontos += 100
+	Progresso.ganhar_xp(3)
+	seg.collision_layer = 0
+	seg.visible = false
+	_atualizar_rotulo_array()
+	if segmentos_vivos().is_empty():
+		_chefe_destruido()
+	else:
+		_escolher_alvo()
+
+
+func _atualizar_rotulo_array() -> void:
+	if not is_instance_valid(_nave_mae):
+		return
+	var partes: Array[String] = []
+	for s in _segmentos:
+		partes.append("seg" if is_instance_valid(s) and int(s.get_meta("vida")) > 0 else "null")
+	var r: Label3D = _nave_mae.get_node_or_null("RotuloArray")
+	if r:
+		r.text = "chefe = [" + ", ".join(partes) + "]"
+
+
+func _chefe_destruido() -> void:
+	chefe_ativo = false
+	chefe_destruido = true
+	if hud:
+		hud.esconder_chefe()
+	if is_instance_valid(_nave_mae):
+		var onde := _nave_mae.global_position
+		_texto_flutuante("NAVE-MÃE DERROTADA!", onde + Vector3(0, 1.4, 0), Color("ffe08a"))
+		var tw := create_tween()
+		tw.tween_property(_nave_mae, "scale", Vector3(1.3, 0.1, 1.3), 0.5)
+		tw.tween_callback(_nave_mae.queue_free)
+	pontos += 300
+	Progresso.ganhar_xp(8)
+	_limpar_tiros()
+	_atualizar_hud()
+	_vitoria()
+
+
+func forcar_destruir_chefe() -> void:
+	for s in segmentos_vivos():
+		indice_alvo = int(s.get_meta("indice"))
+		while is_instance_valid(s) and int(s.get_meta("vida")) > 0:
+			_acertar_segmento(s)
+
+
+func _atualizar_chefe_hud() -> void:
+	if hud == null or not hud.has_method("atualizar_chefe") or not chefe_ativo:
+		return
+	hud.atualizar_chefe(vida_do_chefe(), SEGMENTOS_CHEFE * VIDA_SEGMENTO,
+		"Destrua chefe[%d]!  (só esse índice leva dano)" % indice_alvo,
+		"chefe[%d].vida--;   // restam %d segmentos" % [indice_alvo, segmentos_vivos().size()], true)
+
+
+func _processar_chefe(delta: float) -> void:
+	if not is_instance_valid(_nave_mae):
+		return
+	_relogio_chefe += delta
+	if _formacao_congelada:
+		return   # (teste: chefe parado)
+	# anda de um lado para o outro
+	_nave_mae.position.x += _chefe_dir * VELOCIDADE_CHEFE * delta
+	if _nave_mae.position.x > 3.2:
+		_chefe_dir = -1.0
+	elif _nave_mae.position.x < -3.2:
+		_chefe_dir = 1.0
+	_nave_mae.position.y = 1.1 + 0.15 * sin(_relogio_chefe * 1.7)
+	# marcador do alvo pulsa
+	var alvo := _segmento(indice_alvo)
+	if is_instance_valid(_marcador_alvo):
+		_marcador_alvo.visible = alvo != null and int(alvo.get_meta("vida")) > 0
+		if alvo:
+			_marcador_alvo.position = alvo.position + Vector3(0, 0, 0.1)
+			var p := 1.0 + 0.12 * sin(_relogio_chefe * 8.0)
+			_marcador_alvo.scale = Vector3(p, p, p)
+	# ataque: um segmento acende (aviso) e depois atira 3 tiros em leque
+	if _chefe_aviso > 0.0:
+		_chefe_aviso -= delta
+		if is_instance_valid(_segmento_atirando):
+			var mo: StandardMaterial3D = _segmento_atirando.get_meta("mat_olho")
+			mo.emission_energy_multiplier = 2.0 + 6.0 * absf(sin(_relogio_chefe * 20.0))
+		if _chefe_aviso <= 0.0:
+			_chefe_atira()
+		return
+	_chefe_tiro_timer -= delta
+	if _chefe_tiro_timer <= 0.0:
+		var vivos := segmentos_vivos()
+		if vivos.is_empty():
+			return
+		_segmento_atirando = vivos[_sorteio.randi_range(0, vivos.size() - 1)]
+		_chefe_aviso = 0.6
+		_chefe_tiro_timer = 1.9 if vivos.size() > 2 else 1.5
+
+
+func _chefe_atira() -> void:
+	if not is_instance_valid(_segmento_atirando):
+		return
+	var mo: StandardMaterial3D = _segmento_atirando.get_meta("mat_olho")
+	mo.emission_energy_multiplier = 2.0
+	var origem := _segmento_atirando.global_position + Vector3(0, -0.4, 0.8)
+	origem.y = 0.55
+	for dx in [-1.2, 0.0, 1.2]:
+		var t := _criar_tiro(false, origem + Vector3(dx, 0, 0))
+		_tiros_bugs.append(t)

@@ -4,8 +4,8 @@ extends SceneTree
 #
 # 1) A nave anda para a direita (ação mover_direita).
 # 2) Um tiro da Lex acerta um invasor: ele some e os pontos sobem.
-# 3) Limpar a onda avança para a onda 2 (e de novo até a 3ª, que devolve
-#    o jogo para a arena já no Castelo).
+# 3) Limpar a onda avança para a onda 2 (e de novo até a 3ª). Depois vem
+#    a nave-mãe (chefe); destruída, o jogo volta para a arena no Castelo.
 # 4) Levar um tiro inimigo reduz a vida (e com vida 0 aparece o Fim de jogo).
 #
 # Como rodar:
@@ -135,6 +135,15 @@ func _rodar() -> void:
 	await _esperar(2.0)
 	_checar(_fase.onda_atual == 3, "a onda 3 começa depois de limpar a 2")
 	_fase.forcar_limpar_onda()
+	# Desde as missões (06/12/2026): depois da 3ª onda vem a nave-mãe
+	# (chefe). Só o índice pedido leva dano (testar_chefes.gd confere a
+	# regra); aqui a gente só destrói ela para seguir.
+	await _esperar(2.4)
+	_checar(_fase.chefe_ativo and _fase.segmentos_vivos().size() == 5, "depois da 3ª onda aparece a nave-mãe chefe[0..4]")
+	_checar(current_scene == _fase, "a fase não acaba antes do chefe")
+	_checar(_fase.missao_feita("ondas"), "a missão marcou as 3 ondas")
+	_fase.forcar_destruir_chefe()
+	_checar(_fase.chefe_destruido, "a nave-mãe foi destruída")
 	# vitória: espera o aviso e a troca de cena
 	var limite := _relogio + 6.0
 	while current_scene == _fase and _relogio < limite:
@@ -143,7 +152,7 @@ func _rodar() -> void:
 	while (current_scene == null or not current_scene.has_node("GerenciadorFases")) and _relogio < limite + 4.0:
 		await process_frame
 	if current_scene == null or not current_scene.has_node("GerenciadorFases"):
-		_checar(false, "depois das 3 ondas, o jogo volta para a arena")
+		_checar(false, "depois das 3 ondas e do chefe, o jogo volta para a arena")
 		_terminar()
 		return
 	# espera o gerenciador aplicar o Progresso e ir para o Castelo

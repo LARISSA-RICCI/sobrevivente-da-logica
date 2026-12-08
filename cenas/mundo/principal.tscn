@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/menu_pausa.gd" id="26_pausa"]
 [ext_resource type="Script" path="res://scripts/ui/tutorial.gd" id="22_tutorial"]
@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" path="res://cenas/ui/cena_historia.tscn" id="24_historia"]
 [ext_resource type="Script" path="res://scripts/mundo/gerenciador_fases.gd" id="9_fases"]
 [ext_resource type="Script" path="res://scripts/mundo/gerenciador_pergaminhos.gd" id="25_pergaminhos"]
+[ext_resource type="Script" path="res://scripts/mundo/gerenciador_missoes.gd" id="28_missoes"]
 
 ; O céu, a névoa de pôr do sol e o sol ficam DENTRO de arena.tscn (nó
 ; "Ambiente"), para o editor também mostrar o clima da Vila.
@@ -79,6 +80,10 @@ script = ExtResource("9_fases")
 ; Pergaminhos coletáveis: só nasceram na fase da Vila (ver o script).
 [node name="GerenciadorPergaminhos" type="Node" parent="."]
 script = ExtResource("25_pergaminhos")
+
+; Missão de cada fase (lista de objetivos na HUD) e o chefe da fase.
+[node name="GerenciadorMissoes" type="Node" parent="."]
+script = ExtResource("28_missoes")
 
 ; Menu de pausa (Esc / P / botão "II"): Continuar e Tutorial.
 [node name="MenuPausa" type="CanvasLayer" parent="."]

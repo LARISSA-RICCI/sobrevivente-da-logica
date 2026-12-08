@@ -91,6 +91,8 @@ var _chaves_total: int = 0
 var _distancia_camera: float = 0.0
 var _alvo_camera := Vector2.ZERO
 var _nuvens_material: StandardMaterial3D
+var _missao: Array[Dictionary] = []   # {dados, feito} (dados_missoes.gd)
+var chegou_no_portal: bool = false
 
 
 # ======== O QUE CADA FASE TROCA (sobrescreva no script da fase) ========
@@ -116,6 +118,7 @@ func _ready() -> void:
 	if not Progresso.ativo:
 		# abriu esta cena direto (F6 no editor): começa do zero
 		Progresso.comecar_do_zero(DadosFases.indice_de(id_da_fase()) + 1)
+	Progresso.atalho_chefe = false   # a Trilha não tem chefe
 	_mapa = mapa()
 	altura = float(_mapa.size())
 	largura = float(_mapa[0].length())
@@ -696,6 +699,7 @@ func _criar_interface() -> void:
 	camada.add_child(_aviso)
 	_mostrar_aviso(nome_da_fase() + "\nChegue ao portal  return;", 3.0)
 	_criar_botoes_de_toque()
+	_montar_missao()
 
 
 # Botões de toque (só aparecem em celular/tablet).
@@ -750,6 +754,62 @@ func _atualizar_hud() -> void:
 	hud.atualizar_xp(Progresso.xp, Progresso.xp_necessario, Progresso.nivel)
 	hud.atualizar_tempo(Progresso.tempo)
 	_rotulo_contagem.text = "Gemas %d   Chaves %d/%d" % [Progresso.gemas, Progresso.chaves, _chaves_total]
+	_atualizar_missao()
+
+
+# ---- MISSÃO da Trilha: chegar ao portal (+ bônus de gemas e chaves) ----
+
+func _montar_missao() -> void:
+	_missao.clear()
+	for obj in DadosMissoes.da_fase(id_da_fase()):
+		var d: Dictionary = obj.duplicate()
+		if d["tipo"] == "chaves":
+			if _chaves_total <= 0:
+				continue
+			d["alvo"] = _chaves_total
+		_missao.append({"dados": d, "feito": false})
+	hud.mostrar_missao(_itens_missao())
+
+
+func _progresso_missao(d: Dictionary) -> int:
+	match str(d["tipo"]):
+		"gemas":
+			return Progresso.gemas
+		"chaves":
+			return Progresso.chaves
+		"portal":
+			return 1 if chegou_no_portal else 0
+	return 0
+
+
+func _itens_missao() -> Array:
+	var itens: Array = []
+	for m in _missao:
+		var d: Dictionary = m["dados"]
+		var t := DadosMissoes.texto(d)
+		if not m["feito"] and d["tipo"] != "portal":
+			t += " (%d/%d)" % [mini(_progresso_missao(d), int(d["alvo"])), int(d["alvo"])]
+		itens.append({"texto": t, "feito": m["feito"], "opcional": d.get("opcional", false)})
+	return itens
+
+
+func _atualizar_missao() -> void:
+	if _missao.is_empty() or hud == null:
+		return
+	for m in _missao:
+		var d: Dictionary = m["dados"]
+		if not m["feito"] and _progresso_missao(d) >= int(d["alvo"]):
+			m["feito"] = true
+			if d["tipo"] != "portal":
+				hud.mostrar_banner("Objetivo cumprido!\n" + DadosMissoes.texto(d), Color("7af07a"), 1.4)
+	hud.atualizar_missao(_itens_missao())
+
+
+func missao_feita(id: String) -> bool:
+	for m in _missao:
+		if m["dados"]["id"] == id:
+			return m["feito"]
+	return false
 
 
 func ganhar_xp(quantidade: int, onde: Vector3) -> void:
@@ -803,6 +863,8 @@ func terminar() -> void:
 		return
 	_terminou = true
 	jogadora.travada = true
+	chegou_no_portal = true
+	_atualizar_missao()
 	_mostrar_aviso("Trilha concluída!\nGemas: %d   Chaves: %d/%d" % [Progresso.gemas, Progresso.chaves, _chaves_total], 3.0)
 	await get_tree().create_timer(2.2).timeout
 	Progresso.ativo = true

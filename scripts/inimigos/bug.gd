@@ -159,6 +159,10 @@ func _respingo() -> void:
 
 func _morrer() -> void:
 	_morrendo = true
+	# Avisa quem conta os bugs derrotados (missões: "Derrote 15 bugs").
+	# Bugs de treino do tutorial (dano 0) não contam.
+	if dano > 0 and is_inside_tree():
+		get_tree().call_group("contadores_de_abates", "ao_abate", self)
 	# Solta a gema de XP (se a cena da gema foi configurada).
 	if cena_gema != null:
 		var gema := cena_gema.instantiate()
