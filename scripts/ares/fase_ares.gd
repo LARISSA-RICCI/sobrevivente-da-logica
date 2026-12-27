@@ -1095,6 +1095,9 @@ func _animar_riscos(delta: float) -> void:
 
 func _voltar_para_arena() -> void:
 	_espera_saida = -1.0
+	# Mapa da Jornada: mostra a Lex andando da Fase dos Ares até o Castelo.
+	if ProgressoJornada.ir_para_mapa_depois_de(get_tree(), id_da_fase()):
+		return
 	Progresso.guardar(jogador, Progresso.tempo, DadosFases.indice_de(id_da_fase()) + 1)
 	get_tree().change_scene_to_file(CENA_PRINCIPAL)
 

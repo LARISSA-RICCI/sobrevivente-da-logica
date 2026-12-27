@@ -20,7 +20,7 @@ CEN = os.path.join(RAIZ, "assets", "sprites", "cenario")
 ESC = 4
 
 # Paradas, em pixels da TELA (1280x720). A mesma lista está em mapa_jornada.gd.
-PARADAS = [(170, 505), (385, 405), (575, 490), (760, 370), (930, 455), (1085, 235)]
+PARADAS = [(170, 505), (385, 405), (575, 490), (760, 370), (930, 455), (1012, 352), (1092, 232)]
 
 C = {
     "grama": (104, 190, 72), "grama2": (92, 176, 64), "grama_clara": (128, 206, 88),
@@ -278,6 +278,33 @@ def marco_nave():
     ampliar(contorno(im)).save(os.path.join(SAIDA, "marco_nave.png"))
 
 
+def marco_ares():
+    im = novo(40, 36)
+    d = ImageDraw.Draw(im)
+    # ilha flutuante no céu, com moinho de vento e nuvenzinhas
+    d.ellipse([3, 27, 15, 32], fill=(255, 246, 250, 255))
+    d.ellipse([26, 29, 38, 34], fill=(255, 246, 250, 255))
+    d.polygon([(6, 22), (34, 22), (27, 30), (20, 35), (13, 30)], fill=(150, 100, 70, 255))
+    d.polygon([(13, 30), (27, 30), (20, 35)], fill=(116, 76, 56, 255))
+    d.rectangle([5, 19, 35, 23], fill=(104, 190, 72, 255))
+    d.rectangle([7, 18, 33, 20], fill=(128, 206, 88, 255))
+    # moinho
+    d.polygon([(17, 18), (23, 18), (22, 8), (18, 8)], fill=(246, 240, 226, 255))
+    d.polygon([(16, 8), (24, 8), (20, 4)], fill=(214, 70, 80, 255))
+    d.rectangle([19, 14, 21, 18], fill=(110, 72, 38, 255))
+    d.line([(20, 9), (20, 1)], fill=(250, 250, 255, 255), width=1)
+    d.line([(14, 9), (26, 9)], fill=(250, 250, 255, 255), width=1)
+    d.line([(16, 5), (24, 13)], fill=(236, 236, 250, 255), width=1)
+    d.line([(16, 13), (24, 5)], fill=(236, 236, 250, 255), width=1)
+    d.rectangle([19, 8, 21, 10], fill=(90, 60, 40, 255))
+    # cristal de vento
+    d.polygon([(29, 12), (31, 15), (29, 18), (27, 15)], fill=(80, 230, 255, 255))
+    # simbolo do infinito
+    d.ellipse([6, 8, 10, 12], outline=(90, 230, 255, 255))
+    d.ellipse([10, 8, 14, 12], outline=(255, 130, 210, 255))
+    ampliar(contorno(im)).save(os.path.join(SAIDA, "marco_ares.png"))
+
+
 def marco_castelo():
     im = novo(52, 46)
     d = ImageDraw.Draw(im)
@@ -341,6 +368,7 @@ if __name__ == "__main__":
     marco_lago()
     marco_lacos()
     marco_nave()
+    marco_ares()
     marco_castelo()
     estrela()
     cadeado()

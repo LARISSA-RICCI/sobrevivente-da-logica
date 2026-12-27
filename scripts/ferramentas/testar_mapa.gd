@@ -2,7 +2,7 @@ extends SceneTree
 # ---------------------------------------------------------------------------
 # FERRAMENTA: teste automático do MAPA DA JORNADA.
 # Confere que:
-#   - o mapa abre limpo e mostra as 6 paradas;
+#   - o mapa abre limpo e mostra as 7 paradas;
 #   - no começo só a Vila está liberada; as outras têm cadeado;
 #   - concluir uma fase grava o progresso (user://teste_mapa.cfg) e libera a próxima;
 #   - depois de concluir a Vila, a Lex anda pela trilha até a Trilha e o
@@ -61,18 +61,18 @@ func _testar_mapa_inicio() -> void:
 	var mapa := await _abrir_mapa()
 	_conferir(mapa != null and mapa.name == "MapaJornada", "o mapa abre")
 	var marcos := 0
-	for i in 6:
+	for i in mapa.MARCOS.size():
 		if mapa.find_child("Marco_" + mapa.MARCOS[i], true, false) != null:
 			marcos += 1
-	_conferir(marcos == 6, "o mapa mostra as 6 paradas (%d)" % marcos)
+	_conferir(marcos == 7, "o mapa mostra as 7 paradas (%d)" % marcos)
 	var titulo: Label = mapa.find_child("Titulo", true, false)
 	_conferir(titulo != null and titulo.text == "MAPA DA LÓGICA DE PROGRAMAÇÃO", "o título do mapa aparece")
 	_conferir(mapa.estado_da_fase(0) == "liberada", "a Vila começa liberada")
 	var trancadas := 0
-	for i in range(1, 6):
+	for i in range(1, mapa.MARCOS.size()):
 		if mapa.estado_da_fase(i) == "trancada":
 			trancadas += 1
-	_conferir(trancadas == 5, "as outras 5 fases começam trancadas (%d)" % trancadas)
+	_conferir(trancadas == 6, "as outras 6 fases começam trancadas (%d)" % trancadas)
 	var cadeado: TextureRect = mapa.find_child("Selo_castelo", true, false)
 	_conferir(cadeado != null and cadeado.texture != null, "fase trancada mostra cadeado")
 	_conferir(mapa.find_child("BotaoJogarFase", true, false) != null and mapa.find_child("BotaoMenu", true, false) != null,

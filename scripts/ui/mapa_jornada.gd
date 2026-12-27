@@ -26,16 +26,17 @@ const FONTE_TEXTO := "res://assets/fontes/PixelOperator.ttf"
 
 # Posição (na tela 1280x720) onde cada parada pisa. Igual ao gerador da arte.
 const PARADAS := [Vector2(170, 505), Vector2(385, 405), Vector2(575, 490),
-	Vector2(760, 370), Vector2(930, 455), Vector2(1085, 235)]
+	Vector2(760, 370), Vector2(930, 455), Vector2(1012, 352), Vector2(1092, 232)]
 
 const NOMES := ["Vila das Variáveis", "Trilha até o Lago", "Lago Loop",
-	"Templo dos Laços", "Nave dos Arrays", "Castelo do Algoritmo"]
-const MARCOS := ["vila", "trilha", "lago", "lacos", "nave", "castelo"]
+	"Templo dos Laços", "Nave dos Arrays", "Fase dos Ares", "Castelo do Algoritmo"]
+const MARCOS := ["vila", "trilha", "lago", "lacos", "nave", "ares", "castelo"]
 const CONCEITOS := ["Variáveis e tipos de dados (int, String, float, bool)",
 	"Sequência de passos e return;",
 	"Condicionais: if / else",
 	"Laços de repetição: for e while",
 	"Arrays e matrizes: bugs[linha][coluna]",
+	"POO: classe, encapsulamento, herança e polimorfismo",
 	"Algoritmo: juntando tudo"]
 
 var selecionada: int = 0
@@ -226,6 +227,7 @@ func _posicionar_placa(i: int) -> void:
 		2: pos = Vector2(p.x - tam.x / 2.0, p.y + 22.0)
 		3: pos = Vector2(p.x - tam.x / 2.0, p.y - 136.0 - tam.y + 4.0)
 		4: pos = Vector2(p.x - tam.x / 2.0, p.y + 22.0)
+		5: pos = Vector2(p.x - tam.x / 2.0 + 30.0, p.y + 26.0)   # Fase dos Ares: embaixo da ilha
 		_: pos = Vector2(p.x - tam.x - 118.0, p.y - 120.0)
 	pos.x = clampf(pos.x, 8.0, 1280.0 - tam.x - 8.0)
 	placa.position = pos

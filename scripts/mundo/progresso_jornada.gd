@@ -23,7 +23,7 @@ extends RefCounted
 
 const CAMINHO_CONFIG := "user://configuracoes.cfg"
 const SECAO := "jornada"
-const TOTAL := 6
+const TOTAL := 7
 
 # "static": o teste automático troca o arquivo para não mexer no de verdade.
 static var caminho_config: String = CAMINHO_CONFIG
@@ -58,7 +58,7 @@ static func esta_concluida(indice: int) -> bool:
 	return str(DadosFases.FASES[indice].get("id", "")) in concluidas()
 
 
-# Quantas fases estão liberadas (1 = só a Vila ... 6 = todas).
+# Quantas fases estão liberadas (1 = só a Vila ... 7 = todas).
 static func desbloqueadas() -> int:
 	if desbloqueadas_teste > 0:
 		return clampi(desbloqueadas_teste, 1, TOTAL)
