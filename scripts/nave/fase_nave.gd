@@ -241,8 +241,36 @@ func _criar_mundo() -> void:
 	add_child(_estrelas)
 
 	_criar_piso()
-	_criar_planetas()
-	_criar_nebulosas()
+	_criar_ceu_pintado()
+	# Hand-Painted 2D: planetas e nebulosas agora fazem parte do céu pintado.
+	# _criar_planetas()
+	# _criar_nebulosas()
+
+
+# Céu espacial pintado à mão (nebulosa, estrelas e planetas de conto de fadas),
+# grudado na câmera, bem atrás de tudo.
+func _criar_ceu_pintado() -> void:
+	var tex: Texture2D = load("res://assets/cenarios/handpainted/nave_ceu.png")
+	if tex == null:
+		return
+	var dist := 200.0
+	var alt := 2.0 * dist * tan(deg_to_rad(_camera.fov / 2.0)) * 1.15
+	var larg := alt * float(tex.get_width()) / float(tex.get_height())
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_texture = tex
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	mat.albedo_color = Color(0.92, 0.92, 1.0)
+	mat.disable_fog = true
+	var q := QuadMesh.new()
+	q.size = Vector2(larg, alt)
+	q.material = mat
+	var mi := MeshInstance3D.new()
+	mi.name = "CeuPintado"
+	mi.mesh = q
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.position = Vector3(0.0, 0.0, -dist)
+	_camera.add_child(mi)
 
 
 func _criar_piso() -> void:
@@ -256,7 +284,7 @@ func _criar_piso() -> void:
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.albedo_texture = _tex_grade()
-	mat.albedo_color = Color(1, 1, 1, 0.7)
+	mat.albedo_color = Color(1, 1, 1, 0.38)   # grade mais suave sobre o céu pintado
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	mat.uv1_scale = Vector3(18.0, 16.0, 1.0)

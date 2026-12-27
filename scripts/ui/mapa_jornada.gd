@@ -21,12 +21,22 @@ extends Control
 
 const CENA_PRINCIPAL := "res://cenas/mundo/principal.tscn"
 const PASTA := "res://assets/sprites/mapa/"
-const FONTE_TITULO := "res://assets/fontes/PressStart2P-Regular.ttf"
-const FONTE_TEXTO := "res://assets/fontes/PixelOperator.ttf"
+# Visual Hand-Painted 2D (27/12/2026): fundo pintado em estilo conto de fadas,
+# placas de pergaminho com borda dourada e letras Lilita One + Poppins.
+const PASTA_PINTADA := "res://assets/cenarios/handpainted/"
+const FONTE_TITULO := "res://assets/fontes/LilitaOne-Regular.ttf"
+const FONTE_TEXTO := "res://assets/fontes/Poppins-SemiBold.ttf"
+const DOURADO := Color(0.86, 0.66, 0.28)
+const DOURADO_CLARO := Color(1.0, 0.86, 0.48)
+const AZUL_NOITE := Color(0.12, 0.10, 0.26, 0.94)
 
-# Posição (na tela 1280x720) onde cada parada pisa. Igual ao gerador da arte.
-const PARADAS := [Vector2(170, 505), Vector2(385, 405), Vector2(575, 490),
-	Vector2(760, 370), Vector2(930, 455), Vector2(1012, 352), Vector2(1092, 232)]
+# Posição (na tela 1280x720) onde cada parada pisa, em frente ao desenho
+# pintado de cada região no fundo novo.
+const PARADAS := [Vector2(215, 545), Vector2(300, 345), Vector2(520, 535),
+	Vector2(650, 312), Vector2(935, 360), Vector2(1090, 420), Vector2(1000, 212)]
+# Tamanho da área de toque de cada parada (os desenhos agora fazem parte do fundo).
+const TAMANHOS := [Vector2(230, 170), Vector2(120, 110), Vector2(230, 130),
+	Vector2(190, 150), Vector2(150, 120), Vector2(190, 170), Vector2(210, 190)]
 
 const NOMES := ["Vila das Variáveis", "Trilha até o Lago", "Lago Loop",
 	"Templo dos Laços", "Nave dos Arrays", "Fase dos Ares", "Castelo do Algoritmo"]
@@ -65,7 +75,7 @@ var _fonte_texto: Font
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_fonte_titulo = load(FONTE_TITULO)
 	_fonte_texto = load(FONTE_TEXTO)
 	get_tree().paused = false
@@ -100,7 +110,7 @@ func _encaixar_palco() -> void:
 
 func _montar() -> void:
 	var fundo_fora := ColorRect.new()
-	fundo_fora.color = Color(0.30, 0.58, 0.22)
+	fundo_fora.color = Color(0.16, 0.30, 0.20)
 	fundo_fora.set_anchors_preset(Control.PRESET_FULL_RECT)
 	fundo_fora.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(fundo_fora)
@@ -113,11 +123,11 @@ func _montar() -> void:
 	_encaixar_palco()
 	var fundo := TextureRect.new()
 	fundo.name = "Fundo"
-	fundo.texture = load(PASTA + "fundo.png")
+	fundo.texture = load(PASTA_PINTADA + "mapa_fundo.png")
 	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	fundo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	fundo.stretch_mode = TextureRect.STRETCH_SCALE
-	fundo.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	fundo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	fundo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	palco.add_child(fundo)
 
@@ -144,13 +154,13 @@ func _montar() -> void:
 	for i in PARADAS.size():
 		var marco := TextureRect.new()
 		marco.name = "Marco_" + MARCOS[i]
-		marco.texture = load(PASTA + "marco_" + MARCOS[i] + ".png")
-		marco.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		# O desenho de cada região já está pintado no fundo; o "marco" agora é
+		# só a área de toque (invisível) em cima desse desenho.
 		marco.mouse_filter = Control.MOUSE_FILTER_STOP
 		marco.gui_input.connect(_ao_tocar_parada.bind(i))
 		palco.add_child(marco)
-		marco.position = PARADAS[i] - Vector2(marco.texture.get_width() / 2.0, marco.texture.get_height() - 14.0)
-		marco.size = marco.texture.get_size()
+		marco.size = TAMANHOS[i]
+		marco.position = PARADAS[i] - Vector2(marco.size.x / 2.0, marco.size.y - 14.0)
 		marco.pivot_offset = marco.size / 2.0
 		_marcos.append(marco)
 
@@ -160,7 +170,7 @@ func _montar() -> void:
 	for q in ["andar_frente_0", "andar_frente_1", "andar_frente_2", "andar_frente_3"]:
 		_lex_quadros.append(load("res://assets/sprites/personagem/%s.png" % q))
 	_lex.texture = load("res://assets/sprites/personagem/frente.png")
-	_lex.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_lex.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_lex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_lex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_lex.size = Vector2(44, 84)
@@ -170,7 +180,9 @@ func _montar() -> void:
 	for i in PARADAS.size():
 		var selo := TextureRect.new()
 		selo.name = "Selo_" + MARCOS[i]
-		selo.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		selo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		selo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		selo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		selo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		palco.add_child(selo)
 		_selos.append(selo)
@@ -183,29 +195,33 @@ func _montar() -> void:
 	_criar_banner()
 
 
-func _estilo_pergaminho(borda: Color, fundo: Color = Color(0.96, 0.87, 0.64, 0.97)) -> StyleBoxFlat:
+func _estilo_pergaminho(borda: Color, fundo: Color = Color(0.97, 0.90, 0.72, 0.95)) -> StyleBoxFlat:
 	var e := StyleBoxFlat.new()
 	e.bg_color = fundo
 	e.border_color = borda
-	e.set_border_width_all(4)
-	e.set_corner_radius_all(6)
-	e.shadow_color = Color(0, 0, 0, 0.28)
-	e.shadow_size = 4
-	e.shadow_offset = Vector2(0, 3)
+	e.set_border_width_all(3)
+	e.set_corner_radius_all(16)
+	e.shadow_color = Color(0.05, 0.03, 0.08, 0.40)
+	e.shadow_size = 8
+	e.shadow_offset = Vector2(0, 4)
+	e.content_margin_left = 12
+	e.content_margin_right = 12
+	e.content_margin_top = 3
+	e.content_margin_bottom = 3
 	return e
 
 
 func _criar_placa(i: int) -> void:
 	var placa := PanelContainer.new()
 	placa.name = "Placa_" + MARCOS[i]
-	placa.add_theme_stylebox_override("panel", _estilo_pergaminho(Color(0.45, 0.30, 0.14)))
+	placa.add_theme_stylebox_override("panel", _estilo_pergaminho(DOURADO))
 	placa.mouse_filter = Control.MOUSE_FILTER_STOP
 	placa.gui_input.connect(_ao_tocar_parada.bind(i))
 	var rotulo := Label.new()
 	rotulo.text = NOMES[i]
 	rotulo.add_theme_font_override("font", _fonte_texto)
-	rotulo.add_theme_font_size_override("font_size", 24)
-	rotulo.add_theme_color_override("font_color", Color(0.25, 0.15, 0.07))
+	rotulo.add_theme_font_size_override("font_size", 17)
+	rotulo.add_theme_color_override("font_color", Color(0.30, 0.17, 0.07))
 	rotulo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	placa.add_child(rotulo)
 	palco.add_child(placa)
@@ -222,13 +238,13 @@ func _posicionar_placa(i: int) -> void:
 	var p: Vector2 = PARADAS[i]
 	var pos := Vector2.ZERO
 	match i:
-		0: pos = Vector2(p.x - tam.x / 2.0, p.y + 22.0)
-		1: pos = Vector2(p.x - tam.x / 2.0, p.y - 150.0 - tam.y + 8.0)
-		2: pos = Vector2(p.x - tam.x / 2.0, p.y + 22.0)
-		3: pos = Vector2(p.x - tam.x / 2.0, p.y - 136.0 - tam.y + 4.0)
-		4: pos = Vector2(p.x - tam.x / 2.0, p.y + 22.0)
-		5: pos = Vector2(p.x - tam.x / 2.0 + 30.0, p.y + 26.0)   # Fase dos Ares: embaixo da ilha
-		_: pos = Vector2(p.x - tam.x - 118.0, p.y - 120.0)
+		0: pos = Vector2(p.x - tam.x / 2.0 + 10.0, p.y + 18.0)
+		1: pos = Vector2(p.x - tam.x / 2.0, p.y - TAMANHOS[i].y - tam.y + 2.0)
+		2: pos = Vector2(p.x - tam.x / 2.0, p.y + 18.0)
+		3: pos = Vector2(p.x - tam.x / 2.0, p.y - TAMANHOS[i].y - tam.y + 6.0)
+		4: pos = Vector2(p.x - tam.x / 2.0, p.y + 18.0)
+		5: pos = Vector2(p.x - tam.x / 2.0, p.y + 18.0)
+		_: pos = Vector2(p.x - tam.x / 2.0 + 30.0, p.y + 78.0)   # Castelo: placa embaixo, na encosta
 	pos.x = clampf(pos.x, 8.0, 1280.0 - tam.x - 8.0)
 	placa.position = pos
 
@@ -236,15 +252,17 @@ func _posicionar_placa(i: int) -> void:
 func _criar_titulo() -> void:
 	var faixa := PanelContainer.new()
 	faixa.name = "FaixaTitulo"
-	faixa.add_theme_stylebox_override("panel", _estilo_pergaminho(Color(0.55, 0.38, 0.16), Color(0.93, 0.80, 0.52, 0.98)))
+	var estilo_faixa := _estilo_pergaminho(DOURADO_CLARO, AZUL_NOITE)
+	estilo_faixa.set_corner_radius_all(22)
+	faixa.add_theme_stylebox_override("panel", estilo_faixa)
 	faixa.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var rotulo := Label.new()
 	rotulo.name = "Titulo"
 	rotulo.text = "MAPA DA LÓGICA DE PROGRAMAÇÃO"
 	rotulo.add_theme_font_override("font", _fonte_titulo)
-	rotulo.add_theme_font_size_override("font_size", 26)
-	rotulo.add_theme_color_override("font_color", Color(0.42, 0.25, 0.08))
-	rotulo.add_theme_color_override("font_outline_color", Color(1.0, 0.95, 0.78))
+	rotulo.add_theme_font_size_override("font_size", 34)
+	rotulo.add_theme_color_override("font_color", Color(1.0, 0.88, 0.52))
+	rotulo.add_theme_color_override("font_outline_color", Color(0.25, 0.14, 0.05))
 	rotulo.add_theme_constant_override("outline_size", 6)
 	rotulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	faixa.add_child(rotulo)
@@ -258,7 +276,10 @@ func _criar_titulo() -> void:
 func _criar_cartao() -> void:
 	var cartao := PanelContainer.new()
 	cartao.name = "Cartao"
-	cartao.add_theme_stylebox_override("panel", _estilo_pergaminho(Color(0.45, 0.30, 0.14), Color(0.98, 0.91, 0.72, 0.98)))
+	var estilo_cartao := _estilo_pergaminho(DOURADO, Color(0.98, 0.92, 0.76, 0.96))
+	estilo_cartao.set_corner_radius_all(24)
+	estilo_cartao.set_border_width_all(4)
+	cartao.add_theme_stylebox_override("panel", estilo_cartao)
 	cartao.position = Vector2(40, 596)
 	cartao.size = Vector2(1200, 112)
 	palco.add_child(cartao)
@@ -278,19 +299,19 @@ func _criar_cartao() -> void:
 	_cartao_nome = Label.new()
 	_cartao_nome.name = "NomeFase"
 	_cartao_nome.add_theme_font_override("font", _fonte_titulo)
-	_cartao_nome.add_theme_font_size_override("font_size", 20)
+	_cartao_nome.add_theme_font_size_override("font_size", 28)
 	_cartao_nome.add_theme_color_override("font_color", Color(0.36, 0.20, 0.06))
 	textos.add_child(_cartao_nome)
 	_cartao_conceito = Label.new()
 	_cartao_conceito.name = "Conceito"
 	_cartao_conceito.add_theme_font_override("font", _fonte_texto)
-	_cartao_conceito.add_theme_font_size_override("font_size", 26)
+	_cartao_conceito.add_theme_font_size_override("font_size", 17)
 	_cartao_conceito.add_theme_color_override("font_color", Color(0.12, 0.36, 0.52))
 	textos.add_child(_cartao_conceito)
 	_cartao_estado = Label.new()
 	_cartao_estado.name = "Estado"
 	_cartao_estado.add_theme_font_override("font", _fonte_texto)
-	_cartao_estado.add_theme_font_size_override("font_size", 22)
+	_cartao_estado.add_theme_font_size_override("font_size", 15)
 	_cartao_estado.add_theme_color_override("font_color", Color(0.35, 0.25, 0.15))
 	textos.add_child(_cartao_estado)
 
@@ -311,7 +332,7 @@ func _botao(texto: String, cor: Color) -> Button:
 	b.custom_minimum_size = Vector2(230, 76)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	b.add_theme_font_override("font", _fonte_titulo)
-	b.add_theme_font_size_override("font_size", 16)
+	b.add_theme_font_size_override("font_size", 22)
 	b.add_theme_color_override("font_color", Color(1, 0.97, 0.88))
 	b.add_theme_color_override("font_hover_color", Color(1, 1, 0.8))
 	b.add_theme_color_override("font_pressed_color", Color(1, 1, 0.8))
@@ -325,9 +346,12 @@ func _botao(texto: String, cor: Color) -> Button:
 			e.bg_color = cor.darkened(0.15)
 		elif estado == "disabled":
 			e.bg_color = Color(0.45, 0.45, 0.48)
-		e.border_color = Color(0.18, 0.10, 0.08)
-		e.set_border_width_all(4)
-		e.set_corner_radius_all(8)
+		e.border_color = DOURADO_CLARO if estado != "disabled" else Color(0.6, 0.58, 0.55)
+		e.set_border_width_all(3)
+		e.set_corner_radius_all(18)
+		e.shadow_color = Color(0.05, 0.03, 0.08, 0.35)
+		e.shadow_size = 5
+		e.shadow_offset = Vector2(0, 3)
 		b.add_theme_stylebox_override(estado, e)
 	return b
 
@@ -338,14 +362,16 @@ func _criar_banner() -> void:
 	_banner.visible = false
 	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var e := StyleBoxFlat.new()
-	e.bg_color = Color(0.20, 0.12, 0.24, 0.95)
-	e.border_color = Color(1.0, 0.84, 0.30)
-	e.set_border_width_all(4)
-	e.set_corner_radius_all(8)
+	e.bg_color = AZUL_NOITE
+	e.border_color = DOURADO_CLARO
+	e.set_border_width_all(3)
+	e.set_corner_radius_all(20)
+	e.shadow_color = Color(0.05, 0.03, 0.08, 0.45)
+	e.shadow_size = 10
 	_banner.add_theme_stylebox_override("panel", e)
 	_rotulo_banner = Label.new()
 	_rotulo_banner.add_theme_font_override("font", _fonte_titulo)
-	_rotulo_banner.add_theme_font_size_override("font_size", 18)
+	_rotulo_banner.add_theme_font_size_override("font_size", 26)
 	_rotulo_banner.add_theme_color_override("font_color", Color(1.0, 0.90, 0.45))
 	_rotulo_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var m := MarginContainer.new()
@@ -377,18 +403,19 @@ func _atualizar() -> void:
 		match estado:
 			"concluida":
 				marco.modulate = Color(1, 1, 1)
-				selo.texture = load(PASTA + "estrela.png")
+				selo.texture = load(PASTA_PINTADA + "mapa_estrela.png")
 			"liberada":
 				marco.modulate = Color(1, 1, 1)
 				selo.texture = null
 			_:
 				marco.modulate = Color(0.45, 0.45, 0.5, 0.9)
-				selo.texture = load(PASTA + "cadeado.png")
+				selo.texture = load(PASTA_PINTADA + "mapa_cadeado.png")
+		marco.self_modulate.a = 0.0   # área de toque invisível (o desenho está no fundo)
 		if selo.texture:
-			selo.size = selo.texture.get_size()
-			selo.position = PARADAS[i] + Vector2(marco.size.x / 2.0 - 22.0, -marco.size.y + 4.0)
-			if i == 5:
-				selo.position = PARADAS[i] + Vector2(marco.size.x / 2.0 - 30.0, -marco.size.y + 30.0)
+			selo.size = Vector2(40, 40)
+			selo.position = PARADAS[i] + Vector2(marco.size.x / 2.0 - 34.0, -marco.size.y + 2.0)
+			if i == 6:
+				selo.position = PARADAS[i] + Vector2(marco.size.x / 2.0 - 60.0, -marco.size.y + 60.0)
 		_placas[i].modulate = Color(1, 1, 1) if estado != "trancada" else Color(0.7, 0.7, 0.72)
 		_rotulos_placa[i].text = NOMES[i]
 	_brilho.position = PARADAS[selecionada] - Vector2(_brilho.size.x / 2.0, _brilho.size.y / 2.0 + 4.0)

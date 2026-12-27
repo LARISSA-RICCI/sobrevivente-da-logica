@@ -31,6 +31,7 @@ extends Node3D
 
 const PX := 1.0 / 32.0                          # 1 pixel da arte, em metros
 const PASTA := "res://assets/sprites/plataforma/"
+const PASTA_PINTADA := "res://assets/cenarios/handpainted/"
 const DANO_DO_BURACO := 15
 
 # Profundidade (eixo z) de cada tipo de bloco, em metros.
@@ -187,8 +188,9 @@ func _criar_ambiente() -> void:
 
 func _material_atlas() -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
-	m.albedo_texture = load(PASTA + "tiles_3d.png")
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST     # pixels nítidos
+	# Chão e plataformas com textura pintada à mão (Hand-Painted 2D).
+	m.albedo_texture = load(PASTA_PINTADA + "trilha_tiles.png")
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED         # a "luz" vem das cores
 	m.vertex_color_use_as_albedo = true
 	return m
@@ -465,9 +467,29 @@ func _frente() -> float:
 
 
 # Sprite 2D em pé no mundo 3D (os pés no ponto 'pe'), na profundidade z.
+# Enfeites pixel art que ganham versão pintada (Hand-Painted 2D) e a altura
+# dela em metros.
+const ENFEITES_PINTADOS := {
+	"arvore_verde": ["prop_arvore_vila", 4.6],
+	"arvore_rosa": ["prop_arvore_lacos", 4.4],
+	"arvore_outono": ["prop_arvore_vila", 4.2],
+	"pinheiro": ["prop_pinheiro_noite", 4.0],
+}
+
+
 func _enfeite(pai: Node3D, nomes: Array, pe: Vector3, z: float) -> void:
-	var s := criar_sprite(load(PASTA + nomes[_sorteio.randi() % nomes.size()] + ".png"))
-	s.position = Vector3(pe.x, pe.y + (s.texture.get_height() / 2.0 - 1.0) * PX, z)
+	var nome: String = nomes[_sorteio.randi() % nomes.size()]
+	var s: Sprite3D
+	if ENFEITES_PINTADOS.has(nome):
+		var info: Array = ENFEITES_PINTADOS[nome]
+		var tex: Texture2D = load(PASTA_PINTADA + info[0] + ".png")
+		s = criar_sprite(tex)
+		s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		s.pixel_size = float(info[1]) / float(tex.get_height())
+		s.position = Vector3(pe.x, pe.y + float(info[1]) / 2.0 - 0.05, z)
+	else:
+		s = criar_sprite(load(PASTA + nome + ".png"))
+		s.position = Vector3(pe.x, pe.y + (s.texture.get_height() / 2.0 - 1.0) * PX, z)
 	s.flip_h = _sorteio.randf() < 0.5 and not nomes[0].begins_with("placa")   # placa com texto não espelha
 	pai.add_child(s)
 
@@ -579,11 +601,13 @@ func _criar_fundo() -> void:
 		["arvores", 0.5, chao_px + 6, Color("173f2c"), 0.0, Color(0.84, 0.9, 1.0)],
 	]
 	_criar_ceu()
+	_criar_props_pintados()
 	var d := _distancia_camera
 	var y0 := _limitar(Vector2(0, 0)).y            # altura "normal" da câmera
 	var cam_y0 := y0 + d * sin(deg_to_rad(INCLINACAO))
 	var meia_larg := ALTURA_VISIVEL / 2.0 * 2.4     # cobre até telas bem largas (celular deitado)
 	for c in camadas:
+		continue   # Hand-Painted 2D: o panorama pintado já traz montanhas, colinas e árvores
 		var dist: float = d / c[1]                  # distância da câmera
 		var escala: float = dist / d                # quanto maior precisa ser
 		var z := d * cos(deg_to_rad(INCLINACAO)) - dist
@@ -638,16 +662,24 @@ func _painel(nome: String, canto: Vector3, tamanho: Vector2, mat: Material) -> M
 	return mi
 
 
-# O céu fica "grudado" na câmera (no 2D ele também não andava).
+# O fundo pintado fica "grudado" na câmera (como o céu antigo, ele não anda).
 func _criar_ceu() -> void:
-	var tex: Texture2D = load(PASTA + "ceu.png")
+	var tex: Texture2D = load(PASTA_PINTADA + "trilha_fundo.png")
 	var dist := 500.0
 	var alt := 2.0 * dist * tan(deg_to_rad(FOV / 2.0)) * 1.02
 	var larg := alt * 2.6
 	var mat := _material_fundo(tex, Color.WHITE)
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
-	mat.uv1_scale = Vector3(larg / (alt * tex.get_width() / tex.get_height()), 1, 1)
-	mat.uv1_offset = Vector3(0.5 - mat.uv1_scale.x / 2.0, 0, 0)
+	# cobre a tela inteira sem esticar a pintura (corta um pouco em cima/embaixo)
+	var aspecto_tex := float(tex.get_width()) / float(tex.get_height())
+	var aspecto_painel := larg / alt
+	if aspecto_painel > aspecto_tex:
+		mat.uv1_scale = Vector3(1, aspecto_tex / aspecto_painel, 1)
+		mat.uv1_offset = Vector3(0, (1.0 - mat.uv1_scale.y) * 0.35, 0)
+	else:
+		mat.uv1_scale = Vector3(aspecto_painel / aspecto_tex, 1, 1)
+		mat.uv1_offset = Vector3((1.0 - mat.uv1_scale.x) * 0.5, 0, 0)
 	var q := QuadMesh.new()
 	q.size = Vector2(larg, alt)
 	q.material = mat
@@ -656,6 +688,35 @@ func _criar_ceu() -> void:
 	mi.mesh = q
 	mi.position = Vector3(0, 0, -dist)
 	camera.add_child(mi)
+
+
+# Alguns enfeites pintados (árvores, lampiões e juncos) bem ao fundo da trilha,
+# logo atrás do cenário, para dar profundidade de conto de fadas.
+func _criar_props_pintados() -> void:
+	var props := [
+		["prop_arvore_vila", 7.0], ["prop_lampiao", 3.2], ["prop_arvore_vila", 6.0],
+		["prop_junco", 2.2], ["prop_arvore_vila", 7.5], ["prop_lampiao", 3.2],
+	]
+	var chao_y := _y_base(_mapa.size() - 3) if _mapa.size() >= 3 else 0.0
+	var x := 3.0
+	var i := 0
+	while x < largura:
+		var p: Array = props[i % props.size()]
+		var tex: Texture2D = load(PASTA_PINTADA + p[0] + ".png")
+		if tex:
+			var s := Sprite3D.new()
+			s.texture = tex
+			s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			s.shaded = false
+			s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+			var altura_m: float = p[1]
+			s.pixel_size = altura_m / float(tex.get_height())
+			s.modulate = Color(0.86, 0.88, 0.96)   # um pouco mais claro/azulado = longe
+			s.position = Vector3(x, chao_y + altura_m / 2.0 - 0.2, -3.2)
+			s.name = "PropPintado_%d" % i
+			add_child(s)
+		i += 1
+		x += 9.0 + float((i * 5) % 4)
 
 
 # ---- interface (igual à do 2D) ----

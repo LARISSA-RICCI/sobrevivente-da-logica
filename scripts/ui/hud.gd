@@ -49,6 +49,7 @@ func _ready() -> void:
 		rotulo_dica.text = "Esquerda: andar  ·  Direita: girar a câmera  ·  Botões: Pular e Chutar  ·  II: pausa e Tutorial"
 	# A dica some devagarinho depois de 10 segundos.
 	_agendar_sumico_da_dica(10.0)
+	_montar_painel_status()
 	_montar_pergaminhos()
 	_montar_missao()
 	_montar_banner()
@@ -61,16 +62,46 @@ func _ready() -> void:
 # Barra no estilo pixel art: quadradona (sem cantos redondos) e com
 # contorno escuro grosso, igual ao contorno dos sprites.
 const COR_CONTORNO := Color("26161f")
+# Visual Hand-Painted 2D: painéis arredondados, azul-noite translúcido e borda dourada suave.
+const COR_DOURADA := Color(0.95, 0.78, 0.40, 0.95)
+const COR_PAINEL := Color(0.10, 0.08, 0.22, 0.70)
+
+
+func _estilo_pintado(fundo: Color = COR_PAINEL, raio: int = 12, borda: int = 2) -> StyleBoxFlat:
+	var e := StyleBoxFlat.new()
+	e.bg_color = fundo
+	e.border_color = COR_DOURADA
+	e.set_border_width_all(borda)
+	e.set_corner_radius_all(raio)
+	e.shadow_color = Color(0.03, 0.02, 0.06, 0.35)
+	e.shadow_size = 6
+	e.shadow_offset = Vector2(0, 2)
+	return e
+
+
+# Painel atrás das barras de vida e XP, para elas se lerem bem sobre a pintura.
+func _montar_painel_status() -> void:
+	var painel := Panel.new()
+	painel.name = "PainelStatus"
+	painel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var e := _estilo_pintado(Color(0.10, 0.08, 0.22, 0.55), 16, 2)
+	painel.add_theme_stylebox_override("panel", e)
+	painel.position = Vector2(6, 4)
+	painel.size = Vector2(318, 110)
+	add_child(painel)
+	move_child(painel, 0)
 
 func _pintar_barra(barra: ProgressBar, cor: Color) -> StyleBoxFlat:
 	var preenchimento := StyleBoxFlat.new()
 	preenchimento.bg_color = cor
-	preenchimento.border_color = COR_CONTORNO
-	preenchimento.set_border_width_all(3)
+	preenchimento.border_color = Color(1, 0.92, 0.7, 0.35)
+	preenchimento.set_border_width_all(1)
+	preenchimento.set_corner_radius_all(7)
 	var fundo := StyleBoxFlat.new()
-	fundo.bg_color = Color("3a2238")
-	fundo.border_color = COR_CONTORNO
-	fundo.set_border_width_all(3)
+	fundo.bg_color = Color(0.16, 0.12, 0.26, 0.9)
+	fundo.border_color = COR_DOURADA
+	fundo.set_border_width_all(2)
+	fundo.set_corner_radius_all(8)
 	barra.add_theme_stylebox_override("fill", preenchimento)
 	barra.add_theme_stylebox_override("background", fundo)
 	return preenchimento
@@ -283,11 +314,8 @@ class CaixaMarcar extends Control:
 func _montar_missao() -> void:
 	_painel_missao = PanelContainer.new()
 	_painel_missao.name = "PainelMissao"
-	var estilo := StyleBoxFlat.new()
-	estilo.bg_color = Color(0.15, 0.086, 0.12, 0.62)
-	estilo.border_color = Color(0.15, 0.086, 0.12, 0.9)
-	estilo.set_border_width_all(2)
-	estilo.set_content_margin_all(8)
+	var estilo := _estilo_pintado(Color(0.10, 0.08, 0.22, 0.68), 14, 2)
+	estilo.set_content_margin_all(10)
 	_painel_missao.add_theme_stylebox_override("panel", estilo)
 	_painel_missao.position = Vector2(12, 116)
 	_painel_missao.custom_minimum_size = Vector2(300, 0)
@@ -448,10 +476,7 @@ func _montar_chefe() -> void:
 	_codigo_chefe.name = "CodigoChefe"
 	_codigo_chefe.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_codigo_chefe.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var estilo := StyleBoxFlat.new()
-	estilo.bg_color = Color(0.06, 0.04, 0.08, 0.78)
-	estilo.border_color = Color(0.15, 0.086, 0.12, 1)
-	estilo.set_border_width_all(2)
+	var estilo := _estilo_pintado(Color(0.06, 0.05, 0.14, 0.80), 12, 2)
 	estilo.set_content_margin_all(6)
 	_codigo_chefe.add_theme_stylebox_override("normal", estilo)
 	_codigo_chefe.add_theme_color_override("font_color", Color("7af0e0"))

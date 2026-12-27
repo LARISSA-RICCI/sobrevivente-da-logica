@@ -132,6 +132,21 @@ func _montar_interface() -> void:
 	if DisplayServer.is_touchscreen_available():
 		_botao_pausa.custom_minimum_size = Vector2(84, 72)   # dedo é maior que o mouse
 	_botao_pausa.pressed.connect(abrir)
+	# Visual Hand-Painted 2D: botão redondo azul-noite com borda dourada.
+	for estado in ["normal", "hover", "pressed", "focus"]:
+		var eb := StyleBoxFlat.new()
+		eb.bg_color = Color(0.10, 0.08, 0.22, 0.78)
+		if estado == "hover":
+			eb.bg_color = Color(0.20, 0.16, 0.38, 0.88)
+		elif estado == "pressed":
+			eb.bg_color = Color(0.30, 0.22, 0.48, 0.92)
+		eb.border_color = Color(0.95, 0.78, 0.40, 0.95)
+		eb.set_border_width_all(2)
+		eb.set_corner_radius_all(14)
+		eb.shadow_color = Color(0.03, 0.02, 0.06, 0.35)
+		eb.shadow_size = 5
+		_botao_pausa.add_theme_stylebox_override(estado, eb)
+	_botao_pausa.add_theme_color_override("font_color", Color(1.0, 0.90, 0.60))
 	raiz.add_child(_botao_pausa)
 
 	# Painel da pausa: fundo escuro + caixa no meio.
@@ -148,10 +163,12 @@ func _montar_interface() -> void:
 
 	var caixa := PanelContainer.new()
 	var estilo := StyleBoxFlat.new()
-	estilo.bg_color = COR_CAIXA
-	estilo.border_color = COR_CONTORNO
-	estilo.set_border_width_all(4)
-	estilo.border_width_bottom = 8
+	estilo.bg_color = Color(0.11, 0.09, 0.24, 0.96)
+	estilo.border_color = Color(0.95, 0.78, 0.40, 0.95)
+	estilo.set_border_width_all(3)
+	estilo.set_corner_radius_all(22)
+	estilo.shadow_color = Color(0.02, 0.01, 0.05, 0.5)
+	estilo.shadow_size = 14
 	estilo.set_content_margin_all(28)
 	caixa.add_theme_stylebox_override("panel", estilo)
 	caixa.custom_minimum_size = Vector2(380, 0)
