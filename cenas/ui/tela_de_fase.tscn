@@ -178,7 +178,7 @@ theme_override_constants/margin_top = 14
 theme_override_constants/margin_right = 32
 theme_override_constants/margin_bottom = 12
 
-[node name="Linha" type="HBoxContainer" parent="Raiz/Painel/Margem"]
+[node name="Linha" type="BoxContainer" parent="Raiz/Painel/Margem"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 24
@@ -309,7 +309,7 @@ mouse_filter = 2
 theme_override_constants/separation = 16
 alignment = 1
 
-[node name="Botoes" type="HBoxContainer" parent="Raiz/Capa/AreaBaixo"]
+[node name="Botoes" type="BoxContainer" parent="Raiz/Capa/AreaBaixo"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 28
