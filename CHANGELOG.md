@@ -8,6 +8,13 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 ## [Unreleased]
 
 ### Alterado
+- **Hand-Painted 2D, segunda leva: mapa, trilha, nave e HUD** (27/12/2026, continuação do pedido da Larissa de levar o visual de pintura digital para o jogo inteiro).
+  - **Mapa da Jornada:** o fundo pixel art virou uma pintura de conto de fadas inspirada no "Mapa da Lógica de Programação", com a trilha de terra ligando a Vila das Variáveis, a Trilha até o Lago, o Lago Loop, o Templo dos Laços, a Nave dos Arrays (numa noite estrelada), as ilhas flutuantes dos Ares e o Castelo do Algoritmo no alto. As paradas agora são os próprios desenhos pintados (continuam clicáveis). Título em faixa azul-noite com borda dourada, placas e painel de baixo em pergaminho arredondado com borda dourada, botões arredondados, estrelas e cadeados dourados pintados e letras Lilita One + Poppins.
+  - **Trilha até o Lago:** panorama pintado ao fundo (céu de pôr do sol, montanhas, colinas e árvores), chão de grama e terra pintados à mão, pontes de madeira e blocos de pedra pintados, árvores pintadas no cenário e alguns enfeites pintados ao fundo. Pulo, plataformas, joaninhas e portal continuam iguais.
+  - **Nave dos Arrays:** céu espacial pintado à mão, com nebulosa, estrelas brilhantes e planetas de conto de fadas, e a grade da pista mais suave. A Lex continua sentada no cockpit e a jogabilidade não mudou.
+  - **HUD:** barras de vida e XP com cantos arredondados e borda dourada sobre um painel azul-noite translúcido, caixa de missão e caixa de código do chefe arredondadas com borda dourada, botão de pausa e painel de pausa no mesmo estilo.
+  - Arte nova em `assets/cenarios/handpainted/` (`mapa_fundo.png`, `mapa_estrela.png`, `mapa_cadeado.png`, `trilha_fundo.png`, `trilha_tiles.png`, `nave_ceu.png`).
+
 - **Cenários Hand-Painted 2D** (26/12/2026, pedido da Larissa: mudar o visual do jogo inteiro para pintura digital, com texturas artesanais e clima de conto de fadas).
   - **Céu e chão pintados** na Vila das Variáveis, no Lago Loop, nos Laços de Repetição, na Fase dos Ares e no Castelo do Algoritmo. O céu vira um panorama pintado à mão e o chão recebe a textura da fase (`assets/shaders/chao_pintado.gdshader`), repetida sem emenda.
   - **Lago, Laços e Castelo** ganham cenário próprio: a decoração da Vila fica escondida e entram a pintura da fase em pé ao fundo e enfeites pintados (lampiões, juncos, árvores, colunas, tochas e pinheiros). O laguinho da Vila fica desligado nessas fases, para os bugs não afundarem num lago invisível.
