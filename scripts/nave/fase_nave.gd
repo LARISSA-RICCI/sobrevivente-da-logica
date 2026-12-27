@@ -1013,6 +1013,9 @@ func _physics_process(delta: float) -> void:
 		_espera_saida -= delta
 		if _espera_saida <= 0.0:
 			if _terminou:
+				# Mapa da Jornada: mostra a Lex andando da Nave até o Castelo.
+				if ProgressoJornada.ir_para_mapa_depois_de(get_tree(), id_da_fase()):
+					return
 				Progresso.ativo = true
 				get_tree().paused = false
 				get_tree().change_scene_to_file(CENA_PRINCIPAL)

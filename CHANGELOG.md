@@ -8,6 +8,15 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 ## [Unreleased]
 
 ### Adicionado
+- **Mapa da Jornada** (26/12/2026, pedido da Larissa: um mapa estilo overworld, como no Mario World, mostrando para onde a Lex vai depois de cada fase). Inspirado na arte "Mapa da Lógica de Programação".
+  - Mapa de cima em pixel art: grama, laguinhos, arvorezinhas e uma trilha de terra ligando as 6 paradas, cada uma com seu desenho: **Vila das Variáveis**, **Trilha até o Lago** (placa `return;`), **Lago Loop** (lago com píer e semáforo), **Templo dos Laços**, **Nave dos Arrays** (portal espacial) e o **Castelo do Algoritmo** no alto. Faixa de título "MAPA DA LÓGICA DE PROGRAMAÇÃO" e, embaixo, um cartão com o nome da fase escolhida, o conceito e os botões **Jogar Fase** e **Voltar ao Menu**.
+  - Fase concluída ganha estrelinha dourada; a próxima fica liberada com brilho pulsando; as seguintes ficam apagadas, com cadeado.
+  - **Entre as fases:** ao terminar uma fase, em vez de pular direto para a próxima, o jogo abre o mapa e a Lex anda pela trilha até a fase nova, com o aviso "Nova fase desbloqueada: ...!". A vida, o XP e o tempo da partida continuam valendo.
+  - **No título:** botão **Mapa** (ou tecla M) ao lado de Jogar e Tutorial. Pelo mapa dá para jogar de novo qualquer fase já liberada.
+  - **Controles:** clique ou toque numa parada; setas ou A/D passeiam pelas fases liberadas; Enter/Espaço joga; Esc volta ao menu. No celular em pé o mapa é reduzido e centralizado.
+  - **Progresso salvo** em `user://configuracoes.cfg` (seção `[jornada]`): fases concluídas e até onde a jornada foi liberada.
+  - **Atalho:** `?mapa=1` ou `--mapa` abre o mapa direto; `?mapa=1&desbloqueadas=4` (ou `--desbloqueadas=4`) mostra o mapa com 4 fases liberadas, só para olhar, sem gravar. Os atalhos `?fase=`, `?chefe=1`, `?tutorial=1` e `?historia=1` continuam iguais.
+  - Código: `cenas/ui/mapa_jornada.tscn`, `scripts/ui/mapa_jornada.gd`, `scripts/mundo/progresso_jornada.gd`; arte gerada por `scripts/ferramentas/gerar_mapa_jornada.py`. Teste: `scripts/ferramentas/testar_mapa.gd`. Prints: `docs/imagens/mapa-jornada.png`, `mapa-jornada-progresso.png`, `mapa-jornada-celular.png`, `mapa-jornada-titulo.png`.
 - **Missões e um chefe por fase** (07/12/2026, pedido da Larissa: quem joga não sabia qual era o objetivo e os conceitos ficavam só nos cartões).
   - **Checklist de MISSÃO na HUD** (canto esquerdo), com 2 a 4 objetivos que se marcam sozinhos. Os mesmos objetivos aparecem na tela de apresentação da fase. Ao cumprir um, sai o aviso *Objetivo cumprido!*. A fase só termina quando tudo estiver feito.
     - **Vila:** pegue os 4 pergaminhos, chegue ao nível 3, derrote o chefe.

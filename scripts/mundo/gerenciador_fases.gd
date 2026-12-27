@@ -75,6 +75,32 @@ func _ready() -> void:
 
 
 func _comecar() -> void:
+	ProgressoJornada.ler_atalho(get_tree())
+	# Veio do MAPA DA JORNADA: começa a fase que a jogadora escolheu lá.
+	if ProgressoJornada.fase_escolhida >= 0:
+		var escolhida := ProgressoJornada.fase_escolhida
+		ProgressoJornada.fase_escolhida = -1
+		titulo_ja_mostrado = true
+		if Progresso.ativo:
+			# Continuando a partida depois de concluir a fase anterior.
+			Progresso.aplicar(jogador)
+			principal.tempo_decorrido = Progresso.tempo
+		else:
+			# Veio do menu: começa a fase no tempo/nível em que ela costuma começar.
+			var dados_escolhida: Dictionary = DadosFases.FASES[escolhida]
+			principal.tempo_decorrido = dados_escolhida["comeca_no_tempo"]
+			while jogador.nivel < int(dados_escolhida.get("comeca_no_nivel", 1)):
+				jogador._subir_de_nivel()
+			jogador.emitir_estado()
+		await _ir_para_fase(escolhida)
+		return
+	# Pediram o mapa: atalho ?mapa=1 / --mapa, ou botão Mapa do título.
+	if ProgressoJornada.pedido_mapa:
+		ProgressoJornada.pedido_mapa = false
+		ProgressoJornada.viagem = false
+		titulo_ja_mostrado = true
+		get_tree().change_scene_to_file("res://cenas/ui/mapa_jornada.tscn")
+		return
 	# Voltando de uma fase de plataforma: devolve vida/XP/tempo e segue.
 	if Progresso.ativo:
 		Progresso.aplicar(jogador)
@@ -103,6 +129,10 @@ func _comecar() -> void:
 		await tela_de_fase.mostrar(DadosFases.TITULO)
 		tela_de_fase.com_botao_tutorial = false
 		_tutorial_pedido = tela_de_fase.pediu_tutorial
+		if tela_de_fase.pediu_mapa:
+			ProgressoJornada.viagem = false
+			get_tree().change_scene_to_file("res://cenas/ui/mapa_jornada.tscn")
+			return
 		_ocupado = false
 	await _ir_para_fase(0)
 
@@ -117,14 +147,14 @@ func _process(_delta: float) -> void:
 	var missoes := _missoes()
 	if missoes != null and missoes.tem_missao():
 		if missoes.missao_completa():
-			_ir_para_fase(proxima)
+			_concluir_fase_e_seguir(proxima)
 		elif fase_atual == 0 and _vila_espera_pergaminhos() and not _pergaminhos().todos_coletados():
 			_avisar_pergaminhos_faltando(DadosFases.FASES[proxima])
 		return
 	# Vila sem gerenciador de missões: só avança com os pergaminhos.
 	if fase_atual == 0 and _vila_espera_pergaminhos():
 		if _pergaminhos().todos_coletados() and not _pergaminhos().card_aberto():
-			_ir_para_fase(proxima)
+			_concluir_fase_e_seguir(proxima)
 		else:
 			_avisar_pergaminhos_faltando(DadosFases.FASES[proxima])
 		return
@@ -132,7 +162,24 @@ func _process(_delta: float) -> void:
 	var chegou_no_tempo: bool = principal.tempo_decorrido >= dados["comeca_no_tempo"]
 	var chegou_no_nivel: bool = jogador.nivel >= dados["comeca_no_nivel"]
 	if chegou_no_tempo or chegou_no_nivel:
+		_concluir_fase_e_seguir(proxima)
+
+
+# A fase atual terminou: marca no progresso da jornada e abre o MAPA DA
+# JORNADA, onde a Lex anda pela trilha até a próxima fase. Quem escolhe
+# "Jogar Fase" lá é que começa a próxima. Testes e ferramentas de print
+# (pular_telas_de_fase) continuam indo direto para a próxima fase.
+func _concluir_fase_e_seguir(proxima: int) -> void:
+	ProgressoJornada.marcar_concluida(fase_atual)
+	if not mostrar_telas or not ProgressoJornada.mapa_entre_fases(get_tree()):
 		_ir_para_fase(proxima)
+		return
+	_ocupado = true
+	Progresso.guardar(jogador, principal.tempo_decorrido, proxima)
+	ProgressoJornada.avanco_de = fase_atual
+	ProgressoJornada.viagem = true
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://cenas/ui/mapa_jornada.tscn")
 
 
 func _ir_para_fase(indice: int) -> void:

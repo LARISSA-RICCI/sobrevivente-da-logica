@@ -33,6 +33,8 @@ signal fechou   # avisa quando a jogadora fechou a tela
 # fica true; o gerenciador de fases roda o tutorial depois da Fase 1.
 var com_botao_tutorial: bool = false
 var pediu_tutorial: bool = false
+# Botão "Mapa" (só na tela de título): abre o Mapa da Jornada.
+var pediu_mapa: bool = false
 
 @export var duracao_fade: float = 0.45    # segundos do "aparecer/sumir"
 @export var espera_minima: float = 0.6    # evita pular a tela sem querer
@@ -60,6 +62,7 @@ var _modo_capa: bool = false             # true = tela de título com vídeo
 @onready var rotulo_capa_dica: Label = $Raiz/Capa/AreaBaixo/PainelDica/Dica
 @onready var _botao_jogar: Button = $Raiz/Capa/AreaBaixo/Botoes/BotaoJogar
 @onready var _botao_tutorial: Button = $Raiz/Capa/AreaBaixo/Botoes/BotaoTutorial
+@onready var _botao_mapa: Button = $Raiz/Capa/AreaBaixo/Botoes/BotaoMapa
 var rotulo_objetivos: Label   # "MISSÃO: • ... • ..." (dados_missoes.gd)
 
 
@@ -76,6 +79,7 @@ func _ready() -> void:
 	textos.move_child(rotulo_objetivos, rotulo_continuar.get_index())
 	_botao_jogar.pressed.connect(_fechar)
 	_botao_tutorial.pressed.connect(_abrir_tutorial)
+	_botao_mapa.pressed.connect(_abrir_mapa)
 	# Se a janela mudar de tamanho (ex.: celular girando), encaixa de novo.
 	raiz.resized.connect(_ao_redimensionar)
 	# O "Continuar" / a dica da capa ficam piscando devagar.
@@ -122,7 +126,7 @@ func _preencher_capa(dados: Dictionary) -> void:
 	poster.visible = true
 	rotulo_capa_nome.text = "SOBREVIVENTE\nDA LÓGICA"
 	rotulo_capa_conceito.text = dados.get("conceito", "")
-	rotulo_capa_dica.text = "Enter ou toque para jogar  |  T para o tutorial"
+	rotulo_capa_dica.text = "Enter ou toque para jogar  |  T para o tutorial  |  M para o mapa"
 	var caminho_video := str(dados.get("video", ""))
 	var stream: VideoStream = load(caminho_video) if caminho_video != "" else null
 	if stream != null:
@@ -205,9 +209,11 @@ func _encaixar_video() -> void:
 	poster.position = posicao
 	poster.size = Vector2(lado, lado)
 	# Botões grandes o bastante para o dedo, mas cabem mesmo em tela estreita.
-	var largura_botao := clampf((tela.x - 100.0) * 0.5, 200.0, 300.0)
+	# Três botões (Jogar, Mapa, Tutorial) lado a lado, grandes para o dedo.
+	var largura_botao := clampf((tela.x - 110.0) / 3.0, 120.0, 250.0)
 	_botao_jogar.custom_minimum_size = Vector2(largura_botao, 92)
 	_botao_tutorial.custom_minimum_size = Vector2(largura_botao, 92)
+	_botao_mapa.custom_minimum_size = Vector2(largura_botao, 92)
 
 
 func _parar_video() -> void:
@@ -221,7 +227,9 @@ func _parar_video() -> void:
 func mostrar(dados: Dictionary) -> void:
 	preencher(dados)
 	pediu_tutorial = false
+	pediu_mapa = false
 	_botao_tutorial.visible = _modo_capa and com_botao_tutorial
+	_botao_mapa.visible = _modo_capa and com_botao_tutorial
 	_botao_jogar.visible = _modo_capa
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE   # solta o mouse para poder clicar
@@ -265,6 +273,10 @@ func _input(evento: InputEvent) -> void:
 		or (evento is InputEventScreenTouch and evento.pressed)
 	if apertou and _no_botao_da_capa(evento):
 		return   # deixa o próprio botão receber o clique/toque
+	if apertou and evento is InputEventKey and evento.keycode == KEY_M and _botao_mapa.visible:
+		get_viewport().set_input_as_handled()
+		_abrir_mapa()
+		return
 	if apertou and evento is InputEventKey and evento.keycode == KEY_T and _botao_tutorial.visible:
 		get_viewport().set_input_as_handled()
 		_abrir_tutorial()
@@ -273,6 +285,14 @@ func _input(evento: InputEvent) -> void:
 		get_viewport().set_input_as_handled()   # o jogo não recebe esse toque
 		if _pode_fechar:
 			_fechar()
+
+
+func _abrir_mapa() -> void:
+	if not _esperando:
+		return
+	pediu_mapa = true
+	_pode_fechar = true
+	_fechar()
 
 
 func _abrir_tutorial() -> void:
@@ -293,5 +313,7 @@ func _no_botao_da_capa(evento: InputEvent) -> bool:
 	if _botao_tutorial.visible and _botao_tutorial.get_global_rect().has_point(ponto):
 		return true
 	if _botao_jogar.visible and _botao_jogar.get_global_rect().has_point(ponto):
+		return true
+	if _botao_mapa.visible and _botao_mapa.get_global_rect().has_point(ponto):
 		return true
 	return false

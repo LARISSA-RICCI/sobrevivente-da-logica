@@ -287,6 +287,7 @@ func _ao_fim_da_comemoracao() -> void:
 	# Última fase (Castelo): tela de vitória.
 	if gerenciador_fases.fase_atual >= DadosFases.FASES.size() - 1 and not _vitoria_mostrada:
 		_vitoria_mostrada = true
+		ProgressoJornada.marcar_concluida(gerenciador_fases.fase_atual)
 		get_tree().paused = true
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		hud.mostrar_vitoria(principal.tempo_decorrido, jogador.nivel)

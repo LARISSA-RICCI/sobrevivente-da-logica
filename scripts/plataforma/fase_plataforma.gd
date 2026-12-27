@@ -867,6 +867,9 @@ func terminar() -> void:
 	_atualizar_missao()
 	_mostrar_aviso("Trilha concluída!\nGemas: %d   Chaves: %d/%d" % [Progresso.gemas, Progresso.chaves, _chaves_total], 3.0)
 	await get_tree().create_timer(2.2).timeout
+	# Mapa da Jornada: mostra a Lex andando da Trilha até o Lago.
+	if ProgressoJornada.ir_para_mapa_depois_de(get_tree(), id_da_fase()):
+		return
 	Progresso.ativo = true
 	get_tree().change_scene_to_file("res://cenas/mundo/principal.tscn")
 
