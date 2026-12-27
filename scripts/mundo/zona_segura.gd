@@ -33,6 +33,11 @@ const RAIO_DECK := 2.6
 # verdade quando entram no lago.
 const RAIO_AGUA := 0.92
 
+# O laguinho só existe na Vila. Nos cenários pintados do Lago, dos Laços e
+# do Castelo (scripts/mundo/cenario_pintado.gd) ele fica desligado, para os
+# bugs não afundarem num lago invisível.
+static var lago_da_vila_ativo: bool = true
+
 
 # Distância "elíptica" até o centro: 1.0 = exatamente na borda da água.
 static func distancia_elipse(pos: Vector3) -> float:
@@ -41,17 +46,23 @@ static func distancia_elipse(pos: Vector3) -> float:
 
 # Em qualquer parte do laguinho (água + deck), incluindo a beirada.
 static func no_lago(pos: Vector3) -> bool:
+	if not lago_da_vila_ativo:
+		return false
 	return distancia_elipse(pos) <= 1.0
 
 
 # Em cima do deck de madeira (ilha seca).
 static func no_deck(pos: Vector3) -> bool:
+	if not lago_da_vila_ativo:
+		return false
 	var d := Vector2(pos.x - CENTRO.x, pos.z - CENTRO.z)
 	return d.length() <= RAIO_DECK
 
 
 # Dentro da água de verdade (não é deck e não é só a espuma da beirada).
 static func na_agua(pos: Vector3) -> bool:
+	if not lago_da_vila_ativo:
+		return false
 	return distancia_elipse(pos) <= RAIO_AGUA and not no_deck(pos)
 
 
@@ -62,6 +73,8 @@ static func proibida_para_spawn(pos: Vector3) -> bool:
 
 # Empurra um ponto para logo fora do lago (plano B se o sorteio cair dentro).
 static func empurrar_para_fora(pos: Vector3) -> Vector3:
+	if not lago_da_vila_ativo:
+		return pos
 	var d := distancia_elipse(pos)
 	if d >= 1.12:
 		return Vector3(pos.x, 0.0, pos.z)
@@ -76,4 +89,6 @@ static func empurrar_para_fora(pos: Vector3) -> Vector3:
 
 # Perto o bastante para mostrar o aviso da HUD.
 static func perto_do_lago(pos: Vector3) -> bool:
+	if not lago_da_vila_ativo:
+		return false
 	return distancia_elipse(pos) <= 1.7

@@ -26,6 +26,7 @@ const TEX_PULAR := preload("res://assets/sprites/ui/botao_pular.png")
 const FONTE := preload("res://assets/fontes/PressStart2P-Regular.ttf")
 const FONTE_TEXTO := preload("res://assets/fontes/PixelOperator.ttf")
 
+const PASTA_PINTURA := "res://assets/cenarios/handpainted/"
 const CRISTAIS_META := 6
 const INIMIGOS_META := 12
 const MAX_INIMIGOS := 5
@@ -127,7 +128,9 @@ func _criar_ceu() -> void:
 	var env := Environment.new()
 	var ceu := Sky.new()
 	var mat := PanoramaSkyMaterial.new()
-	mat.panorama = _textura_ceu()
+	# Céu pintado à mão (Hand-Painted 2D): panorama 360° da pintura da fase.
+	var ceu_pintado: Texture2D = load(PASTA_PINTURA + "ares_ceu.png")
+	mat.panorama = ceu_pintado if ceu_pintado else _textura_ceu()
 	ceu.sky_material = mat
 	env.background_mode = Environment.BG_SKY
 	env.sky = ceu
@@ -172,6 +175,12 @@ func _criar_ceu() -> void:
 	var mm := StandardMaterial3D.new()
 	mm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mm.albedo_color = Color(1.0, 0.9, 0.92)
+	var nuvens_pintadas: Texture2D = load(PASTA_PINTURA + "ares_chao.png")
+	if nuvens_pintadas:
+		mm.albedo_texture = nuvens_pintadas
+		mm.albedo_color = Color(1.0, 0.86, 0.84)
+		mm.uv1_scale = Vector3(14, 14, 14)
+		mm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	mar.material_override = mm
 	mar.position = Vector3(0, -26, 0)
 	add_child(mar)
@@ -181,12 +190,14 @@ func _criar_ceu() -> void:
 		var dist := _sorteio.randf_range(18.0, 150.0)
 		n.position = Vector3(cos(ang) * dist, _sorteio.randf_range(-24.0, -9.0), sin(ang) * dist)
 		add_child(n)
+		n.visible = false   # as nuvens agora estão pintadas no céu e no mar de nuvens
 		_nuvens.append(n)
 	# nuvens altas passando
 	for i in 10:
 		var n := _nuvem(randf_range(2.0, 4.0))
 		n.position = Vector3(_sorteio.randf_range(-90, 90), _sorteio.randf_range(14, 26), _sorteio.randf_range(-120, 40))
 		add_child(n)
+		n.visible = false   # as nuvens agora estão pintadas no céu e no mar de nuvens
 		_nuvens.append(n)
 
 
@@ -229,11 +240,46 @@ func _mat(cor: Color, brilho := Color(0, 0, 0), energia := 0.0, alfa := 1.0) -> 
 	return InimigoAr.material(cor, brilho, energia, alfa)
 
 
+# Material com textura de pintura digital (Hand-Painted 2D). Se a imagem
+# faltar, volta para a cor lisa antiga.
+func _pintado(arquivo: String, cor_reserva: Color, escala: float, tom := Color.WHITE) -> StandardMaterial3D:
+	var tex: Texture2D = load(PASTA_PINTURA + arquivo)
+	if tex == null:
+		return _mat(cor_reserva)
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = tex
+	m.albedo_color = tom
+	m.roughness = 0.9
+	# sem sombreamento: a luz alaranjada do pôr do sol deixava a grama pintada amarela
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	m.uv1_triplanar = true
+	m.uv1_scale = Vector3.ONE / escala
+	return m
+
+
+func _sprite_pintado(pai: Node3D, arquivo: String, pos: Vector3, altura_m: float) -> Sprite3D:
+	var s := Sprite3D.new()
+	s.texture = load(PASTA_PINTURA + arquivo)
+	if s.texture == null:
+		return null
+	s.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	s.alpha_scissor_threshold = 0.4
+	s.shaded = false
+	s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	s.pixel_size = altura_m / float(s.texture.get_height())
+	s.position = pos + Vector3(0, altura_m / 2.0, 0)
+	pai.add_child(s)
+	return s
+
+
 func _criar_ilhas() -> void:
-	var grama := _mat(Color(0.36, 0.78, 0.36))
-	var grama_clara := _mat(Color(0.5, 0.88, 0.42))
-	var terra := _mat(Color(0.62, 0.42, 0.3))
-	var pedra := _mat(Color(0.5, 0.38, 0.36))
+	var grama := _pintado("ares_chao.png", Color(0.36, 0.78, 0.36), 3.0)
+	var grama_clara := _pintado("ares_chao.png", Color(0.5, 0.88, 0.42), 3.0, Color(1.0, 0.95, 0.85))
+	var terra := _pintado("ares_rocha.png", Color(0.62, 0.42, 0.3), 2.5)
+	var pedra := _pintado("ares_rocha.png", Color(0.5, 0.38, 0.36), 2.5, Color(0.86, 0.8, 0.84))
 	for i in ILHAS.size():
 		var ilha: Dictionary = ILHAS[i]
 		var c: Vector3 = ilha["c"]
@@ -334,9 +380,9 @@ func _pontas_da_ponte(p: Array) -> Array:
 
 
 func _criar_pontes() -> void:
-	var madeira := _mat(Color(0.72, 0.48, 0.26))
-	var madeira_escura := _mat(Color(0.55, 0.35, 0.2))
-	var corda := _mat(Color(0.92, 0.82, 0.55))
+	var madeira := _pintado("lago_chao.png", Color(0.72, 0.48, 0.26), 1.0)
+	var madeira_escura := _pintado("lago_chao.png", Color(0.55, 0.35, 0.2), 1.0, Color(0.8, 0.68, 0.6))
+	var corda := _pintado("lago_chao.png", Color(0.92, 0.82, 0.55), 1.0, Color(1.0, 0.9, 0.7))
 	for p in PONTES:
 		var pontas := _pontas_da_ponte(p)
 		var ini: Vector3 = pontas[0]
@@ -478,6 +524,12 @@ func _criar_moinho(pos: Vector3, escala: float) -> void:
 		InimigoAr.peca(pa, BoxMesh.new(), _mat(Color(0.98, 0.98, 1.0)), Vector3(0, 1.8, 0), Vector3(0.55, 3.0, 0.08))
 		InimigoAr.peca(pa, BoxMesh.new(), _mat(Color(0.55, 0.36, 0.22)), Vector3(0.32, 1.8, 0), Vector3(0.08, 3.0, 0.1))
 	_moinhos.append(helice)
+	var pintura_moinho := _sprite_pintado(m, "prop_moinho.png", Vector3.ZERO, 8.2)
+	if pintura_moinho:
+		for filho in m.get_children():
+			if filho != pintura_moinho and filho is MeshInstance3D:
+				filho.visible = false
+		helice.visible = false
 	var corpo := StaticBody3D.new()
 	corpo.collision_layer = 1
 	var col := CollisionShape3D.new()
@@ -505,6 +557,11 @@ func _criar_arvore(pos: Vector3, escala: float) -> void:
 	InimigoAr.peca(a, InimigoAr.esfera(1.3, 8, 5), copa, Vector3(0, 2.7, 0), Vector3(1, 0.85, 1))
 	InimigoAr.peca(a, InimigoAr.esfera(0.9, 8, 5), _mat(Color(0.42, 0.82, 0.45)), Vector3(0.6, 2.3, 0.3))
 	InimigoAr.peca(a, InimigoAr.esfera(0.8, 8, 5), copa, Vector3(-0.6, 2.4, -0.2))
+	var pintura_arvore := _sprite_pintado(a, "prop_arvore_ceu.png", Vector3.ZERO, 4.2)
+	if pintura_arvore:
+		for filho in a.get_children():
+			if filho != pintura_arvore and filho is MeshInstance3D:
+				filho.visible = false
 
 
 # ======================= JOGADOR E INTERFACE =======================

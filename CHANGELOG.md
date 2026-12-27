@@ -8,6 +8,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 ## [Unreleased]
 
 ### Alterado
+- **Cenários Hand-Painted 2D** (26/12/2026, pedido da Larissa: mudar o visual do jogo inteiro para pintura digital, com texturas artesanais e clima de conto de fadas).
+  - **Céu e chão pintados** na Vila das Variáveis, no Lago Loop, nos Laços de Repetição, na Fase dos Ares e no Castelo do Algoritmo. O céu vira um panorama pintado à mão e o chão recebe a textura da fase (`assets/shaders/chao_pintado.gdshader`), repetida sem emenda.
+  - **Lago, Laços e Castelo** ganham cenário próprio: a decoração da Vila fica escondida e entram a pintura da fase em pé ao fundo e enfeites pintados (lampiões, juncos, árvores, colunas, tochas e pinheiros). O laguinho da Vila fica desligado nessas fases, para os bugs não afundarem num lago invisível.
+  - **Fase dos Ares:** ilhas com grama e rocha pintadas, mar de nuvens pintado, moinho e árvores em pintura. A jogabilidade, as missões e os chefes continuam iguais.
+  - Arte em `assets/cenarios/handpainted/`. Código: `scripts/mundo/cenario_pintado.gd`, `scripts/mundo/arena.gd`, `scripts/mundo/zona_segura.gd` e `scripts/ares/fase_ares.gd`. Fotos: `scripts/ferramentas/capturar_pintado.gd`.
+
 - **Capa do jogo em tela inteira e telas de fase renovadas** (26/12/2026, pedido da Larissa: "que capa zoada? Melhora, deixa ela a tela inteira, não precisa usar essas mesmas colorimetrias, essas mesmas letras").
   - **Capa em tela cheia:** o vídeo de apresentação quadrado não fica mais numa caixa no meio com laterais borradas. Ele ocupa a tela toda: no computador fica à direita, e as laterais são continuadas com as próprias cores das bordas do vídeo (shader `assets/shaders/capa_video.gdshader`), sem faixas. No celular em pé, o vídeo ocupa a largura e continua para cima e para baixo. Funciona em 16:9, 20:9 e retrato sem distorcer.
   - **Letras novas:** títulos em **Lilita One** (arredondada e forte) e textos em **Poppins**, com todos os acentos do português: o **Ó** de "LÓGICA" tem a mesma altura e o mesmo peso das outras letras. As fontes vão junto no repositório (`assets/fontes/`, licença OFL).

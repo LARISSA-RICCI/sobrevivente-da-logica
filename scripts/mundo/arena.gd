@@ -92,6 +92,12 @@ func _ready() -> void:
 	_criar_objetos_de_tecnologia(decoracao)
 	_montar_lotes(decoracao)
 	_criar_particulas(decoracao)
+	# Cenários Hand-Painted 2D de cada fase (só no jogo, não no editor).
+	if not Engine.is_editor_hint():
+		var pintado := Node3D.new()
+		pintado.name = "CenarioPintado"
+		pintado.set_script(load("res://scripts/mundo/cenario_pintado.gd"))
+		add_child(pintado)
 
 
 # Anima os símbolos, as telas piscando, as nuvens e as dicas dos computadores.
