@@ -149,24 +149,23 @@ func _rodar() -> void:
 	while current_scene == _fase and _relogio < limite:
 		await process_frame
 	# voltou para a arena?
-	while (current_scene == null or not current_scene.has_node("GerenciadorFases")) and _relogio < limite + 4.0:
+	# A arena volta e, como a próxima fase (Fase dos Ares) tem cena própria,
+	# logo troca para ela.
+	while (current_scene == null or current_scene == _fase) and _relogio < limite + 4.0:
 		await process_frame
-	if current_scene == null or not current_scene.has_node("GerenciadorFases"):
-		_checar(false, "depois das 3 ondas e do chefe, o jogo volta para a arena")
+	for i in 40:
+		await process_frame
+	if current_scene == null or current_scene == _fase:
+		_checar(false, "depois das 3 ondas e do chefe, o jogo sai da Nave")
 		_terminar()
 		return
-	# espera o gerenciador aplicar o Progresso e ir para o Castelo
-	# (mostrar_telas está desligado pelo meta pular_telas_de_fase)
-	for i in 20:
-		await process_frame
-	var g: Node = current_scene.get_node("GerenciadorFases")
 	var jogador: Node = current_scene.get_node("Jogador")
 	var castelo := DadosFases.indice_de("castelo")
 	var nave_i := DadosFases.indice_de("nave")
-	print("  voltou para a arena: fase %d (nave = %d, castelo = %d), nível %d, vida %d/%d" % [
-		g.fase_atual, nave_i, castelo, jogador.nivel, jogador.vida, jogador.vida_maxima])
-	_checar(nave_i == 4 and castelo == 5, "a Nave dos Arrays fica depois dos Laços e antes do Castelo")
-	_checar(g.fase_atual == castelo, "depois das 3 ondas, a arena segue no Castelo")
+	print("  cena seguinte: %s, nível %d, vida %d/%d" % [current_scene.name, jogador.nivel, jogador.vida, jogador.vida_maxima])
+	var ares := DadosFases.indice_de("ares")
+	_checar(nave_i == 4 and ares == 5 and castelo == 6, "a Nave dos Arrays fica depois dos Laços, antes da Fase dos Ares e do Castelo")
+	_checar(current_scene.name == "FaseDosAres", "depois das 3 ondas e do chefe, segue a Fase dos Ares")
 	_checar(jogador.vida > 0, "a vida volta para a arena")
 	_checar(DadosFases.indice_de("nave") >= 0, "o atalho ?fase=nave / --fase=nave existe")
 
@@ -211,7 +210,7 @@ func _terminar() -> void:
 	Input.action_release("mover_esquerda")
 	Input.action_release("atirar")
 	if _falhas.is_empty():
-		print("TESTE PASSOU: Nave dos Arrays ok (pontos finais conferidos, Castelo em seguida)")
+		print("TESTE PASSOU: Nave dos Arrays ok (pontos finais conferidos, Fase dos Ares em seguida)")
 		quit(0)
 	else:
 		print("TESTE FALHOU: ", ", ".join(_falhas))

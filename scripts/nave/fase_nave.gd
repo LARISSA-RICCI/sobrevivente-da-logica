@@ -1383,7 +1383,7 @@ func _vitoria() -> void:
 	if _terminou or _morreu:
 		return
 	_terminou = true
-	_mostrar_aviso("Nave concluída!\nArrays zerados — seguimos para o Castelo!", 3.0)
+	_mostrar_aviso("Nave concluída!\nArrays zerados — seguimos para a Fase dos Ares!", 3.0)
 	if hud and hud.has_method("mostrar_banner"):
 		hud.mostrar_banner("MISSÃO COMPLETA!", Color("ffe08a"), 2.0)
 	_espera_saida = 2.2

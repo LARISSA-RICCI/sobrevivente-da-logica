@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+; Fase dos Ares (POO): arena 3D livre em ilhas flutuantes ligadas por pontes.
+; Tudo (céu de pôr do sol, ilhas, pontes, moinhos, cristais, correntes de ar,
+; inimigos Brisa/Rajada, chefe Tornadinho, Lex, HUD e controles) é montado
+; pelo script scripts/ares/fase_ares.gd.
+[ext_resource type="Script" path="res://scripts/ares/fase_ares.gd" id="1_fase"]
+
+[node name="FaseDosAres" type="Node3D"]
+script = ExtResource("1_fase")

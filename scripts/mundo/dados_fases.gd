@@ -131,6 +131,22 @@ const FASES := [
 		"comeca_no_nivel": 10,
 	},
 	{
+		"id": "ares",
+		"tipo": "ares",
+		"cena": "res://cenas/ares/fase_dos_ares.tscn",
+		"nome": "Fase 5: Fase dos Ares",
+		"conceito": "POO: Programação Orientada a Objetos",
+		"texto": "Uma CLASSE é um molde: a Brisa, a Rajada e o Tornadinho herdam de Inimigo (HERANÇA). A vida é protegida e só muda por receber_dano(), que recusa dano <= 0 (ENCAPSULAMENTO). E o mesmo atacar() faz cada um atacar do seu jeito (POLIMORFISMO). Atravesse as ilhas, pegue os Cristais de Vento e vença o Tornadinho!",
+		"imagem": PASTA + "fase_ares.png",
+		"foco": Vector2(0.5, 0.5),
+		"filtro": "suave",
+		"dicas": [],
+		# Começa quando a Nave dos Arrays termina. Ao vencer o Tornadinho,
+		# o jogo volta para a arena já no Castelo.
+		"comeca_no_tempo": 180.0,
+		"comeca_no_nivel": 10,
+	},
+	{
 		"id": "castelo",
 		"nome": "Fase final: Castelo do Objetivo Final",
 		"conceito": "Algoritmo: juntando tudo",

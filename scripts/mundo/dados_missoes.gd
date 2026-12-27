@@ -46,6 +46,11 @@ const MISSOES := {
 		{"id": "bonus", "tipo": "bonus", "alvo": 1, "texto": "Bônus: acerte o disco BÔNUS", "opcional": true},
 		{"id": "chefe", "tipo": "chefe", "alvo": 1, "texto": "Destrua a nave-mãe chefe[0..4]"},
 	],
+	"ares": [
+		{"id": "cristais", "tipo": "cristais", "alvo": 6, "texto": "Colete %d Cristais de Vento"},
+		{"id": "abates_ar", "tipo": "abates_ar", "alvo": 12, "texto": "Derrote %d inimigos do ar (Brisa e Rajada)"},
+		{"id": "chefe", "tipo": "chefe", "alvo": 1, "texto": "Derrote o chefe: Tornadinho"},
+	],
 	"castelo": [
 		{"id": "tempo", "tipo": "tempo", "alvo": 40, "texto": "Sobreviva %d s no Castelo"},
 		{"id": "abates", "tipo": "abates", "alvo": 20, "texto": "Derrote %d bugs"},
@@ -63,6 +68,8 @@ const CHEFES := {
 		"dica": "O FOR cria um número certo de clones. Derrube todos e o WHILE fica vulnerável!"},
 	"nave": {"nome": "Nave-mãe dos Arrays", "modo": "indice",
 		"dica": "Só o índice pedido leva dano: acerte chefe[i]!"},
+	"ares": {"nome": "Tornadinho", "modo": "encapsulamento",
+		"dica": "Cadeado ligado? Chute (F) ou pise para quebrar!"},
 	"castelo": {"nome": "O Algoritmo", "modo": "revisao",
 		"dica": "Ele junta tudo: tipo, if, loop e índice. Um passo de cada vez!"},
 }
