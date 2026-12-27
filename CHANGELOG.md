@@ -7,6 +7,14 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Unreleased]
 
+### Alterado
+- **Capa do jogo em tela inteira e telas de fase renovadas** (26/12/2026, pedido da Larissa: "que capa zoada? Melhora, deixa ela a tela inteira, não precisa usar essas mesmas colorimetrias, essas mesmas letras").
+  - **Capa em tela cheia:** o vídeo de apresentação quadrado não fica mais numa caixa no meio com laterais borradas. Ele ocupa a tela toda: no computador fica à direita, e as laterais são continuadas com as próprias cores das bordas do vídeo (shader `assets/shaders/capa_video.gdshader`), sem faixas. No celular em pé, o vídeo ocupa a largura e continua para cima e para baixo. Funciona em 16:9, 20:9 e retrato sem distorcer.
+  - **Letras novas:** títulos em **Lilita One** (arredondada e forte) e textos em **Poppins**, com todos os acentos do português: o **Ó** de "LÓGICA" tem a mesma altura e o mesmo peso das outras letras. As fontes vão junto no repositório (`assets/fontes/`, licença OFL).
+  - **Cores novas:** "SOBREVIVENTE" branco, "DA LÓGICA" dourado, risquinho ciano embaixo e botões arredondados: **Jogar** rosa-magenta, **Mapa** e **Tutorial** violeta-escuro com borda ciano. O botão **Mapa** do Mapa da Jornada foi mantido.
+  - **Telas de fase:** arte de cada fase em tela cheia, degradê escuro embaixo, a mesma tipografia nova, conceito em ciano, lista da **MISSÃO** em dourado e um botão grande **Começar**. No celular em pé, o botão vai para baixo do texto. Corrigido também o cartão da Vila, que ficava largo demais e cortava o começo do título.
+  - Prints: `docs/imagens/capa-nova.png`, `docs/imagens/capa-fase-nova.png` e `docs/imagens/telas/`.
+
 ### Adicionado
 - **Fase dos Ares (POO: classe, encapsulamento, herança e polimorfismo)** (26/12/2026, ideia da Larissa: o episódio "Lex em Loop na Fase dos Ares"). Entra como **Fase 5**, depois da Nave dos Arrays e antes do Castelo do Algoritmo. É uma cena própria, em arena 3D livre com a mesma Lex, câmera e controles da Vila.
   - **Ilhas flutuantes:** ilha central e 4 ilhas em volta, ligadas por pontes de corda, num céu de pôr do sol (azul, lilás e laranja) com sol no horizonte e mar de nuvens. Muretas e corrimãos invisíveis evitam quedas; se a Lex cair mesmo assim, uma rede de vento traz ela de volta.
