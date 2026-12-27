@@ -1,0 +1,22 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://dlca1dktab0qq"
+path="res://.godot/imported/nave_lex.obj-63dbbad853510dd12f4668273511b091.mesh"
+
+[deps]
+
+files=["res://.godot/imported/nave_lex.obj-63dbbad853510dd12f4668273511b091.mesh"]
+
+source_file="res://assets/modelos/nave/nave_lex.obj"
+dest_files=["res://.godot/imported/nave_lex.obj-63dbbad853510dd12f4668273511b091.mesh", "res://.godot/imported/nave_lex.obj-63dbbad853510dd12f4668273511b091.mesh"]
+
+[params]
+
+generate_tangents=true
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+optimize_mesh=true
+force_disable_mesh_compression=false

@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+; Fase "Nave dos Arrays": Space Invaders em 3D (mesmo visual da Vila e da
+; Trilha). Tudo (céu, estrelas, planetas, grade de bugs, nave da Lex,
+; barreiras, HUD, carta de arrays, pausa) é montado pelo script.
+[ext_resource type="Script" path="res://scripts/nave/fase_nave.gd" id="1_fase"]
+
+[node name="NaveDosArrays" type="Node3D"]
+script = ExtResource("1_fase")

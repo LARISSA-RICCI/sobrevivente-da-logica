@@ -1,0 +1,46 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/jogador/modelo_personagem.gd" id="1_script"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/personagem/personagem_quadros.tres" id="2_quadros"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sombra.png" id="3_sombra"]
+
+; Sombra "bolha" (blob shadow) em pixel art: uma oval escura no chão.
+; É mais bonita que a sombra de verdade para um sprite 2D, porque não muda
+; de forma quando a câmera gira.
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sombra"]
+transparency = 1
+shading_mode = 0
+albedo_texture = ExtResource("3_sombra")
+texture_filter = 0
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_sombra"]
+material = SubResource("StandardMaterial3D_sombra")
+size = Vector2(1.1, 0.4)
+
+[node name="ModeloPersonagem" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Sombra" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_sombra")
+
+; A personagem em pixel art.
+;   pixel_size: tamanho de 1 pixel da imagem no mundo (em metros).
+;     216 pixels x 0.0095 = ~2 m de altura. Aumente para ela ficar maior.
+;   billboard = 2 ("Y-Billboard"): gira só no eixo Y para olhar a câmera,
+;     então ela continua "em pé" mesmo com a câmera vista de cima.
+;   texture_filter = 0 ("Nearest"): pixels nítidos, sem borrar.
+;   alpha_cut = 1 ("Discard"): o fundo transparente não esconde o que está atrás.
+;   shaded = false (padrão): as cores ficam iguais às da arte, sem sombrear.
+;   position.y: sobe o sprite para os pés ficarem no chão.
+[node name="Sprite" type="AnimatedSprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.007, 0)
+cast_shadow = 0
+pixel_size = 0.0095
+billboard = 2
+texture_filter = 0
+alpha_cut = 1
+sprite_frames = ExtResource("2_quadros")
+animation = &"parado_costas"
+autoplay = "parado_costas"

@@ -1,0 +1,20 @@
+Fontes da interface do Sobrevivente da Lógica
+=============================================
+
+Usamos um par de fontes pixel, sempre em tamanho inteiro (múltiplo da
+grade) e SEM suavização, para as letras ficarem nítidas:
+
+  Títulos curtos (relógio, nome da fase, avisos, "Fim de jogo!")
+    Press Start 2P, tamanhos 16, 24 ou 32
+    Licença SIL Open Font License 1.1 — veja OFL-PressStart2P.txt
+    Autoria: Cody "CodeMan38" Boisclair
+
+  Textos corridos (HUD, dicas, descrições, botões, placas com código)
+    Pixel Operator, tamanho 16 (ou 32 no resumo do fim de jogo)
+    Licença Creative Commons Zero (CC0) 1.0 — veja CC0-PixelOperator.txt
+    Autoria: Jayvee Enaguas (HarvettFox96)
+    A variante PixelOperator8.ttf é a mesma família na grade de 8 px,
+    usada só nos textos miúdos gerados em gerar_pixel_art.py.
+
+As duas estão ligadas no tema global assets/tema_pixel.tres
+(variações "Titulo" e "TituloGrande" para a Press Start 2P).

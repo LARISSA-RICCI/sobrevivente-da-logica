@@ -1,21 +1,57 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/inimigos/bug.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/bug.png" id="2_sprite"]
 [ext_resource type="PackedScene" path="res://cenas/mundo/gema_xp.tscn" id="3_gema"]
+[ext_resource type="Texture2D" path="res://assets/sprites/inimigos/bug.png" id="4_bug"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sombra.png" id="5_sombra"]
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_corpo"]
-radius = 6.0
+[sub_resource type="SphereShape3D" id="SphereShape3D_corpo"]
+radius = 0.45
 
-[node name="Bug" type="CharacterBody2D"]
-collision_layer = 2
-collision_mask = 0
+; Sombrinha oval em pixel art, parada no chão (não pula junto com o bug).
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sombra"]
+transparency = 1
+shading_mode = 0
+albedo_texture = ExtResource("5_sombra")
+texture_filter = 0
+
+[sub_resource type="QuadMesh" id="QuadMesh_sombra"]
+material = SubResource("StandardMaterial3D_sombra")
+size = Vector2(1.1, 0.37)
+orientation = 1
+
+; Camada 3 (inimigos, valor 4). Máscara 1 + 4 = 5: bate no mundo e nos
+; outros bugs (assim eles não ficam todos empilhados no mesmo lugar).
+[node name="Bug" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 5
 motion_mode = 1
 script = ExtResource("1_script")
 cena_gema = ExtResource("3_gema")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
-texture = ExtResource("2_sprite")
+; "Modelo" é o que pula e amassa; o sprite fica dentro dele.
+[node name="Modelo" type="Node3D" parent="."]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-shape = SubResource("CircleShape2D_corpo")
+; O Bug em pixel art (joaninha vermelha brava). A imagem tem 4 quadros
+; lado a lado (hframes = 4); o script bug.gd troca o quadro para ele andar.
+;   pixel_size 0.02: 1 pixel da arte = 2 cm (52 px = ~1 m de altura)
+;   billboard = 2 (Y), texture_filter = 0 (nítido), alpha_cut = 1 (recorte)
+[node name="Sprite" type="Sprite3D" parent="Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 0)
+cast_shadow = 0
+pixel_size = 0.02
+billboard = 2
+shaded = false
+texture_filter = 0
+alpha_cut = 1
+texture = ExtResource("4_bug")
+hframes = 4
+
+[node name="Sombra" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, 0)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_sombra")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("SphereShape3D_corpo")

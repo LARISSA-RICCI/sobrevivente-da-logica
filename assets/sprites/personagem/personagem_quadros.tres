@@ -1,0 +1,126 @@
+[gd_resource type="SpriteFrames" load_steps=21 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/personagem/andar_costas_0.png" id="1_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/personagem/andar_costas_1.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/personagem/andar_costas_2.png" id="3_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/personagem/andar_costas_3.png" id="4_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/personagem/andar_frente_0.png" id="5_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/personagem/andar_frente_1.png" id="6_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/personagem/andar_frente_2.png" id="7_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/personagem/andar_frente_3.png" id="8_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/personagem/andar_lado_direita_0.png" id="9_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/personagem/andar_lado_direita_1.png" id="10_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/personagem/andar_lado_direita_2.png" id="11_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/personagem/andar_lado_direita_3.png" id="12_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/personagem/andar_lado_esquerda_0.png" id="13_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/personagem/andar_lado_esquerda_1.png" id="14_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/personagem/andar_lado_esquerda_2.png" id="15_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/personagem/andar_lado_esquerda_3.png" id="16_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/personagem/costas.png" id="17_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/personagem/frente.png" id="18_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/personagem/lado_direita.png" id="19_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/personagem/lado_esquerda.png" id="20_tex"]
+
+[resource]
+animations = [
+{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("18_tex")
+}],
+"loop": true,
+"name": &"parado_frente",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_tex")
+}],
+"loop": true,
+"name": &"andar_frente",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("17_tex")
+}],
+"loop": true,
+"name": &"parado_costas",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_tex")
+}],
+"loop": true,
+"name": &"andar_costas",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("20_tex")
+}],
+"loop": true,
+"name": &"parado_lado_esquerda",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("13_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("16_tex")
+}],
+"loop": true,
+"name": &"andar_lado_esquerda",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("19_tex")
+}],
+"loop": true,
+"name": &"parado_lado_direita",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("9_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_tex")
+}],
+"loop": true,
+"name": &"andar_lado_direita",
+"speed": 8.0
+}]

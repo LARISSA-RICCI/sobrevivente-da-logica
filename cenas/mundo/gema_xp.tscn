@@ -1,10 +1,18 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/mundo/gema_xp.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gema_xp.png" id="2_sprite"]
+[ext_resource type="Texture2D" path="res://assets/sprites/itens/gema_xp.png" id="2_textura"]
 
-[node name="GemaXP" type="Node2D"]
+[node name="GemaXP" type="Node3D"]
 script = ExtResource("1_script")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
-texture = ExtResource("2_sprite")
+; Gema azul em pixel art com um brilho que passeia (4 quadros).
+[node name="Visual" type="Sprite3D" parent="."]
+cast_shadow = 0
+pixel_size = 0.022
+billboard = 2
+shaded = false
+texture_filter = 0
+alpha_cut = 1
+texture = ExtResource("2_textura")
+hframes = 4

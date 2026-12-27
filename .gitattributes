@@ -10,3 +10,6 @@
 *.mp3 binary
 *.ttf binary
 *.otf binary
+*.pdf binary
+*.docx binary
+*.ogv binary
